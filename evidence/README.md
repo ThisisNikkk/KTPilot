@@ -1,0 +1,18 @@
+# KTPilot AI · Codex Evidence Pack
+
+[Day 1 record](2026-12-22.md) · [Decisions](../memory/DECISIONS.md) · [Commit history](https://github.com/ThisisNikkk/ktpilot/commits/main/)
+
+The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) and [submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform) guide the eight stages. The form check on 22 December indicated a single file up to 10 MB. Recheck before packaging. Keep account details and raw sessions private.
+
+| Stage | Status | Evidence or next requirement |
+|---|---|---|
+| Understand | Started | [Problem and prior exploration](2026-12-22.md) |
+| Plan | Started | [Daily milestones, risks and release checks](../ROADMAP.md) |
+| Build | Started | [Two-project exercise](../ktpilot.py) |
+| Test | Started | [Seven tests](../tests/test_ktpilot.py) and [run results](2026-12-22.md) |
+| Review | Pending | Named diff, reproduced findings, decisions and retest |
+| Document | Started | [Quick start](../README.md) and [contributor guide](../AGENTS.md) |
+| Ship | Pending | Tested release, setup and public link |
+| Automate | Pending | Workflow, successful run link and verified outputs |
+
+Record every material change with its date, short prompt excerpt, response summary, observed model and usage, decision, source change, expected and actual results, limitations and next action. Preserve actual failures. A deliberately wrong answer in a rehearsal is a test case, not a development bug.
