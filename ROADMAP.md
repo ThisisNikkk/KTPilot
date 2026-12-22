@@ -8,7 +8,7 @@ Dates are in India time. Work starts 22 December 2026. The [challenge](https://w
 
 **User:** a developer who inherits several similar services in quick succession. **Primary question:** can they use the correct project-specific instruction on an unfamiliar support ticket after switching contexts?
 
-Keep two fictional services, a few timestamped handovers, source snapshots and a small set of reproducible tasks. Use Python for checks, FastAPI for a local API and [Next.js with TypeScript](memory/DECISIONS.md#technology-stack) for the interface. Keep the command-line exercise working independently. An optional server-side AI call extracts candidate claims. A checked-in replay of an actual model response, labelled with its origin and revision, keeps judging possible without credentials. A hand-authored fixture must always be labelled as such.
+Keep two fictional services, a few timestamped handovers, source snapshots and a small set of reproducible tasks. Follow the [approved stack](memory/DECISIONS.md#technology-stack) as each feature lands. Use Python for checks, FastAPI for the API and Next.js with TypeScript for the interface. Keep the command-line exercise working independently. An optional server-side AI call extracts candidate claims. A checked-in replay of an actual model response, labelled with its origin and revision, keeps judging possible without credentials. A hand-authored fixture must always be labelled as such.
 
 **Out of scope:** employer recordings, arbitrary GitHub imports, shell access, automatic production changes, video transcription, team permissions, employee rankings, broad chat, badges and enterprise integrations. Add no third service before the core flow passes.
 

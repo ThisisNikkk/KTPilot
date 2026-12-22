@@ -8,10 +8,21 @@
 
 ## Technology stack
 
-22 December 2026 · Refines decision 4. These are selections for future work. The CLI still uses only Python and SQLite.
+Confirmed 22 December 2026. This refines decision 4. The current CLI still runs with Python and SQLite alone.
 
-- Next.js (latest stable at setup, lock the resolved version), TypeScript, Motion for React and Zustand. Interpret "ZodCN" as shadcn/ui with Tailwind CSS pending confirmation. Additional component library link pending.
-- Python and FastAPI keep the existing verification code reusable. Use OpenAI models through the official Python SDK on the server. Model selection remains open.
-- PostgreSQL on Supabase with Clerk authentication. Keep SQLite for isolated exercises. [Supabase supports Clerk](https://supabase.com/docs/guides/auth/third-party/clerk).
-- Vector choice open. Prefer pgvector initially to keep project data and embeddings together. [Pinecone MCP](https://docs.pinecone.io/guides/get-started/overview) supports developer search and index management. Consider Pinecone if a dedicated service earns its extra setup in retrieval tests.
-- Plan pytest for the API, Vitest for the frontend and Playwright for browser flows. Preserve the offline unittest suite.
+| Area | Approved choices |
+| --- | --- |
+| Web | Next.js (latest stable at setup, then lock the version) and TypeScript |
+| Design | Tailwind CSS, shadcn/ui, Lucide React icons and Motion for React |
+| Client data | Zustand for UI state, TanStack Query for server data and Zod for schema validation |
+| API | Python, FastAPI and Pydantic for request and response validation |
+| Persistence | SQLAlchemy ORM and Alembic for database schema migrations |
+| Data | Supabase PostgreSQL with pgvector for embeddings, Supabase Storage for files and SQLite for isolated exercises |
+| Identity | Clerk authentication with [Supabase integration](https://supabase.com/docs/guides/auth/third-party/clerk) |
+| AI | OpenAI models via the server-side Python SDK, Speech-to-Text, embeddings, retrieval-augmented generation (RAG) and Structured Outputs |
+| Tests | pytest for Python, Vitest for web units and Playwright for browser flows. Retain the offline unittest suite. |
+| Delivery | GitHub, GitHub Actions, Docker and Codex-assisted development |
+
+Use pgvector to keep project records and vectors together without a second database service. FastAPI lets us reuse the Python checks. Keep the offline demo independent of cloud accounts.
+
+Plan frontend deployment on Vercel and backend deployment on Render. Choose exact model IDs during implementation. The builder may supply an additional UI component library later.
