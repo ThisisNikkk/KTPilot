@@ -1,6 +1,7 @@
 """Run only on an isolated cluster created by this program. No cloud credentials needed."""
 import argparse
 import asyncio
+import os
 import shutil
 import socket
 import sys
@@ -103,6 +104,101 @@ def check_codex(port, checkout, project, rev, grant):
     assert ref in refs and ref in msg
 
 
+@contextmanager
+def test_settings(**updates):
+    # Restoring all of os.environ loses empty Git config values on Windows.
+    previous = {k: os.environ.get(k) for k in updates}
+    os.environ.update(updates)
+    try:
+        yield os.environ
+    finally:
+        for k, value in previous.items():
+            if value is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = value
+
+
+def check_review_api(folder, admin, cases, client, query, port):
+    """Exercise only the disposable cluster and a deterministic translator."""
+    import secrets
+    from unittest.mock import patch
+
+    from . import answers
+
+    checkout, revision, grant = cases["orders"]
+    manifest = Path(folder) / "orders.checkout"
+    manifest.write_text(f"{checkout}\n{revision}", "utf8")
+    token = secrets.token_urlsafe(32)
+    headers = {"Authorization": "Bearer " + token}
+    path = "/v1/projects/orders/answers"
+    task = dict(project="orders", revision=revision, task="coupon")
+    phrase = "Check the QA ticket's 100% completion."
+    english = answers.English(decision=phrase, reason=None, restrictions=[])
+    body = {"number": 1, "answer": "QA ticket 100% check karo."}
+    settings = {"KTPILOT_ORDERS_REVIEW_TOKEN": token, "KTPILOT_REVIEW_DIR": folder,
+                "KTPILOT_PUBLISH_URL": ""}
+    with test_settings(**settings) as env, patch.object(
+            answers, "structured", return_value=english):
+        result = client.post(path, headers=headers, json=body)
+        assert result.status_code == 201, result.text
+        draft = result.json()
+        url = path + "/" + draft["id"]
+        review = {"fingerprint": draft["fingerprint"]}
+
+        def approve():
+            return client.post(url + "/approve", headers=headers, json=review)
+
+        assert approve().status_code == 503
+        assert client.get(url, headers=headers).json() == draft
+        assert phrase not in query(task, grant).text
+        env["KTPILOT_PUBLISH_URL"] = admin.url.render_as_string(hide_password=False)
+        assert approve().status_code == 503, "Owner credentials must fail closed"
+        env["KTPILOT_PUBLISH_URL"] = env["KTPILOT_DATABASE_URL"]
+        assert approve().status_code == 503, "Reader must never publish"
+        with admin.begin() as db:
+            assert db.scalar(text("SELECT count(*) FROM pg_roles "
+                                  "WHERE rolname='ktpilot_publisher' AND NOT rolcanlogin")) == 1
+            assert not db.scalar(text("SELECT has_table_privilege('demo_reader', "
+                                      "'ktpilot.claims','INSERT')"))
+            assert not db.scalar(text("SELECT has_table_privilege('ktpilot_publisher', "
+                                      "'ktpilot.claims','UPDATE')"))
+            assert not db.scalar(text("SELECT has_table_privilege('ktpilot_publisher', "
+                                      "'ktpilot.context_grants','INSERT')"))
+            password = secrets.token_hex(24)
+            db.exec_driver_sql(f"CREATE ROLE demo_writer LOGIN PASSWORD '{password}' "
+                               "IN ROLE ktpilot_publisher")
+        env["KTPILOT_PUBLISH_URL"] = admin.url.set(
+            username="demo_writer", password=password).render_as_string(hide_password=False)
+        with admin.begin() as db:
+            db.execute(text("ALTER TABLE ktpilot.claims ADD CONSTRAINT simulate_failure "
+                            "CHECK (reviewer <> 'orders-developer')"))
+        assert approve().status_code == 503
+        with admin.begin() as db:
+            assert not db.scalar(text("SELECT count(*) FROM ktpilot.sources WHERE ref=:r"),
+                                 {"r": "ORDERS-" + draft["id"]})
+            db.execute(text("ALTER TABLE ktpilot.claims DROP CONSTRAINT simulate_failure"))
+        result = approve()
+        assert result.status_code == 200, result.text
+        published = result.json()
+        assert published["status"] == "approved" and published["reviewer"] == "orders-developer"
+        assert published["ref"] == "ORDERS-" + draft["id"]
+        assert approve().json() == published == client.get(url, headers=headers).json()
+        # Simulate losing the local acknowledgement after the remote commit.
+        import sqlite3
+        from contextlib import closing
+
+        with closing(sqlite3.connect(Path(folder) / "reviews.sqlite3")) as cache, cache:
+            cache.execute("UPDATE reviews SET ref=NULL WHERE id=?", (draft["id"],))
+        assert approve().json() == published
+        assert client.post(url + "/reject", headers=headers, json=review).status_code == 409
+        answer = query(task, grant).json()
+        assert phrase in str(answer) and "ORD-K17" in str(answer)
+        assert sum(s["id"] == published["ref"] for s in answer["sources"]) == 1
+        asyncio.run(check_mcp(port, checkout, task, grant, answer))
+        print("Automatic review, rollback, retry, restricted writer and MCP verified.")
+
+
 def exercise(folder, live):
     admin = engine_for("KTPILOT_MIGRATION_URL")
     cases = {}
@@ -148,7 +244,7 @@ def exercise(folder, live):
 
         checkout, rev, grant = cases["orders"]
         body = dict(project="orders", revision=rev, task="coupon")
-        with patch.dict("os.environ", {"KTPILOT_DRAFT_DIR": folder}), patch.object(
+        with test_settings(KTPILOT_DRAFT_DIR=folder), patch.object(
             answers, "structured", return_value=answers.English(
                 decision="Require written QA approval before activation.", reason=None,
                 restrictions=["Keep disabled until reviewed."])
@@ -173,6 +269,8 @@ def exercise(folder, live):
             asyncio.run(check_mcp(port, checkout, body, grant, answer))
             print("Approved developer answer reached MCP, with original rule preserved.")
 
+
+        check_review_api(folder, admin, cases, client, query, port)
 
         # Change database state without changing fixtures.
         checkout, rev, grant = cases["reports"]

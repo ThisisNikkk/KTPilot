@@ -65,17 +65,27 @@ def load(key):
     return draft
 
 
+class InvalidAnswer(ValueError):
+    pass
+
+
 def capture(project, number, answer):
+    draft = prepare(project, number, answer)
+    save(draft)
+    return draft
+
+
+def prepare(project, number, answer):
     answer = answer.strip()
     if not answer:
-        raise ValueError("answer required")
+        raise InvalidAnswer("answer required")
     if len(answer) > 2000 or re.search(
         r"password|secret|bearer\s|api[_ -]?key|private key|sk-[\w-]{12,}", answer, re.I
     ):
-        raise ValueError("Use short synthetic answers without credentials")
+        raise InvalidAnswer("Use short synthetic answers without credentials")
     questions = analyze(project, REVISION, "example")["questions"]
     if not 1 <= number <= len(questions):
-        raise ValueError("Unknown question")
+        raise InvalidAnswer("Unknown question")
     q = questions[number - 1]
     prompt = (
         "Translate this Hindi, English or Hinglish developer answer into concise structured "
@@ -87,12 +97,17 @@ def capture(project, number, answer):
     english = structured(prompt, English)
     draft = Draft(id=uuid4().hex, project=project, number=number, answer=answer,
                   english=english, **{k: q[k] for k in ("line", "url", "quote", "question")})
-    save(draft)
     return draft
 
 
 def review(key, decision, fingerprint):
     draft = load(key)
+    decide(draft, decision, fingerprint)
+    save(draft)
+    return draft
+
+
+def decide(draft, decision, fingerprint):
     if (decision not in {"approve", "reject"} or draft.status != "pending"
             or draft.fingerprint() != fingerprint):
         raise ValueError("Invalid or outdated review")
@@ -100,18 +115,19 @@ def review(key, decision, fingerprint):
     draft.status = "approved" if decision == "approve" else "rejected"
     draft.reviewed_at = datetime.now(timezone.utc).isoformat()
     draft.reviewer = "local-developer"
-    save(draft)
-    return draft
 
 
 def publication(key, fingerprint, checkout, revision):
     """Generate one atomic statement for the trusted operator, never the MCP reader."""
+    return statement(load(key), fingerprint, checkout, revision)
+
+
+def statement(draft, fingerprint, checkout, revision):
     from psycopg import sql
     from psycopg.types.json import Jsonb
 
     from mcp_server import verify
 
-    draft = load(key)
     if (draft.status != "approved" or draft.fingerprint() != fingerprint
             or not draft.reviewer or not draft.reviewed_at):
         raise ValueError("Exact approved review required")
@@ -183,7 +199,7 @@ def main():
         print(draft.model_dump_json(indent=2))
         print("Fingerprint", draft.fingerprint())
     except (OSError, ValueError) as exc:
-        sys.exit(str(exc) if type(exc) is ValueError else "Invalid draft or unavailable storage")
+        sys.exit(str(exc) if type(exc) in (ValueError, InvalidAnswer) else "Invalid draft or unavailable storage")
 
 
 if __name__ == "__main__":

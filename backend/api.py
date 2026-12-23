@@ -4,6 +4,9 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Response
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -11,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from .analysis import router as analysis_router
 from .db import digest, engine_for
 from .ingestion import router as ingestion_router
+from .review import router as review_router
 from .topics import tokens, vector
 
 
@@ -40,6 +44,14 @@ async def lifespan(app):
 app = FastAPI(title="KTPilot synthetic knowledge", lifespan=lifespan)
 app.include_router(ingestion_router)
 app.include_router(analysis_router)
+app.include_router(review_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    if "/answers" in request.url.path:
+        return JSONResponse({"detail": "Invalid answer request"}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
 
 
 @app.get("/health")

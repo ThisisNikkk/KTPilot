@@ -54,3 +54,7 @@ Limit intake to two reviewed GitHub files at commit 876f774. Verify content befo
 ## 23 Dec 2026 · Answer publication
 
 Keep drafts local and review the original alongside structured English. Preserve unknown reasons. Export one atomic insert after approval so the API retains its read-only role and earlier restrictions survive. Use a local reviewer label for this solo demo. Authenticated review and multi-feature indexing remain open.
+
+## 23 Dec 2026 · Automatic publication
+
+Use separate per-project developer tokens for this single-host demo. Authorized capture invokes the existing isolated Codex translator. Keep drafts and explicit decisions in private SQLite. Use an independent PostgreSQL writer for approved evidence. Durable approval and a deterministic reference let the developer safely retry after an uncertain commit. Keep the CLI export independent and defer Clerk identity and multi-host coordination.

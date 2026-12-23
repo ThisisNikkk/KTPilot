@@ -10,6 +10,8 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 [Import pinned GitHub sources and generate review questions](INGESTION.md). With requirements-api.txt installed, run `python -m backend.analyze orders --offline --mode example` to replay three source-linked questions from a real Codex session. This uses no API key. Drafts stay separate from approved knowledge.
 
+[Capture and approve developer answers through FastAPI](BACKEND.md#developer-answer-api). An approved answer publishes automatically with a separate writer. The CLI export below remains available for manual review.
+
 ## Database-backed MCP
 
 [Set up FastAPI and PostgreSQL](BACKEND.md) or see the [hosted test evidence](evidence/2026-12-23.md#fastapi-and-pgvector). The database path uses a restricted reader, scoped grants and deterministic pgvector search. FastAPI runs locally. The following demo remains independent of the database.

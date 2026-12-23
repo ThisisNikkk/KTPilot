@@ -8,7 +8,7 @@ The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) and 
 |---|---|---|
 | Understand | Started | [Problem and prior exploration](2026-12-22.md) |
 | Plan | Started | [Daily milestones, risks and release checks](../ROADMAP.md) |
-| Build | Started | [Developer approval](2026-12-23-answers.md) · [GitHub and AI analysis](2026-12-23-ingestion.md) · [Hosted API checks](2026-12-23.md#fastapi-and-pgvector), [live MCP comparison](2026-12-23.md#phase-3--live-codex-comparison) and [two-project exercise](../ktpilot.py) |
+| Build | Started | [Answer API](2026-12-23-answer-api.md) · [Developer approval](2026-12-23-answers.md) · [GitHub and AI analysis](2026-12-23-ingestion.md) · [Hosted API checks](2026-12-23.md#fastapi-and-pgvector), [live MCP comparison](2026-12-23.md#phase-3--live-codex-comparison) and [two-project exercise](../ktpilot.py) |
 | Test | Started | [Three MCP checks](../tests/test_mcp_server.py), [seven baseline tests](../tests/test_ktpilot.py) and [run results](2026-12-22.md) |
 | Review | Pending | Named diff, reproduced findings, decisions and retest |
 | Document | Started | [Quick start](../README.md) and [contributor guide](../AGENTS.md) |

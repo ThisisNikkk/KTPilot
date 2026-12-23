@@ -14,3 +14,5 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 23 Dec 2026 · [Four red-green cycles](../evidence/2026-12-23-ingestion.md) delivered pinned GitHub intake, static findings, two live Codex analyses and checked-in replays. Local regression passed 33 tests, 13 subtests and database integration.
 
 23 Dec 2026 · Captured and reviewed Orders Q1. Verified approved knowledge through Supabase, FastAPI, MCP and Codex. Fixed a local review integrity bug with a failing test. [Evidence](../evidence/2026-12-23-answers.md).
+
+23 Dec 2026 · Built the [answer API](../BACKEND.md#developer-answer-api) on codex/answer-publication. Local PostgreSQL and MCP verified rollback and retry. Live capture remained pending. Supabase migration rehearsal rolled back. [TDD record](../evidence/2026-12-23-answer-api.md).

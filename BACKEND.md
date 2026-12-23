@@ -40,8 +40,32 @@ Old grants remain usable until expiry unless explicitly revoked by setting revok
 
 POST /v1/context takes a Bearer grant and exactly project, revision (40 lowercase hex characters) and task (1–2,000 characters). Missing authentication gives 401. An invalid scope gives 403. Invalid request shapes give 422. Unexpected database failures give 503. The synthetic response reports its backend, status, evidence, restrictions, gaps and tests. Review failures return needs_review with no actionable advice. Unknown tasks receive no evidence.
 
-This slice uses snapshots, sources, claims, search_entries and context_grants in the private ktpilot schema. Keys are the project slug, Git SHA and evidence reference. One feature per snapshot keeps all its constraints together. The eleven-table [target model](DATABASE.md) remains a longer-term design. Approval fields on the fixture represent a scripted review. No real review workflow or Clerk authentication has been added.
+This slice uses snapshots, sources, claims, search_entries and context_grants in the private ktpilot schema. Keys are the project slug, Git SHA and evidence reference. One feature per snapshot keeps all its constraints together. The eleven-table [target model](DATABASE.md) remains a longer-term design. Approval fields on the fixture represent a scripted review. The answer API below uses project tokens. Clerk authentication remains pending.
 
 Retrieval combines exact token overlap with pgvector cosine distance on four hand-defined topic flags. An exact match wins. Otherwise require similarity above 0.65. Zero vectors skip cosine. This tests the database path deterministically without a paid embeddings API. It does not establish general semantic retrieval quality. Add a separate model version and migration before indexing learned embeddings.
 
-Only run locally on synthetic content. The private schema and row policies isolate grants for the API login. The current trusted operator seeds every approved source. Real internal data would require a reviewed ingestion path, app identities and a secure grant issuance flow.
+Only run locally on synthetic content. The private schema and row policies isolate grants for the API login. A trusted operator seeds the initial sources. Real internal data would require a reviewed ingestion path, app identities and a secure grant issuance flow.
+
+## Developer answer API
+
+Run on loopback with fictional content only. This path uses the checked-in question replays and matching single-feature checkout manifests. It is independent of the manual CLI drafts. Use a single API host and protect the local review directory. The local SQLite database contains original answers.
+
+### One-time setup
+
+1. Complete the persistent setup above. Use Alembic `upgrade head` as the operator. For an existing 001_context database, inspect `python -m alembic upgrade 001_context:head --sql` before deployment. Revision 002_publisher adds a NOLOGIN role and scoped policies on the three evidence tables. It leaves the reader unchanged.
+2. Provision a separate unprivileged login with membership only in `ktpilot_publisher`. Use a secret manager for its password. Set `KTPILOT_PUBLISH_URL` to its verified TLS connection string using the same database as the reader. Keep `KTPILOT_DATABASE_URL` read-only. Never give either login or developer tokens to MCP. The trusted server sets the project and revision for each writer transaction. These settings alone cannot protect against a compromised writer login.
+3. Generate independent random bearer tokens of at least 32 characters. Set `KTPILOT_ORDERS_REVIEW_TOKEN` and/or `KTPILOT_REPORTS_REVIEW_TOKEN` for the desired projects. The project token identifies a single demo reviewer. Clerk identities remain future work. Missing tokens disable review. Missing publisher configuration still permits local capture and rejection.
+4. Sign in to Codex CLI for live translation. A capture uses one model call and sends the bundled question and supplied answer. The credential filter is heuristic. Keep the default `private` directory or set `KTPILOT_REVIEW_DIR` to a private folder containing the checkout manifests. Start FastAPI as above.
+
+### Request sequence
+
+Use the local FastAPI docs at `/docs`. Send `Authorization: Bearer <project-review-token>` on each request. Paths below are relative to `/v1/projects/orders/answers`. Substitute reports for the other project.
+
+| Method and suffix | Request and outcome |
+| --- | --- |
+| POST to base path | Send `{"number":1,"answer":"QA se written approval lena hai."}`. A 201 returns a pending draft and fingerprint. Number is one-based within the bundled replay. |
+| GET /{id} | Compare the quote, linked question, original answer, translated decision, reason and restrictions. Check the revision before deciding. |
+| POST /{id}/reject | Send `{"fingerprint":"<reviewed fingerprint>"}`. Rejection is final. Recapture to correct a draft. |
+| POST /{id}/approve | Send the same fingerprint body only after explicit developer approval. The server verifies the checkout and writes source, claim and search entry in one transaction. A successful response includes the evidence ref. |
+
+A 409 signals a stale review or checkout. A 422 indicates invalid input and a 502 indicates failed translation. On a 503 inspect the draft. Approval is durable before the remote commit. Approved with a null ref means publication is unconfirmed. Restore connectivity or configuration and repeat the identical approval request. A previously committed matching reference is reused. Approval cannot be reversed by rejection. Use the original project's context grant with POST /v1/context or MCP to check retrieval. This demo reuses the seeded feature vector and requires a matching search entry.

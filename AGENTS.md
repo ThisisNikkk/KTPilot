@@ -42,3 +42,5 @@ Read [INGESTION.md](INGESTION.md). Use requirements-dev.txt and python -m pytest
 ## Answer review checks
 
 Run `python -m pytest -q tests/test_answers.py` and the disposable PostgreSQL integration suite. Follow the README for live synthetic review. Obtain explicit developer approval of the exact draft before publication. Keep review files and exported SQL private.
+
+For the [answer API](BACKEND.md#developer-answer-api) run `python -m pytest -q tests/test_answer_api.py tests/test_answers.py` and the disposable integration suite. Keep the publisher separate from MCP. Require explicit authorization for each live draft. Test failure recovery locally. Never commit the review database or tokens.
