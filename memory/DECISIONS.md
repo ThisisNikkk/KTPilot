@@ -42,3 +42,7 @@ Prove the read-only MCP path first with synthetic data and exact term matching. 
 ## API and database · 23 December 2026
 
 Implement the read path first. Keep one feature per project snapshot, five private tables, deterministic four-dimensional fixture vectors and a dedicated database reader. This isolates pgvector and grant behaviour from embedding costs. The MCP adapter uses the loopback API only when explicitly configured and never falls back on errors. Keep the full eleven-table design as the target. The builder selected an existing dedicated KTPilot Supabase project.
+
+## Strict TDD and CI · 23 December 2026
+
+By builder decision, require an observed failing test before implementation, minimal green change, refactor and regression verification. Record both outcomes because CI cannot prove test order. Use pytest to collect existing unittest cases and new tests together. Separate Linux disposable PostgreSQL checks from paid live sessions and hosted Supabase. Report coverage and inspect gaps. See [test policy](../TESTING.md).

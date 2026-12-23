@@ -1,6 +1,8 @@
 # Current state · 23 December 2026
 
-**Active project: KTPilot AI.** The builder selected [guided KT through Codex MCP](../MVP.md) for the solo Build with Codex challenge. [Day 1](../evidence/2026-12-22.md) has a runnable Python exercise with seven passing tests. Week 1 is in progress. Live Codex retrieved synthetic context. No live AI extraction, web interface, CI run, user study, release or submission yet.
+**Active project: KTPilot AI.** The builder selected [guided KT through Codex MCP](../MVP.md) for the solo Build with Codex challenge. [Day 1](../evidence/2026-12-22.md) has a runnable Python exercise with seven passing tests. Week 1 is in progress. Live Codex retrieved synthetic context. No live AI extraction, web interface, user study, release or submission yet.
+
+**Mandatory from now on** — Follow [strict TDD](../TESTING.md). Capture a meaningful failing test before every behaviour change, then green, refactor and verify CI. See [automation evidence](../evidence/2026-12-23-ci.md).
 
 **Next session:** label 12 evaluation cases and reserve four. Keep the working synthetic MCP adapter as the baseline for the shared service. Preserve CLI checks.
 

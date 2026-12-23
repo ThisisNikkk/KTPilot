@@ -19,6 +19,7 @@ from sqlalchemy import text
 
 from codex_smoke import CASES, session
 from demo_checkout import ROOT, create_checkout
+
 from .api import app
 from .db import digest, engine_for
 from .local_db import database
@@ -57,7 +58,7 @@ async def check_mcp(port, checkout, body, grant, expected):
     )
     async with (
         stdio_client(params) as pipes,
-        mcp.ClientSession(*pipes, read_timeout_seconds=timedelta(seconds=15)) as client,
+        mcp.ClientSession(pipes[0], pipes[1], read_timeout_seconds=timedelta(seconds=15)) as client,
     ):
         await client.initialize()
         reply = await client.call_tool("get_task_context", body)

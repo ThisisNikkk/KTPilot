@@ -9,3 +9,4 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 23 Dec 2026 · Proposed MCP, API and database contracts with linked evidence, source isolation and explicit review. Design only.
 23 Dec 2026 · Built and tested the read-only stdio tool. Both live Codex comparisons cited the correct project decisions. Ten checks passed. Recorded the failed Windows pipe and citation checks and fixes.
 23 Dec 2026 · Verified FastAPI → pgvector on disposable and hosted PostgreSQL, including Codex → MCP → API, evidence parity and restricted reads. No API deployment.
+23 Dec 2026 · Adopted mandatory red-green-refactor with evidence. CI tests failed before implementation and passed after fixing YAML. Windows local tests, lint, types and database checks passed.

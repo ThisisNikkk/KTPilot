@@ -39,7 +39,7 @@ def session(cli, checkout, project, revision, prompt, enabled, *, api_port=None,
     if proc.returncode:
         raise SystemExit("Codex session failed. Check CLI version, login and MCP startup.")
     answer = ""
-    evidence = set()
+    evidence: set[str] = set()
     for line in proc.stdout.splitlines():
         event = json.loads(line)
         if event["type"] == "turn.completed":

@@ -7,7 +7,8 @@ import httpx
 
 from codex_smoke import CASES
 from mcp_server import verify
-from .integration import serve, check_mcp, check_reader, check_codex
+
+from .integration import check_codex, check_mcp, check_reader, serve
 
 
 def run(live):

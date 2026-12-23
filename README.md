@@ -64,6 +64,8 @@ Each service now reports 5,000 ms (exit 0). [Python's connection timeout](https:
 
 ## Run tests
 
+See [strict TDD and CI](TESTING.md) for the full pytest, lint, type and integration suite. The following command runs only the lightweight unittest subset.
+
 ```sh
 python -m unittest discover -s tests -v
 ```

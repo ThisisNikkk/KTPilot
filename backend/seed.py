@@ -8,6 +8,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 from mcp_server import FILES, ROOT, verify
+
 from .db import digest, engine_for
 from .topics import vector
 

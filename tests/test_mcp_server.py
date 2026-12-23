@@ -4,7 +4,6 @@ import sys
 import tempfile
 import unittest
 from datetime import timedelta
-from pathlib import Path
 
 from demo_checkout import create_checkout
 
@@ -17,6 +16,7 @@ except ModuleNotFoundError as exc:
 
 if mcp is not None:
     from mcp.client.stdio import stdio_client
+
     from mcp_server import ROOT, TOOL, retrieve
 
 

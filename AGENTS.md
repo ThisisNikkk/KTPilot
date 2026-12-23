@@ -2,6 +2,15 @@
 
 Work solo. Respond in English. Read README.md, ROADMAP.md, memory/STATE.md, memory/DECISIONS.md, the latest memory/LOG.md entry, evidence/README.md and relevant tests before changing the project. The builder chose KTPilot AI on 22 Dec 2026. Keep unrelated repositories separate.
 
+## Mandatory test-driven development
+
+Effective 23 December 2026 for every new behaviour, bug fix and testable configuration change. Follow [TESTING.md](TESTING.md) at the start of each change.
+
+1. Define the acceptance criterion. Write the smallest failing test before implementation. Run it and confirm it fails for the intended reason. Record the red command and observation in dated evidence. Stop and correct a passing or irrelevant test before implementing.
+2. Implement the smallest passing change. Rerun that test and record the green result. Never remove, skip or weaken a test to hide a failure.
+3. Refactor while green. Rerun affected tests, then lint, types, pytest, CLI checks and the isolated integration suite before publishing. Preserve regressions and document any blocked check honestly. Review documentation-only changes for accuracy and links.
+4. Review the staged diff, update memory and evidence, and verify CI for the published commit. Do not mark a failed or pending run complete. Never use real credentials, hosted databases or live model calls in CI.
+
 ## Run from the root
 
 Use Python 3.10+ with SQLite. No installation or build step is needed for the CLI. Run `python -m unittest discover -s tests -v`. Check `python ktpilot.py` for the deliberate retry (exit 1) and `python ktpilot.py --reports 5000` for success (exit 0). Document API, frontend, CI and release commands here when implemented.

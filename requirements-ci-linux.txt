@@ -1,0 +1,2 @@
+# Native binaries only, CPython 3.12 on x86_64 Linux.
+pgserver==0.1.4 --hash=sha256:1a5d07c61d51f2abfef4ef61e2ef5cd014b994f7e09de8d3c140d2cf370e84a8
