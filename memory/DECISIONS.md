@@ -38,3 +38,7 @@ Propose a local stdio MCP adapter and one shared FastAPI context endpoint. This 
 ## Phase 3 · 23 December 2026
 
 Prove the read-only MCP path first with synthetic data and exact term matching. Use isolated single-file demo commits, one process per project and per-run Codex configuration. The current launcher validates local HEAD and sample content instead of checking a GitHub origin. Production grants and the shared API remain future work.
+
+## API and database · 23 December 2026
+
+Implement the read path first. Keep one feature per project snapshot, five private tables, deterministic four-dimensional fixture vectors and a dedicated database reader. This isolates pgvector and grant behaviour from embedding costs. The MCP adapter uses the loopback API only when explicitly configured and never falls back on errors. Keep the full eleven-table design as the target. The builder selected an existing dedicated KTPilot Supabase project.

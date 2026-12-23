@@ -21,3 +21,7 @@ At each milestone update memory/STATE.md, append to memory/LOG.md, record change
 ## Phase 3 checks
 
 Follow README.md for the MCP virtual environment and run its Python with `-m unittest discover -s tests -v`. Expect ten passes including the three MCP checks. Keep the original two CLI exit checks. Live comparisons use `codex_smoke.py orders` and `codex_smoke.py reports` with a signed-in Codex CLI and consume usage. Do not run live comparisons in CI. Keep handover content outside each temporary checkout.
+
+## API checks
+
+Follow [BACKEND.md](BACKEND.md). Install requirements-api.txt into the project venv. Run python -m backend.integration --pg-bin <native-bin-path> for disposable PostgreSQL checks. Use python -m backend.hosted only with prepared synthetic grants and the restricted login. Both runners start and stop loopback FastAPI. The optional --codex flag consumes a live turn. Keep private URLs, credentials, local launchers, grants and raw API logs outside Git.

@@ -2,7 +2,7 @@
 
 23 December 2026 · Proposed implementation of the [hackathon MVP](MVP.md) · [Database design](DATABASE.md)
 
-**Outcome.** A checkout maintainer can trace a proposed change back to a specific handover answer. KTPilot reads and explains. Codex can edit the separate sample checkout only under the developer's control. The prototype today remains the independent SQLite exercise. Everything below is a design, including the illustrative protocol messages.
+**Outcome.** A checkout maintainer can trace a proposed change back to a specific handover answer. KTPilot reads and explains. Codex can edit the separate sample checkout only under the developer's control. The [current database-backed prototype](BACKEND.md) implements a subset. The protocol examples below are illustrative.
 
 ## Boundaries
 

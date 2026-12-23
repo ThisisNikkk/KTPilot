@@ -1,6 +1,7 @@
 """Run an ephemeral Codex comparison on synthetic data. Consumes Codex usage."""
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -15,20 +16,25 @@ CASES = {
 }
 
 
-def session(cli, checkout, project, revision, prompt, enabled):
+def session(cli, checkout, project, revision, prompt, enabled, *, api_port=None, grant=None):
     cmd = [cli, "exec", "--ephemeral", "--ignore-user-config", "--no-subagents",
            "--sandbox", "read-only", "--json", "-C", str(checkout)]
+    env = {k: v for k, v in os.environ.items() if not k.startswith("KTPILOT_")}
     if enabled:
         server_args = ["-I", (ROOT / "mcp_server.py").as_posix(),
                        "--project", project, "--checkout", checkout.as_posix(),
                        "--revision", revision]
+        if api_port:
+            server_args.extend(["--api-port", str(api_port)])
+            env["KTPILOT_CONTEXT_GRANT"] = grant
         command = json.dumps(Path(sys.executable).as_posix(), ensure_ascii=False)
         args = json.dumps(server_args, ensure_ascii=False)
         settings = ('mcp_servers.ktpilot={command=' + command + ',args=' + args
+                    + (',env_vars=["KTPILOT_CONTEXT_GRANT"]' if api_port else '')
                     + ',startup_timeout_sec=30,required=true}')
         cmd.extend(["-c", settings])
     print("KTPilot enabled" if enabled else "Baseline", flush=True)
-    proc = subprocess.run([*cmd, prompt], cwd=checkout, stdin=subprocess.DEVNULL,
+    proc = subprocess.run([*cmd, prompt], cwd=checkout, env=env, stdin=subprocess.DEVNULL,
                           capture_output=True, encoding="utf-8", timeout=120)
     if proc.returncode:
         raise SystemExit("Codex session failed. Check CLI version, login and MCP startup.")
@@ -52,6 +58,8 @@ def session(cli, checkout, project, revision, prompt, enabled):
         if (data.get("project") != project or data.get("revision") != revision
                 or data.get("status") != "grounded" or data.get("mode") != "synthetic"):
             raise SystemExit("No matching grounded synthetic evidence.")
+        if api_port and data.get("backend") != "postgres-pgvector":
+            raise SystemExit("Expected database-backed evidence.")
         evidence.update(source["id"] for source in data["sources"])
         print("get_task_context returned", sorted(evidence))
     if not answer:

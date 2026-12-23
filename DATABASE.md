@@ -1,6 +1,6 @@
 # KTPilot database design
 
-23 December 2026 · Logical schema for the [system design](ARCHITECTURE.md). No tables or migrations have been applied. Use SQLAlchemy with Alembic on Supabase Postgres. The SQLite rehearsal remains independent.
+23 December 2026 · Logical schema for the [system design](ARCHITECTURE.md). The [first migration](migrations/versions/001_context.py) implements a five-table synthetic subset. See [current setup](BACKEND.md) for actual keys and limits. Use SQLAlchemy with Alembic on Supabase Postgres. The SQLite rehearsal remains independent.
 
 ## Relationships
 

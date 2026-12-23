@@ -6,6 +6,10 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 [Architecture and Codex MCP](ARCHITECTURE.md) · [Database](DATABASE.md) · [Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
 
+## Database-backed MCP
+
+[Set up FastAPI and PostgreSQL](BACKEND.md) or see the [hosted test evidence](evidence/2026-12-23.md#fastapi-and-pgvector). The database path uses a restricted reader, scoped grants and deterministic pgvector search. FastAPI runs locally. The following demo remains independent of the database.
+
 ## Try the read-only MCP demo
 
 Run from this repository on Windows with Python 3.10+ and Git. Tested with Python 3.15.3 and Codex CLI 0.179.0.
