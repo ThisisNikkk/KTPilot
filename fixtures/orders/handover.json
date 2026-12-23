@@ -1,0 +1,52 @@
+{
+  "project": "orders",
+  "feature": "checkout",
+  "terms": [
+    "checkout",
+    "coupon",
+    "coupons",
+    "discount",
+    "discounts",
+    "rounding",
+    "pricing",
+    "calculate_total",
+    "coupon_discount",
+    "coupons_enabled"
+  ],
+  "path": "pricing.py",
+  "code": [
+    {
+      "id": "ORD-C01",
+      "line": 11,
+      "quote": "def calculate_total(subtotal):"
+    },
+    {
+      "id": "ORD-C02",
+      "line": 4,
+      "quote": "COUPONS_ENABLED = False"
+    }
+  ],
+  "decision": {
+    "id": "ORD-K17",
+    "location": "Orders handover v1 / Q3 / 02:14",
+    "language": "Hinglish",
+    "quote": "Client ka payment pending hai. Coupon module delete ya enable mat karna.",
+    "summary": "Client payment is pending. Preserve the coupon module and keep it disabled.",
+    "reviewer": "fictional-orders-owner",
+    "review": "approved",
+    "freshness": "current",
+    "conflict": false
+  },
+  "possible_impact": [
+    "Checkout totals",
+    "Coupon activation"
+  ],
+  "suggested_tests": [
+    "Check positive and negative half-cent ties after confirming the rounding policy.",
+    "Preserve exact-cent totals.",
+    "Check that the coupon code still exists and remains disabled."
+  ],
+  "gaps": [
+    "The required tie-breaking policy is undocumented."
+  ]
+}

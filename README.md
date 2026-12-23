@@ -2,9 +2,40 @@
 
 **Bring handover decisions into Codex when a developer needs them.**
 
-The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through guided KT and a feature map to a cited MCP response. The working CLI below is an earlier, independent rehearsal.
+The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through guided KT and a feature map to a cited MCP response. The MCP demo uses real Codex sessions and synthetic evidence. The original SQLite CLI remains an independent rehearsal.
 
 [Architecture and Codex MCP](ARCHITECTURE.md) · [Database](DATABASE.md) · [Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
+
+## Try the read-only MCP demo
+
+Run from this repository on Windows with Python 3.10+ and Git. Tested with Python 3.15.3 and Codex CLI 0.179.0.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-mcp.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+These ten checks include real stdio client/server exchanges. After installation they need no network or API key. Without the SDK, the original seven CLI checks run and three MCP tests skip.
+
+For live comparisons sign into the Codex CLI. Each command runs two ephemeral read-only sessions and consumes Codex usage. Only use these synthetic examples. Keep user configuration unchanged.
+
+```powershell
+.\.venv\Scripts\python.exe codex_smoke.py orders
+.\.venv\Scripts\python.exe codex_smoke.py reports
+```
+
+The runner creates a temporary single-file Git checkout. Both sessions get the same code, revision and task. Only the second has the local stdio tool configured. Inspect the explanation as well as the IDs. The script checks a completed MCP call, scope, returned source and citation. It cannot grade the reasoning. [Observed comparisons](evidence/2026-12-23.md#phase-3--live-codex-comparison).
+
+| Project | Ticket | Evidence expected only with MCP |
+|---|---|---|
+| Orders | Fix checkout rounding and tidy discounts | ORD-K17 explains why to keep the coupon module disabled and present. The rounding policy remains unknown. |
+| Reports | Review CSV export headers | RPT-K42 explains why to keep exports headerless. Encoding remains unknown. |
+
+For manual testing, `python demo_checkout.py orders` prints a disposable path and its Git SHA. Configure an MCP stdio client to launch the virtual environment's Python with arguments `-I /absolute/path/to/mcp_server.py --project orders --checkout <path> --revision <sha>`. Use only trusted demo checkouts. The only tool is `get_task_context(project, revision, task)`. It checks Git HEAD, cleanliness and exact file contents. A new commit or dirty tree requires a new checkout or reconciliation.
+
+This is a synthetic prototype. Exact feature terms select one hand-authored knowledge record per project. No external data, accounts or embeddings are used by the server. Never use these local checks as production access controls.
+
 
 ## Try the first ticket
 

@@ -1,0 +1,39 @@
+{
+  "project": "reports",
+  "feature": "csv export",
+  "terms": [
+    "export",
+    "csv",
+    "header",
+    "headers",
+    "export_rows"
+  ],
+  "path": "export.py",
+  "code": [
+    {
+      "id": "RPT-C01",
+      "line": 5,
+      "quote": "def export_rows(stream, rows):"
+    }
+  ],
+  "decision": {
+    "id": "RPT-K42",
+    "location": "Reports handover v1 / Q2 / 01:08",
+    "language": "English",
+    "quote": "The import partner treats the first row as data. Keep CSV exports headerless.",
+    "summary": "Keep CSV exports headerless because the import partner processes every row as data.",
+    "reviewer": "fictional-reports-owner",
+    "review": "approved",
+    "freshness": "current",
+    "conflict": false
+  },
+  "possible_impact": [
+    "Downstream CSV imports"
+  ],
+  "suggested_tests": [
+    "Verify the first data row survives export and import."
+  ],
+  "gaps": [
+    "The partner's preferred encoding is unknown."
+  ]
+}

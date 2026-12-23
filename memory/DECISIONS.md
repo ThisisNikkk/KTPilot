@@ -34,3 +34,7 @@ The [end-to-end demo](../MVP.md) supersedes decision 2 as the primary story. A c
 ## Phase 2 design · 23 December 2026
 
 Propose a local stdio MCP adapter and one shared FastAPI context endpoint. This keeps browser and Codex citations consistent without giving the adapter database or code-write privileges. Bind retrieval to reviewed sources at the selected project and revision. See [architecture](../ARCHITECTURE.md) and [schema](../DATABASE.md). Revisit transport for a hosted multi-user rollout.
+
+## Phase 3 · 23 December 2026
+
+Prove the read-only MCP path first with synthetic data and exact term matching. Use isolated single-file demo commits, one process per project and per-run Codex configuration. The current launcher validates local HEAD and sample content instead of checking a GitHub origin. Production grants and the shared API remain future work.

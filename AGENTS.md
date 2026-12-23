@@ -17,3 +17,7 @@ Use Python 3.10+ with SQLite. No installation or build step is needed for the CL
 ## Handoff
 
 At each milestone update memory/STATE.md, append to memory/LOG.md, record changed decisions and add dated evidence. Include redacted prompt and response summaries, model and effort as observed, token scope, tools, decisions, failures and command results. Reconcile the previous final response once available. Do not invent settings or backdate work. A plan is not completed evidence. Keep submissions and external messages under the builder's control.
+
+## Phase 3 checks
+
+Follow README.md for the MCP virtual environment and run its Python with `-m unittest discover -s tests -v`. Expect ten passes including the three MCP checks. Keep the original two CLI exit checks. Live comparisons use `codex_smoke.py orders` and `codex_smoke.py reports` with a signed-in Codex CLI and consume usage. Do not run live comparisons in CI. Keep handover content outside each temporary checkout.
