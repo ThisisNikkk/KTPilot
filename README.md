@@ -76,4 +76,22 @@ python -m unittest discover -s tests -v
 
 ## What works today
 
-The terminal exercise reads effective settings from real in-memory SQLite connections. It measures configuration only. The transcript snippets and the unanswered policy question are scripted. The code question generator is available. Handover answer extraction, the web app, live revision tracking and release are planned. No employer data, uploaded repositories or employee assessments are involved.
+The terminal exercise reads effective settings from real in-memory SQLite connections. It measures configuration only. The transcript snippets and the unanswered policy question are scripted. The code question generator is available. The web app, live revision tracking and release are planned. No employer data, uploaded repositories or employee assessments are involved.
+
+## Review a synthetic handover
+
+Use the project venv, a signed-in Codex CLI and the [demo checkout and database setup](BACKEND.md). Start with the bundled Orders questions. Capture reads one line from standard input and sends the question and answer to Codex. Use fictional data only. Credential screening is heuristic.
+
+```text
+python -m backend.analyze orders --offline --mode example
+python -m backend.answers capture orders 1
+python -m backend.answers show <id>
+python -m backend.answers approve <id> <pending-fingerprint>
+python -m backend.answers export <id> <approved-fingerprint>
+```
+
+Compare the original answer with the English decision, reason and restrictions. Use `reject` in place of `approve` if anything is wrong, then capture a new draft. Each command prints the current fingerprint until export. Pending and rejected answers stay in local files.
+
+Export needs the clean seeded checkout identified by the path and revision in `private/orders.checkout` on separate lines. A trusted operator reviews `private/drafts/<id>.sql` and runs it once in the KTPilot Supabase SQL editor. Expect one returned reference. Zero rows means the matching search entry is missing. Verify retrieval through [hosted MCP checks](BACKEND.md) with active grants.
+
+This single-developer demo uses local trust. Fingerprints catch accidental edits. They do not authenticate reviewers. New answers reuse the seeded feature's search terms and vector. The MCP reader retains read-only access.

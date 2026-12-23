@@ -38,3 +38,7 @@ Follow [BACKEND.md](BACKEND.md). Install requirements-api.txt into the project v
 ## GitHub and question checks
 
 Read [INGESTION.md](INGESTION.md). Use requirements-dev.txt and python -m pytest -q tests/test_ingestion.py. The checked-in example replays run offline. Keep controlled live GitHub and model calls outside CI. Do not mix generated questions with approved handover answers. Review the sample manifest and source hashes together.
+
+## Answer review checks
+
+Run `python -m pytest -q tests/test_answers.py` and the disposable PostgreSQL integration suite. Follow the README for live synthetic review. Obtain explicit developer approval of the exact draft before publication. Keep review files and exported SQL private.

@@ -12,3 +12,5 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 23 Dec 2026 · Adopted mandatory red-green-refactor with evidence. CI tests failed before implementation and passed after fixing YAML. Windows local tests, lint, types and database checks passed.
 23 Dec 2026 · [First CI run](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) passed 12 tests per OS. Linux also exercised a disposable PostgreSQL cluster and both MCP projects.
 23 Dec 2026 · [Four red-green cycles](../evidence/2026-12-23-ingestion.md) delivered pinned GitHub intake, static findings, two live Codex analyses and checked-in replays. Local regression passed 33 tests, 13 subtests and database integration.
+
+23 Dec 2026 · Captured and reviewed Orders Q1. Verified approved knowledge through Supabase, FastAPI, MCP and Codex. Fixed a local review integrity bug with a failing test. [Evidence](../evidence/2026-12-23-answers.md).

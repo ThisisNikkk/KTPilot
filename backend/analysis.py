@@ -131,20 +131,24 @@ def accept(project: Project, facts: list[dict], provider, model: str, batch: Bat
 
 
 def codex_batch(facts: list[dict]) -> Batch:
+    return structured(prompt(facts), Batch)
+
+
+def structured(message, response_type):
     cli = shutil.which("codex")
     if not cli:
         raise ValueError("Missing Codex CLI")
     with tempfile.TemporaryDirectory(prefix="ktpilot-analysis-") as folder:
         schema = Path(folder) / "schema.json"
         output = Path(folder) / "answer.json"
-        schema.write_text(json.dumps(Batch.model_json_schema()), encoding="utf8")
+        schema.write_text(json.dumps(response_type.model_json_schema()), encoding="utf8")
         env = {k: v for k, v in os.environ.items()
                if k.upper() in {"PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA",
                                 "SYSTEMROOT", "TEMP", "TMP", "PATHEXT", "COMSPEC"}}
         cmd = [cli, "exec", "--ephemeral", "--ignore-user-config", "--no-subagents",
                "--sandbox", "read-only", "--skip-git-repo-check", "--json",
                "--output-schema", str(schema), "--output-last-message", str(output), "-"]
-        proc = subprocess.run(cmd, input=prompt(facts), cwd=folder, env=env,
+        proc = subprocess.run(cmd, input=message, cwd=folder, env=env,
                               capture_output=True, encoding="utf8", timeout=120)
         if proc.returncode:
             raise ValueError("Codex invocation failed")
@@ -155,7 +159,7 @@ def codex_batch(facts: list[dict]) -> Batch:
                 raise ValueError("Unexpected tool use in source-only run")
             if event.get("type") == "turn.completed":
                 print("Codex turn usage:", event.get("usage"), file=sys.stderr)
-        return Batch.model_validate_json(output.read_bytes())
+        return response_type.model_validate_json(output.read_bytes())
 
 
 def analyze(project: Project, revision: str, mode: str) -> dict:

@@ -1,6 +1,6 @@
 # Current state · 23 December 2026
 
-**Active project: KTPilot AI.** The builder selected [guided KT through Codex MCP](../MVP.md) for the solo Build with Codex challenge. [Day 1](../evidence/2026-12-22.md) has a runnable Python exercise with seven passing tests. Week 1 is in progress. Live Codex retrieved synthetic context. No live KT answer extraction, web interface, user study, release or submission yet.
+**Active project: KTPilot AI.** The builder selected [guided KT through Codex MCP](../MVP.md) for the solo Build with Codex challenge. [Day 1](../evidence/2026-12-22.md) has a runnable Python exercise with seven passing tests. Week 1 is in progress. Live Codex retrieved synthetic context. No web interface, user study, release or submission yet.
 
 **Mandatory from now on** — Follow [strict TDD](../TESTING.md). Capture a meaningful failing test before every behaviour change, then green, refactor and verify CI. See [automation evidence](../evidence/2026-12-23-ci.md).
 
@@ -12,3 +12,5 @@ Phase 2 design is documented in [architecture](../ARCHITECTURE.md) and [database
 The [FastAPI context endpoint](../BACKEND.md) is working locally against hosted Supabase and disposable PostgreSQL. Five scoped tables, synthetic topic vectors and expiring grants are implemented. Learned embeddings and review UI remain pending.
 Python CI is active on pushes and pull requests. Both [first-run jobs](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) passed. Add UI build and browser checks alongside the frontend.
 Two [live Codex analyses](../INGESTION.md) generated four draft questions. The SDK path has mock coverage only. The Reports question missed the header-specific gap. Include this in evaluation before assuming full coverage.
+
+The [answer CLI](../README.md#review-a-synthetic-handover) translated a synthetic Hinglish answer. The builder approved it and hosted MCP returned the new QA restriction alongside the payment hold. Publication still requires a trusted SQL operator.

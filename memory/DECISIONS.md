@@ -50,3 +50,7 @@ By builder decision, require an observed failing test before implementation, min
 ## Pinned intake and guided questions · 23 December 2026
 
 Limit intake to two reviewed GitHub files at commit 876f774. Verify content before parsing and on replay. Keep immutable source copies and candidate questions in a separate local cache, away from approved database knowledge. A dedicated operator token protects the demo routes. Only an explicit local command can launch Codex. Live SDK calls require server configuration. This permits repeatable source-grounded analysis without changing database privileges.
+
+## 23 Dec 2026 · Answer publication
+
+Keep drafts local and review the original alongside structured English. Preserve unknown reasons. Export one atomic insert after approval so the API retains its read-only role and earlier restrictions survive. Use a local reviewer label for this solo demo. Authenticated review and multi-feature indexing remain open.

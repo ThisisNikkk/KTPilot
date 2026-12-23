@@ -141,6 +141,39 @@ def exercise(folder, live):
             if live and project == "orders":
                 check_codex(port, checkout, project, rev, grant)
 
+        # A simulated developer decision in this disposable database only.
+        from unittest.mock import patch
+
+        from backend import answers
+
+        checkout, rev, grant = cases["orders"]
+        body = dict(project="orders", revision=rev, task="coupon")
+        with patch.dict("os.environ", {"KTPILOT_DRAFT_DIR": folder}), patch.object(
+            answers, "structured", return_value=answers.English(
+                decision="Require written QA approval before activation.", reason=None,
+                restrictions=["Keep disabled until reviewed."])
+        ):
+            draft = answers.capture("orders", 1, "Enable karne se pehle written QA approval lo.")
+            assert "written QA" not in query(body, grant).text
+            try:
+                answers.publication(draft.id, draft.fingerprint(), checkout, rev)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Pending answer passed publication")
+            approved = answers.review(draft.id, "approve", draft.fingerprint())
+            command = answers.publication(draft.id, approved.fingerprint(), checkout, rev)
+            with admin.begin() as db:
+                db.exec_driver_sql(command, execution_options={"no_parameters": True})
+            answer = query(body, grant).json()
+            assert len(answer["constraints"]) == 2 and "written QA" in str(answer)
+            assert draft.answer in str(answer) and "ORD-K17" in str(answer)
+            assert "written QA" not in query(dict(project="reports", revision=cases["reports"][1],
+                                                  task="CSV"), cases["reports"][2]).text
+            asyncio.run(check_mcp(port, checkout, body, grant, answer))
+            print("Approved developer answer reached MCP, with original rule preserved.")
+
+
         # Change database state without changing fixtures.
         checkout, rev, grant = cases["reports"]
         body = dict(project="reports", revision=rev, task="CSV header")
