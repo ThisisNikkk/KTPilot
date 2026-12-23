@@ -13,6 +13,6 @@ The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) and 
 | Review | Pending | Named diff, reproduced findings, decisions and retest |
 | Document | Started | [Quick start](../README.md) and [contributor guide](../AGENTS.md) |
 | Ship | Pending | Tested release, setup and public link |
-| Automate | Started | [CI test-first record and verification](2026-12-23-ci.md) |
+| Automate | Python CI verified | [First passing run](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) · [CI test-first record and verification](2026-12-23-ci.md) |
 
 Record every material change with its date, short prompt excerpt, response summary, observed model and usage, decision, source change, expected and actual results, limitations and next action. Preserve actual failures. A deliberately wrong answer in a rehearsal is a test case, not a development bug.

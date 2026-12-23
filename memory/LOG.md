@@ -10,3 +10,4 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 23 Dec 2026 · Built and tested the read-only stdio tool. Both live Codex comparisons cited the correct project decisions. Ten checks passed. Recorded the failed Windows pipe and citation checks and fixes.
 23 Dec 2026 · Verified FastAPI → pgvector on disposable and hosted PostgreSQL, including Codex → MCP → API, evidence parity and restricted reads. No API deployment.
 23 Dec 2026 · Adopted mandatory red-green-refactor with evidence. CI tests failed before implementation and passed after fixing YAML. Windows local tests, lint, types and database checks passed.
+23 Dec 2026 · [First CI run](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) passed 12 tests per OS. Linux also exercised a disposable PostgreSQL cluster and both MCP projects.

@@ -10,3 +10,4 @@
 The [approved stack](DECISIONS.md#technology-stack) includes pgvector and Supabase Storage. The first new fixture is the fictional checkout case. GitHub ingestion and the feature map remain unbuilt.
 Phase 2 design is documented in [architecture](../ARCHITECTURE.md) and [database design](../DATABASE.md). Phase 3 verified Orders and Reports through live Codex calls. See [comparison results](../evidence/2026-12-23.md#phase-3--live-codex-comparison).
 The [FastAPI context endpoint](../BACKEND.md) is working locally against hosted Supabase and disposable PostgreSQL. Five scoped tables, synthetic topic vectors and expiring grants are implemented. Learned embeddings and review UI remain pending.
+Python CI is active on pushes and pull requests. Both [first-run jobs](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) passed. Add UI build and browser checks alongside the frontend.
