@@ -58,3 +58,7 @@ Keep drafts local and review the original alongside structured English. Preserve
 ## 23 Dec 2026 · Automatic publication
 
 Use separate per-project developer tokens for this single-host demo. Authorized capture invokes the existing isolated Codex translator. Keep drafts and explicit decisions in private SQLite. Use an independent PostgreSQL writer for approved evidence. Durable approval and a deterministic reference let the developer safely retry after an uncertain commit. Keep the CLI export independent and defer Clerk identity and multi-host coordination.
+
+## 23 Dec 2026 · Hosted publisher activation
+
+Use a separate NOINHERIT login with explicit role selection. Keep the credential in Windows encrypted storage. Require approval for the exact synthetic answer before the live API writes any knowledge. Keep main unchanged until live readback and regressions pass.

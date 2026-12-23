@@ -168,6 +168,10 @@ def check_review_api(folder, admin, cases, client, query, port):
             password = secrets.token_hex(24)
             db.exec_driver_sql(f"CREATE ROLE demo_writer LOGIN PASSWORD '{password}' "
                                "IN ROLE ktpilot_publisher")
+            db.exec_driver_sql(f"CREATE ROLE explicit_writer LOGIN NOINHERIT PASSWORD '{password}' "
+                               "IN ROLE ktpilot_publisher")
+            assert not db.scalar(text("SELECT has_schema_privilege('explicit_writer', "
+                                      "'ktpilot','USAGE')"))
         env["KTPILOT_PUBLISH_URL"] = admin.url.set(
             username="demo_writer", password=password).render_as_string(hide_password=False)
         with admin.begin() as db:
@@ -178,12 +182,16 @@ def check_review_api(folder, admin, cases, client, query, port):
             assert not db.scalar(text("SELECT count(*) FROM ktpilot.sources WHERE ref=:r"),
                                  {"r": "ORDERS-" + draft["id"]})
             db.execute(text("ALTER TABLE ktpilot.claims DROP CONSTRAINT simulate_failure"))
+        inherited = env["KTPILOT_PUBLISH_URL"]
+        env["KTPILOT_PUBLISH_URL"] = admin.url.set(
+            username="explicit_writer", password=password).render_as_string(hide_password=False)
         result = approve()
         assert result.status_code == 200, result.text
         published = result.json()
         assert published["status"] == "approved" and published["reviewer"] == "orders-developer"
         assert published["ref"] == "ORDERS-" + draft["id"]
         assert approve().json() == published == client.get(url, headers=headers).json()
+        env["KTPILOT_PUBLISH_URL"] = inherited
         # Simulate losing the local acknowledgement after the remote commit.
         import sqlite3
         from contextlib import closing

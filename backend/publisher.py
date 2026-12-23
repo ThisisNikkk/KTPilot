@@ -22,12 +22,17 @@ def publish(draft, revision, command):
 
 
 def insert(db, draft, revision, command):
+    # NOINHERIT logins cannot resolve ktpilot.claims by name before SET ROLE.
+    # Look up its OID in the catalog while checking the original login.
     allowed = db.scalar(text("""
         SELECT NOT (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)
            AND pg_has_role(current_user, 'ktpilot_publisher', 'MEMBER')
            AND NOT pg_has_role(current_user, 'ktpilot_reader', 'MEMBER')
-           AND NOT has_table_privilege(current_user, 'ktpilot.claims', 'UPDATE')
-        FROM pg_roles WHERE rolname=current_user
+           AND NOT has_table_privilege(current_user, c.oid, 'UPDATE')
+        FROM pg_catalog.pg_roles AS r
+        JOIN pg_catalog.pg_namespace AS n ON n.nspname = 'ktpilot'
+        JOIN pg_catalog.pg_class AS c ON c.relnamespace = n.oid AND c.relname = 'claims'
+        WHERE r.rolname = current_user
     """))
     if not allowed:
         raise Unavailable

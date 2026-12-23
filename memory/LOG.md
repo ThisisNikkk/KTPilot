@@ -16,3 +16,7 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 23 Dec 2026 · Captured and reviewed Orders Q1. Verified approved knowledge through Supabase, FastAPI, MCP and Codex. Fixed a local review integrity bug with a failing test. [Evidence](../evidence/2026-12-23-answers.md).
 
 23 Dec 2026 · Built the [answer API](../BACKEND.md#developer-answer-api) on codex/answer-publication. Local PostgreSQL and MCP verified rollback and retry. Live capture remained pending. Supabase migration rehearsal rolled back. [TDD record](../evidence/2026-12-23-answer-api.md).
+
+23 Dec 2026 · Activated the hosted publisher and checked the pending Orders Q3 draft remained outside MCP. Verified both hosted read scopes and reran local regression. [Acceptance record](../evidence/2026-12-23-live-publisher.md).
+
+23 Dec 2026 · After explicit approval, reproduced and fixed the NOINHERIT writer failure. Retried the exact draft via FastAPI, verified one published reference and confirmed all three citations through live Codex MCP. [Results](../evidence/2026-12-23-live-publisher.md).
