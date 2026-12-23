@@ -26,3 +26,7 @@ Confirmed 22 December 2026. This refines decision 4. The current CLI still runs 
 Use pgvector to keep project records and vectors together without a second database service. FastAPI lets us reuse the Python checks. Keep the offline demo independent of cloud accounts.
 
 Plan frontend deployment on Vercel and backend deployment on Render. Choose exact model IDs during implementation. The builder may supply an additional UI component library later.
+
+## Hackathon scope · 23 December 2026
+
+The [end-to-end demo](../MVP.md) supersedes decision 2 as the primary story. A code reader may see an unfinished feature without knowing why it must remain untouched. Capture the reason once and show Codex retrieving it through read-only MCP. Keep reverse KT as the original CLI baseline. Limit integration to a pinned GitHub sample to protect the demo deadline.

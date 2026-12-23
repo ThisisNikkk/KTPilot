@@ -1,6 +1,6 @@
 # KTPilot AI · Codex Evidence Pack
 
-[Day 1 record](2026-12-22.md) · [Decisions](../memory/DECISIONS.md) · [Commit history](https://github.com/ThisisNikkk/ktpilot/commits/main/)
+[MVP decision](2026-12-23.md) · [Day 1 record](2026-12-22.md) · [Decisions](../memory/DECISIONS.md) · [Commit history](https://github.com/ThisisNikkk/ktpilot/commits/main/)
 
 The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) and [submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform) guide the eight stages. The form check on 22 December indicated a single file up to 10 MB. Recheck before packaging. Keep account details and raw sessions private.
 

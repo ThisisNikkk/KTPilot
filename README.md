@@ -1,10 +1,8 @@
 # KTPilot AI
 
-**Practise a software handover before the first support ticket arrives.**
+**Bring handover decisions into Codex when a developer needs them.**
 
-A developer moves from three projects to eight. Five handovers later, “set the timeout to five” sounds familiar. Which service expects seconds, and which expects milliseconds?
-
-KTPilot starts with reverse knowledge transfer (KT). The incoming developer tries a task and checks the result. The planned web app will connect each attempt to the right project, source revision and handover note, with AI helping extract the claims that need checking.
+The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through guided KT and a feature map to a cited MCP response. The working CLI below is an earlier, independent rehearsal.
 
 [Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
 
