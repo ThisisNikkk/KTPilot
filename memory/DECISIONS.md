@@ -30,3 +30,7 @@ Plan frontend deployment on Vercel and backend deployment on Render. Choose exac
 ## Hackathon scope · 23 December 2026
 
 The [end-to-end demo](../MVP.md) supersedes decision 2 as the primary story. A code reader may see an unfinished feature without knowing why it must remain untouched. Capture the reason once and show Codex retrieving it through read-only MCP. Keep reverse KT as the original CLI baseline. Limit integration to a pinned GitHub sample to protect the demo deadline.
+
+## Phase 2 design · 23 December 2026
+
+Propose a local stdio MCP adapter and one shared FastAPI context endpoint. This keeps browser and Codex citations consistent without giving the adapter database or code-write privileges. Bind retrieval to reviewed sources at the selected project and revision. See [architecture](../ARCHITECTURE.md) and [schema](../DATABASE.md). Revisit transport for a hosted multi-user rollout.

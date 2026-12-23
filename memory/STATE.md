@@ -6,3 +6,4 @@
 
 **Dates:** workshop 20 December 2026, feature freeze 10 January, internal submission target 17 January 2027. Reconfirm the organiser cutoff and accepted upload type before release.
 The [approved stack](DECISIONS.md#technology-stack) includes pgvector and Supabase Storage. The first new fixture is the fictional checkout case. MCP, GitHub ingestion and the feature map remain unbuilt.
+Phase 2 design is documented in [architecture](../ARCHITECTURE.md) and [database design](../DATABASE.md). The sample packets and a fixture-backed Codex call are still pending.

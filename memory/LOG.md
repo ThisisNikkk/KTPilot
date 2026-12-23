@@ -6,3 +6,4 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 22 Dec 2026 · Recorded stack choices and clarified pending selections. No runtime changes.
 22 Dec 2026 · Finalized the stack including pgvector and Supabase Storage. Implementation resumes 23 December.
 23 Dec 2026 · Finalized guided KT through Codex MCP as the demo. Revised the roadmap and specified a controlled comparison. Implementation and live proof pending.
+23 Dec 2026 · Proposed MCP, API and database contracts with linked evidence, source isolation and explicit review. Design only.

@@ -4,7 +4,7 @@
 
 The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through guided KT and a feature map to a cited MCP response. The working CLI below is an earlier, independent rehearsal.
 
-[Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
+[Architecture and Codex MCP](ARCHITECTURE.md) · [Database](DATABASE.md) · [Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
 
 ## Try the first ticket
 
