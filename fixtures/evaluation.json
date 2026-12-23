@@ -1,0 +1,133 @@
+[
+  {
+    "id": "D1", "split": "development",
+    "input": {
+      "rule": "Lock timeout", "projects": ["orders","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"D1A","project":"orders","revision":"v1","location":"notes/D1.md:L1","text":"Lock timeout = 5 seconds","reviewer":"demo-owner"},
+        {"ref":"D1B","project":"reports","revision":"v1","location":"notes/D1.md:L2","text":"Lock timeout = 5 milliseconds","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"different","values":[5000,5],"unit":"ms","issue":null}
+  },
+  {
+    "id": "D2", "split": "development",
+    "input": {
+      "rule": "Retry limit", "projects": ["orders","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"D2A","project":"orders","revision":"v1","location":"notes/D2.md:L1","text":"Retry limit = 3 attempts","reviewer":"demo-owner"},
+        {"ref":"D2B","project":"reports","revision":"v1","location":"notes/D2.md:L2","text":"Retry limit = 5 attempts","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"different","values":[3,5],"unit":"attempts","issue":null}
+  },
+  {
+    "id": "D3", "split": "reserved",
+    "input": {
+      "rule": "Export cache", "projects": ["reports","orders"], "revision": "v1",
+      "sources": [
+        {"ref":"D3A","project":"reports","revision":"v1","location":"notes/D3.md:L1","text":"Export cache = disabled","reviewer":"demo-owner"},
+        {"ref":"D3B","project":"orders","revision":"v1","location":"notes/D3.md:L2","text":"Export cache = enabled","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"different","values":[false,true],"unit":"flag","issue":null}
+  },
+  {
+    "id": "E1", "split": "development",
+    "input": {
+      "rule": "Lock timeout", "projects": ["orders","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"E1A","project":"orders","revision":"v1","location":"notes/E1.md:L1","text":"Lock timeout = 5 seconds","reviewer":"demo-owner"},
+        {"ref":"E1B","project":"reports","revision":"v1","location":"notes/E1.md:L2","text":"Lock timeout = 5000 milliseconds","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"equivalent","values":[5000,5000],"unit":"ms","issue":null}
+  },
+  {
+    "id": "E2", "split": "development",
+    "input": {
+      "rule": "Retry limit", "projects": ["orders","orders"], "revision": "v1",
+      "sources": [
+        {"ref":"E2A","project":"orders","revision":"v1","location":"notes/E2.md:L1","text":"Retry limit = 4 attempts","reviewer":"demo-owner"},
+        {"ref":"E2B","project":"orders","revision":"v1","location":"notes/E2.md:L2","text":"Retry limit = 4 attempts","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"equivalent","values":[4,4],"unit":"attempts","issue":null}
+  },
+  {
+    "id": "E3", "split": "reserved",
+    "input": {
+      "rule": "Request timeout", "projects": ["reports","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"E3A","project":"reports","revision":"v1","location":"notes/E3.md:L1","text":"Request timeout = 1200 milliseconds","reviewer":"demo-owner"},
+        {"ref":"E3B","project":"reports","revision":"v1","location":"notes/E3.md:L2","text":"Request timeout = 1.2 seconds","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"equivalent","values":[1200,1200],"unit":"ms","issue":null}
+  },
+  {
+    "id": "C1", "split": "development",
+    "input": {
+      "rule": "Lock timeout", "projects": ["orders","orders"], "revision": "v1",
+      "sources": [
+        {"ref":"C1A","project":"orders","revision":"v1","location":"notes/C1.md:L1","text":"Lock timeout = 5 seconds","reviewer":"demo-owner"},
+        {"ref":"C1B","project":"orders","revision":"v1","location":"notes/C1.md:L2","text":"Lock timeout = 5 milliseconds","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"conflict","values":[5000,5],"unit":"ms","issue":null}
+  },
+  {
+    "id": "C2", "split": "development",
+    "input": {
+      "rule": "Header row", "projects": ["reports","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"C2A","project":"reports","revision":"v1","location":"notes/C2.md:L1","text":"Header row = enabled","reviewer":"demo-owner"},
+        {"ref":"C2B","project":"reports","revision":"v1","location":"notes/C2.md:L2","text":"Header row = disabled","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"conflict","values":[true,false],"unit":"flag","issue":null}
+  },
+  {
+    "id": "C3", "split": "reserved",
+    "input": {
+      "rule": "Retry limit", "projects": ["reports","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"C3A","project":"reports","revision":"v1","location":"notes/C3.md:L1","text":"Retry limit = 2 attempts","reviewer":"demo-owner"},
+        {"ref":"C3B","project":"reports","revision":"v1","location":"notes/C3.md:L2","text":"Retry limit = 3 attempts","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"conflict","values":[2,3],"unit":"attempts","issue":null}
+  },
+  {
+    "id": "M1", "split": "development",
+    "input": {
+      "rule": "Lock timeout", "projects": ["orders","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"M1A","project":"orders","revision":"v1","location":"notes/M1.md:L1","text":"Lock timeout = 5 seconds","reviewer":"demo-owner"},
+        {"ref":"M1B","project":"reports","revision":"v1","location":"notes/M1.md:L2","text":"Lock timeout = 5000 milliseconds","reviewer":null}
+      ]
+    },
+    "expected": {"status":"unknown","values":[],"unit":null,"issue":"unapproved"}
+  },
+  {
+    "id": "M2", "split": "development",
+    "input": {
+      "rule": "Header row", "projects": ["reports","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"M2A","project":"reports","revision":"v1","location":"notes/M2.md:L1","text":"Header row = enabled","reviewer":"demo-owner"},
+        {"ref":"M2B","project":"reports","revision":"v0","location":"notes/M2.md:L2","text":"Header row = disabled","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"unknown","values":[],"unit":null,"issue":"stale"}
+  },
+  {
+    "id": "M3", "split": "reserved",
+    "input": {
+      "rule": "Request timeout", "projects": ["orders","reports"], "revision": "v1",
+      "sources": [
+        {"ref":"M3A","project":"orders","revision":"v1","location":"notes/M3.md:L1","text":"Request timeout = 4 seconds","reviewer":"demo-owner"}
+      ]
+    },
+    "expected": {"status":"unknown","values":[],"unit":null,"issue":"missing"}
+  }
+]

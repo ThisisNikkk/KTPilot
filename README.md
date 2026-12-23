@@ -12,6 +12,10 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 [Capture and approve developer answers through FastAPI](BACKEND.md#developer-answer-api). An approved answer publishes automatically with a separate writer. The CLI export below remains available for manual review.
 
+## Evaluate handover knowledge
+
+[Run the synthetic evaluation](EVALUATION.md) with `python -m backend.benchmark`. Compare twelve scenarios and two keyword search baselines offline. A saved Codex batch is available for the eight development cases.
+
 ## Database-backed MCP
 
 [Set up FastAPI and PostgreSQL](BACKEND.md) or see the [hosted test evidence](evidence/2026-12-23.md#fastapi-and-pgvector). The database path uses a restricted reader, scoped grants and deterministic pgvector search. FastAPI runs locally. The following demo remains independent of the database.

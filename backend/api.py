@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .analysis import router as analysis_router
 from .db import digest, engine_for
+from .evaluation import router as evaluation_router
 from .ingestion import router as ingestion_router
 from .review import router as review_router
 from .topics import tokens, vector
@@ -45,6 +46,7 @@ app = FastAPI(title="KTPilot synthetic knowledge", lifespan=lifespan)
 app.include_router(ingestion_router)
 app.include_router(analysis_router)
 app.include_router(review_router)
+app.include_router(evaluation_router)
 
 
 @app.exception_handler(RequestValidationError)

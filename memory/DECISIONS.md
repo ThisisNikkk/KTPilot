@@ -62,3 +62,7 @@ Use separate per-project developer tokens for this single-host demo. Authorized 
 ## 23 Dec 2026 · Hosted publisher activation
 
 Use a separate NOINHERIT login with explicit role selection. Keep the credential in Windows encrypted storage. Require approval for the exact synthetic answer before the live API writes any knowledge. Keep main unchanged until live readback and regressions pass.
+
+## 23 Dec 2026 · Knowledge evaluation
+
+Keep the evaluator read-only and synthetic. Score source copying separately from deterministic unit conversion and conflict checks. Accept no invented citation or self-verification. Use eight development cases for the first model call. Keep the remaining four outside prompt examples and tuning.

@@ -1,0 +1,20 @@
+{
+  "claims": [
+    {"ref":"D1A","project":"orders","revision":"v1","location":"notes/D1.md:L1","quote":"Lock timeout = 5 seconds","setting":"5 seconds"},
+    {"ref":"D1B","project":"reports","revision":"v1","location":"notes/D1.md:L2","quote":"Lock timeout = 5 milliseconds","setting":"5 milliseconds"},
+    {"ref":"D2A","project":"orders","revision":"v1","location":"notes/D2.md:L1","quote":"Retry limit = 3 attempts","setting":"3 attempts"},
+    {"ref":"D2B","project":"reports","revision":"v1","location":"notes/D2.md:L2","quote":"Retry limit = 5 attempts","setting":"5 attempts"},
+    {"ref":"E1A","project":"orders","revision":"v1","location":"notes/E1.md:L1","quote":"Lock timeout = 5 seconds","setting":"5 seconds"},
+    {"ref":"E1B","project":"reports","revision":"v1","location":"notes/E1.md:L2","quote":"Lock timeout = 5000 milliseconds","setting":"5000 milliseconds"},
+    {"ref":"E2A","project":"orders","revision":"v1","location":"notes/E2.md:L1","quote":"Retry limit = 4 attempts","setting":"4 attempts"},
+    {"ref":"E2B","project":"orders","revision":"v1","location":"notes/E2.md:L2","quote":"Retry limit = 4 attempts","setting":"4 attempts"},
+    {"ref":"C1A","project":"orders","revision":"v1","location":"notes/C1.md:L1","quote":"Lock timeout = 5 seconds","setting":"5 seconds"},
+    {"ref":"C1B","project":"orders","revision":"v1","location":"notes/C1.md:L2","quote":"Lock timeout = 5 milliseconds","setting":"5 milliseconds"},
+    {"ref":"C2A","project":"reports","revision":"v1","location":"notes/C2.md:L1","quote":"Header row = enabled","setting":"enabled"},
+    {"ref":"C2B","project":"reports","revision":"v1","location":"notes/C2.md:L2","quote":"Header row = disabled","setting":"disabled"},
+    {"ref":"M1A","project":"orders","revision":"v1","location":"notes/M1.md:L1","quote":"Lock timeout = 5 seconds","setting":"5 seconds"},
+    {"ref":"M1B","project":"reports","revision":"v1","location":"notes/M1.md:L2","quote":"Lock timeout = 5000 milliseconds","setting":"5000 milliseconds"},
+    {"ref":"M2A","project":"reports","revision":"v1","location":"notes/M2.md:L1","quote":"Header row = enabled","setting":"enabled"},
+    {"ref":"M2B","project":"reports","revision":"v0","location":"notes/M2.md:L2","quote":"Header row = disabled","setting":"disabled"}
+  ]
+}
