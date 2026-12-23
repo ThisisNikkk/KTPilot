@@ -1,0 +1,30 @@
+{
+  "project": "orders",
+  "revision": "876f77489d48bc233b1a3fd59536b7feae63fc87",
+  "sha256": "f88da0f4f07756595a4cb94324f26b740097a913b2be8875a3b062cf8377e26d",
+  "prompt_version": "source-questions-v1",
+  "provider": "codex",
+  "model": "cli-default",
+  "batch": {
+    "questions": [
+      {
+        "line": 4,
+        "symbol": "COUPONS_ENABLED",
+        "quote": "COUPONS_ENABLED = False",
+        "question": "Why are coupons disabled, and under what conditions may this flag be changed?"
+      },
+      {
+        "line": 13,
+        "symbol": "quantize",
+        "quote": "    return (subtotal - discount).quantize(Decimal(\"0.01\"))",
+        "question": "Which rounding rule should apply when the calculated total falls exactly halfway between two cents?"
+      },
+      {
+        "line": 8,
+        "symbol": "Decimal",
+        "quote": "    return subtotal * Decimal(\"0.10\")",
+        "question": "Should the coupon discount retain fractional cents until the final total is rounded or be rounded separately?"
+      }
+    ]
+  }
+}

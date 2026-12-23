@@ -46,3 +46,7 @@ Implement the read path first. Keep one feature per project snapshot, five priva
 ## Strict TDD and CI · 23 December 2026
 
 By builder decision, require an observed failing test before implementation, minimal green change, refactor and regression verification. Record both outcomes because CI cannot prove test order. Use pytest to collect existing unittest cases and new tests together. Separate Linux disposable PostgreSQL checks from paid live sessions and hosted Supabase. Report coverage and inspect gaps. See [test policy](../TESTING.md).
+
+## Pinned intake and guided questions · 23 December 2026
+
+Limit intake to two reviewed GitHub files at commit 876f774. Verify content before parsing and on replay. Keep immutable source copies and candidate questions in a separate local cache, away from approved database knowledge. A dedicated operator token protects the demo routes. Only an explicit local command can launch Codex. Live SDK calls require server configuration. This permits repeatable source-grounded analysis without changing database privileges.

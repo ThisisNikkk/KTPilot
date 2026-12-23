@@ -34,3 +34,7 @@ Follow README.md for the MCP virtual environment and run its Python with `-m uni
 ## API checks
 
 Follow [BACKEND.md](BACKEND.md). Install requirements-api.txt into the project venv. Run python -m backend.integration --pg-bin <native-bin-path> for disposable PostgreSQL checks. Use python -m backend.hosted only with prepared synthetic grants and the restricted login. Both runners start and stop loopback FastAPI. The optional --codex flag consumes a live turn. Keep private URLs, credentials, local launchers, grants and raw API logs outside Git.
+
+## GitHub and question checks
+
+Read [INGESTION.md](INGESTION.md). Use requirements-dev.txt and python -m pytest -q tests/test_ingestion.py. The checked-in example replays run offline. Keep controlled live GitHub and model calls outside CI. Do not mix generated questions with approved handover answers. Review the sample manifest and source hashes together.

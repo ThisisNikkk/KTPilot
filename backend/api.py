@@ -8,7 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from .analysis import router as analysis_router
 from .db import digest, engine_for
+from .ingestion import router as ingestion_router
 from .topics import tokens, vector
 
 
@@ -36,6 +38,8 @@ async def lifespan(app):
 
 
 app = FastAPI(title="KTPilot synthetic knowledge", lifespan=lifespan)
+app.include_router(ingestion_router)
+app.include_router(analysis_router)
 
 
 @app.get("/health")

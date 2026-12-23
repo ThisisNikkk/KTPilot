@@ -6,6 +6,10 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 [Architecture and Codex MCP](ARCHITECTURE.md) · [Database](DATABASE.md) · [Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
 
+## Try guided KT
+
+[Import pinned GitHub sources and generate review questions](INGESTION.md). With requirements-api.txt installed, run `python -m backend.analyze orders --offline --mode example` to replay three source-linked questions from a real Codex session. This uses no API key. Drafts stay separate from approved knowledge.
+
 ## Database-backed MCP
 
 [Set up FastAPI and PostgreSQL](BACKEND.md) or see the [hosted test evidence](evidence/2026-12-23.md#fastapi-and-pgvector). The database path uses a restricted reader, scoped grants and deterministic pgvector search. FastAPI runs locally. The following demo remains independent of the database.
@@ -72,4 +76,4 @@ python -m unittest discover -s tests -v
 
 ## What works today
 
-The terminal exercise reads effective settings from real in-memory SQLite connections. It measures configuration only. The transcript snippets and the unanswered policy question are scripted. The AI extractor, web app, revision tracking and release are planned. No employer data, uploaded repositories or employee assessments are involved.
+The terminal exercise reads effective settings from real in-memory SQLite connections. It measures configuration only. The transcript snippets and the unanswered policy question are scripted. The code question generator is available. Handover answer extraction, the web app, live revision tracking and release are planned. No employer data, uploaded repositories or employee assessments are involved.

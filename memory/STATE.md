@@ -1,13 +1,14 @@
 # Current state · 23 December 2026
 
-**Active project: KTPilot AI.** The builder selected [guided KT through Codex MCP](../MVP.md) for the solo Build with Codex challenge. [Day 1](../evidence/2026-12-22.md) has a runnable Python exercise with seven passing tests. Week 1 is in progress. Live Codex retrieved synthetic context. No live AI extraction, web interface, user study, release or submission yet.
+**Active project: KTPilot AI.** The builder selected [guided KT through Codex MCP](../MVP.md) for the solo Build with Codex challenge. [Day 1](../evidence/2026-12-22.md) has a runnable Python exercise with seven passing tests. Week 1 is in progress. Live Codex retrieved synthetic context. No live KT answer extraction, web interface, user study, release or submission yet.
 
 **Mandatory from now on** — Follow [strict TDD](../TESTING.md). Capture a meaningful failing test before every behaviour change, then green, refactor and verify CI. See [automation evidence](../evidence/2026-12-23-ci.md).
 
 **Next session:** label 12 evaluation cases and reserve four. Keep the working synthetic MCP adapter as the baseline for the shared service. Preserve CLI checks.
 
 **Dates:** workshop 20 December 2026, feature freeze 10 January, internal submission target 17 January 2027. Reconfirm the organiser cutoff and accepted upload type before release.
-The [approved stack](DECISIONS.md#technology-stack) includes pgvector and Supabase Storage. The first new fixture is the fictional checkout case. GitHub ingestion and the feature map remain unbuilt.
+The [approved stack](DECISIONS.md#technology-stack) includes pgvector and Supabase Storage. The first new fixture is the fictional checkout case. Pinned synthetic GitHub intake is working. General imports and the feature map remain unbuilt.
 Phase 2 design is documented in [architecture](../ARCHITECTURE.md) and [database design](../DATABASE.md). Phase 3 verified Orders and Reports through live Codex calls. See [comparison results](../evidence/2026-12-23.md#phase-3--live-codex-comparison).
 The [FastAPI context endpoint](../BACKEND.md) is working locally against hosted Supabase and disposable PostgreSQL. Five scoped tables, synthetic topic vectors and expiring grants are implemented. Learned embeddings and review UI remain pending.
 Python CI is active on pushes and pull requests. Both [first-run jobs](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) passed. Add UI build and browser checks alongside the frontend.
+Two [live Codex analyses](../INGESTION.md) generated four draft questions. The SDK path has mock coverage only. The Reports question missed the header-specific gap. Include this in evaluation before assuming full coverage.

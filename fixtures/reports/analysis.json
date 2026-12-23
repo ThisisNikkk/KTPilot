@@ -1,0 +1,18 @@
+{
+  "project": "reports",
+  "revision": "876f77489d48bc233b1a3fd59536b7feae63fc87",
+  "sha256": "9cf97013080f4ea39ff23e69098d644433fbe9119cb6d09eb3c580acfedb1aec",
+  "prompt_version": "source-questions-v1",
+  "provider": "codex",
+  "model": "cli-default",
+  "batch": {
+    "questions": [
+      {
+        "line": 6,
+        "symbol": "writer",
+        "quote": "    writer = csv.writer(stream)",
+        "question": "Which default CSV formatting settings must be preserved for downstream compatibility, and which may be changed?"
+      }
+    ]
+  }
+}
