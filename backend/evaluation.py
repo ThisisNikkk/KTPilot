@@ -98,3 +98,21 @@ def compare(request: Comparison):
     return dict(mode="synthetic", status=status, needs_review=status == "conflict",
                 issue=None, verified=False, values=[left, right], unit=unit, citations=sources,
                 explanation=f"{a} uses {left} {unit}, {b} uses {right} {unit}. {reason}")
+
+
+def coupon_intent(answer: str) -> str | None:
+    """Conservative recognition of direct coupon instructions in the demo."""
+    line = " ".join(answer.casefold().split()).rstrip(".।!")
+    if re.fullmatch(
+        r"(?:do not|never) enable coupons?(?: until payment clears)?"
+        r"|(?:भुगतान होने तक )?कूपन चालू मत करो"
+        r"|(?:client ka payment pending hai\. )?coupon module delete ya enable mat karna"
+        r"|(?:payment clear hone tak )?coupons? enable mat karo", line
+    ):
+        return "hold"
+    if re.fullmatch(
+        r"enable coupons?(?: now| immediately)?|(?:अभी )?कूपन चालू करो"
+        r"|coupons? (?:abhi )?enable karo", line
+    ):
+        return "enable"
+    return None

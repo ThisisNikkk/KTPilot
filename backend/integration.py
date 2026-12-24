@@ -280,6 +280,30 @@ def exercise(folder, live):
 
         check_review_api(folder, admin, cases, client, query, port)
 
+        # Simulate an incompatible new handover without changing hosted knowledge.
+        checkout, rev, grant = cases["orders"]
+        body = dict(project="orders", revision=rev, task="coupon")
+        with admin.begin() as db:
+            db.execute(text("""UPDATE ktpilot.sources SET payload=jsonb_set(
+                payload, '{revision}', '"old"'::jsonb)
+                WHERE project='orders' AND payload ? 'english'"""))
+        stale = query(body, grant).json()
+        assert stale["status"] == "needs_review" and not stale["constraints"]
+        assert not stale["sources"] and "stale" in stale["warnings"][0].lower()
+        asyncio.run(check_mcp(port, checkout, body, grant, stale))
+        with admin.begin() as db:
+            db.execute(text("""UPDATE ktpilot.sources SET payload=payload - 'revision'
+                               WHERE project='orders' AND payload ? 'english'"""))
+            db.execute(text("""UPDATE ktpilot.sources SET payload=jsonb_set(
+                payload, '{quote}', to_jsonb(CAST(:answer AS text)))
+                WHERE project='orders' AND payload ? 'english'"""),
+                       {"answer": "Coupons abhi enable karo."})
+        conflict = query(body, grant).json()
+        assert conflict["status"] == "needs_review" and not conflict["constraints"]
+        assert not conflict["sources"] and "conflict" in conflict["warnings"][0].lower()
+        asyncio.run(check_mcp(port, checkout, body, grant, conflict))
+        print("Implicit multilingual conflict withheld through MCP.")
+
         # Change database state without changing fixtures.
         checkout, rev, grant = cases["reports"]
         body = dict(project="reports", revision=rev, task="CSV header")

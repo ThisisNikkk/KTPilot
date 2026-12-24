@@ -142,3 +142,19 @@ def test_replay_recomputes_the_saved_report(tmp_path, monkeypatch, capsys):
     report = json.loads(capsys.readouterr().out)
     assert len(report["results"]) == 8 and all(row["match"] for row in report["results"])
     assert report["batch"] == batch
+
+
+def test_reserved_only():
+    from backend import benchmark
+
+    def model(message, schema):
+        assert "expected" not in message
+        for case in CASES:
+            assert (case["input"]["sources"][0]["location"] in message) == (
+                case["split"] == "reserved")
+        return schema(claims=[])
+
+    batch = benchmark.extract(model, reserved=True)
+    rows = benchmark.run(batch, reserved=True)
+    assert [r["id"] for r in rows] == ["D3", "E3", "C3", "M3"]
+    assert rows[0]["status"] == "unknown" and not rows[0]["match"]

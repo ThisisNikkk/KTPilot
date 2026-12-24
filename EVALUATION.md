@@ -14,7 +14,7 @@ python -m backend.benchmark --replay fixtures/evaluation-codex.json
 
 The first benchmark uses the [twelve labelled scenarios](fixtures/evaluation.json) directly. The replay evaluates [the first live batch](fixtures/evaluation-codex.json) on eight development cases. A mismatch exits with code 1. Inspect the JSON report for the case, expected comparison outcome in the fixture, actual status, issue and citations. Replay also accepts an entire saved live report and recomputes its results.
 
-For a new paid or usage-consuming run, use a signed-in Codex CLI and `python -m backend.benchmark --codex`. The command sends one batch of development source statements. Save stdout privately. The extraction prompt excludes reviewer fields, expected outcomes and all four reserved cases. Model output is candidate data. Only exact source matches reach the comparison step. Regenerate examples only after preserving any misses.
+For a new paid or usage-consuming run, use a signed-in Codex CLI and `python -m backend.benchmark --codex`. The command sends one batch of development source statements. Save stdout privately. The extraction prompt excludes reviewer fields, expected outcomes and all four reserved cases by default. Use --reserved only for a separate evaluation. Model output is candidate data. Only exact source matches reach the comparison step. Regenerate examples only after preserving any misses.
 
 ## Interpret the results
 
@@ -33,7 +33,7 @@ For a new paid or usage-consuming run, use a signed-in Codex CLI and `python -m 
 | M2 | Older revision of a header rule | Unknown |
 | M3* | Missing Reports observation | Unknown |
 
-Asterisks mark cases reserved for a future model comparison. The deterministic suite exercises all twelve. The reserved cases are visible to maintainers and are not a blind accuracy estimate.
+Asterisks mark the four cases used once for the held-out model comparison. Replay with `python -m backend.benchmark --reserved --replay fixtures/evaluation-reserved.json`. The deterministic suite exercises all twelve. The reserved cases are visible to maintainers and are not a blind accuracy estimate.
 
 A difference across projects is allowed in these examples. A conflict within one project and revision needs human review. Missing, stale or unsupported evidence produces no proposed values or citations. Nothing here approves a claim, updates a database or changes MCP retrieval.
 

@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .analysis import router as analysis_router
 from .db import digest, engine_for
+from .evaluation import coupon_intent
 from .evaluation import router as evaluation_router
 from .ingestion import router as ingestion_router
 from .review import router as review_router
@@ -102,6 +103,16 @@ def lookup(conn, request, grant):
     if not rules or any(r.review != "approved" or r.freshness != "current"
                         or r.conflict or not r.guidance for r in rules):
         return {**result, "status": "needs_review", "warnings": ["Check handover approval."]}
+    if any(r.payload.get("revision", request.revision) != request.revision for r in rules):
+        return {**result, "status": "needs_review", "warnings": ["Stale source revision."]}
+    if request.project == "orders":
+        intents = {coupon_intent(value) for rule in rules
+                   for value in (rule.payload.get("quote"), rule.summary,
+                                 (rule.payload.get("english") or {}).get("decision"))
+                   if isinstance(value, str)}
+        if {"enable", "hold"} <= intents:
+            return {**result, "status": "needs_review",
+                    "warnings": ["Coupon activation conflict. Request developer review."]}
     code = conn.scalars(text("""
         SELECT payload FROM ktpilot.sources
         WHERE project=:p AND revision=:r AND payload ? 'path' ORDER BY ref

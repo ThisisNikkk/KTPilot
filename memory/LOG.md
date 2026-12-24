@@ -22,3 +22,4 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 23 Dec 2026 · After explicit approval, reproduced and fixed the NOINHERIT writer failure. Retried the exact draft via FastAPI, verified one published reference and confirmed all three citations through live Codex MCP. [Results](../evidence/2026-12-23-live-publisher.md).
 
 23 Dec 2026 · Wrote twelve failing evaluation tests before implementation. Measured both search baselines and replayed one live development batch. The full suite passed 70 tests and 13 subtests. [Evidence](../evidence/2026-12-23-evaluation.md).
+24 Dec · Verified multilingual examples, first reserved batch and hosted MCP. See [results](../evidence/2026-12-23-language.md).
