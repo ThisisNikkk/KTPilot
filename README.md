@@ -105,3 +105,25 @@ This single-developer demo uses local trust. Fingerprints catch accidental edits
 ## Static feature flow
 
 With the [local API](BACKEND.md) and ingestion bearer token, GET /v1/projects/orders/revisions/876f77489d48bc233b1a3fd59536b7feae63fc87/flow returns linked nodes, inferred calls, disabled flags and plain text. Substitute reports for the second sample. This is a static map of one pinned Python file per project. Call order and upstream layers are unverified.
+
+### Multi-file checkout
+
+Use the same operator token with `GET /v1/projects/orders/revisions/38311ce47e245bb1718887b0494f3e942f9ff14a/flow`. This second revision maps five hash-checked files without executing the demo. The older Orders and Reports responses stay unchanged.
+
+```mermaid
+flowchart LR
+  form[Checkout form] -->|POST /checkout/total| api[quote_total]
+  api --> svc[checkout]
+  svc --> store[cart_subtotal]
+  store -->|SELECT| db[(cart_items)]
+  svc --> price[calculate_total]
+  price -. disabled .-> discount[coupon_discount]
+```
+
+1. The [form](https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/checkout.html#L4) posts to the [FastAPI handler](https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/api.py#L9). The handler calls an imported service under an alias.
+2. The [checkout service](https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/service.py#L7) reads the subtotal through [SQLite storage](https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/store.py#L8) and passes the result to pricing.
+3. [Pricing](https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/pricing.py#L12) skips the coupon discount while its flag is false.
+
+The response includes file dependencies, file-qualified nodes, inferred edges, complete paths, unresolved calls and plain text. Citations include the source line and exact quote. The graph describes static relationships, not observed execution order.
+
+This version supports the pinned flat Python bundle, direct or aliased imports, literal HTML form routes, GET and POST decorators, direct ternary flags and a simple literal SELECT. Missing or ambiguous routes and dynamic SQL break the corresponding path. Third-party calls can remain unresolved. Arbitrary repositories, JavaScript requests, ORM queries and runtime tracing remain outside this demo.

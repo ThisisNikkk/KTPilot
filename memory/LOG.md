@@ -24,3 +24,5 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 23 Dec 2026 · Wrote twelve failing evaluation tests before implementation. Measured both search baselines and replayed one live development batch. The full suite passed 70 tests and 13 subtests. [Evidence](../evidence/2026-12-23-evaluation.md).
 24 Dec · Verified multilingual examples, first reserved batch and hosted MCP. See [results](../evidence/2026-12-23-language.md).
 24 Dec · Option B merged and main CI passed. Started the Option C flow API with three red then green tests.
+
+24 Dec · Added the five-file synthetic checkout and tested inferred calls, guarded pricing and SQL source links. [Evidence](../evidence/2026-12-24-checkout.md).
