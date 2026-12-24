@@ -67,3 +67,4 @@ Use a separate NOINHERIT login with explicit role selection. Keep the credential
 
 Keep the evaluator read-only and synthetic. Score source copying separately from deterministic unit conversion and conflict checks. Accept no invented citation or self-verification. Use eight development cases for the first model call. Keep the remaining four outside prompt examples and tuning.
 24 Dec · Use bounded coupon rules for read-time blocking. Keep live inference out of retrieval and require human review on conflicts.
+24 Dec · Use static syntax trees with checked hashes and source links. Mark callers outside the fixture unknown.

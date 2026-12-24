@@ -101,3 +101,7 @@ Compare the original answer with the English decision, reason and restrictions. 
 Export needs the clean seeded checkout identified by the path and revision in `private/orders.checkout` on separate lines. A trusted operator reviews `private/drafts/<id>.sql` and runs it once in the KTPilot Supabase SQL editor. Expect one returned reference. Zero rows means the matching search entry is missing. Verify retrieval through [hosted MCP checks](BACKEND.md) with active grants.
 
 This single-developer demo uses local trust. Fingerprints catch accidental edits. They do not authenticate reviewers. New answers reuse the seeded feature's search terms and vector. The MCP reader retains read-only access.
+
+## Static feature flow
+
+With the [local API](BACKEND.md) and ingestion bearer token, GET /v1/projects/orders/revisions/876f77489d48bc233b1a3fd59536b7feae63fc87/flow returns linked nodes, inferred calls, disabled flags and plain text. Substitute reports for the second sample. This is a static map of one pinned Python file per project. Call order and upstream layers are unverified.

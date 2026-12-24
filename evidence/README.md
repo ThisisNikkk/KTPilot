@@ -17,3 +17,4 @@ The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) and 
 
 Record every material change with its date, short prompt excerpt, response summary, observed model and usage, decision, source change, expected and actual results, limitations and next action. Preserve actual failures. A deliberately wrong answer in a rehearsal is a test case, not a development bug.
 [Multilingual and hosted evaluation](2026-12-23-language.md)
+[Option B merge and first flow tests](2026-12-24-flow.md)

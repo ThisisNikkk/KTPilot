@@ -15,6 +15,7 @@ from .analysis import router as analysis_router
 from .db import digest, engine_for
 from .evaluation import coupon_intent
 from .evaluation import router as evaluation_router
+from .flow import router as flow_router
 from .ingestion import router as ingestion_router
 from .review import router as review_router
 from .topics import tokens, vector
@@ -48,6 +49,7 @@ app.include_router(ingestion_router)
 app.include_router(analysis_router)
 app.include_router(review_router)
 app.include_router(evaluation_router)
+app.include_router(flow_router)
 
 
 @app.exception_handler(RequestValidationError)

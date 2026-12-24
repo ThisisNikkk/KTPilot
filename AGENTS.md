@@ -48,3 +48,5 @@ For the [answer API](BACKEND.md#developer-answer-api) run `python -m pytest -q t
 ## Knowledge evaluation
 
 Follow [EVALUATION.md](EVALUATION.md). Run `python -m pytest -q tests/test_evaluation.py` and the offline benchmark and replay. Keep the four reserved records out of prompts and tuning. Preserve the first result. Live extraction is opt-in and must stay outside CI.
+
+Run python -m pytest -q tests/test_flow.py for the pinned flow contract.
