@@ -26,3 +26,5 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 24 Dec · Option B merged and main CI passed. Started the Option C flow API with three red then green tests.
 
 24 Dec · Added the five-file synthetic checkout and tested inferred calls, guarded pricing and SQL source links. [Evidence](../evidence/2026-12-24-checkout.md).
+
+24 Dec · Verified conditional callers and three approved KT references through live Codex. [Evidence](../evidence/2026-12-24-impact.md).

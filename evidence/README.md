@@ -20,3 +20,5 @@ Record every material change with its date, short prompt excerpt, response summa
 [Option B merge and first flow tests](2026-12-24-flow.md)
 
 [Multi-file checkout tests](2026-12-24-checkout.md)
+
+[Impact and live MCP](2026-12-24-impact.md)

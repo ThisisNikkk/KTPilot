@@ -18,3 +18,5 @@ The [answer CLI](../README.md#review-a-synthetic-handover) translated a syntheti
 Option B on codex/knowledge-evaluation compares twelve synthetic cases, with four reserved from model calls. The eight development results replay offline. The endpoint evaluates supplied evidence only and has no publication rights.
 24 Dec · Four held-out outcomes matched. The Orders reader blocks recognized coupon conflicts and explicit stale source revisions. Legacy entries rely on snapshot and freshness checks.
 24 Dec · Pinned call maps available on the Option C branch. Orders revision 38311ce maps HTML through FastAPI, service and storage to SQLite. The interactive app view remains pending.
+
+24 Dec · Database-backed Orders context includes inferred flow, caller impact and node-level KT references. Live Codex verified the disabled path. General repository analysis and an interactive UI remain pending.

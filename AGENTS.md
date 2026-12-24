@@ -52,3 +52,5 @@ Follow [EVALUATION.md](EVALUATION.md). Run `python -m pytest -q tests/test_evalu
 Run python -m pytest -q tests/test_flow.py for the pinned flow contract.
 
 Run python -m pytest -q tests/test_checkout_flow.py tests/test_flow.py for both flow revisions. Keep source links pinned and never execute analyzed code.
+
+Run python -m pytest -q tests/test_impact.py and backend.integration for impact and scoped MCP parity. Keep the graph revision distinct from the granted KT revision.

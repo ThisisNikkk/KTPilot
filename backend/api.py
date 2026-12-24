@@ -15,7 +15,9 @@ from .analysis import router as analysis_router
 from .db import digest, engine_for
 from .evaluation import coupon_intent
 from .evaluation import router as evaluation_router
+from .flow import checkout_flow
 from .flow import router as flow_router
+from .impact import attach, impact, targets, valid_anchors
 from .ingestion import router as ingestion_router
 from .review import router as review_router
 from .topics import tokens, vector
@@ -76,6 +78,16 @@ def lookup(conn, request, grant):
     if not feature:
         raise HTTPException(403, "Context unavailable")
     words = tokens(request.task)
+    graph = None
+    selected = []
+    if request.project == "orders" and feature == "checkout":
+        try:
+            graph = checkout_flow()
+        except (ValueError, OSError):
+            raise HTTPException(409, "Checkout evidence unavailable") from None
+        selected = targets(graph, words)
+        if selected and any(n["symbol"].lower() in words for n in graph["nodes"]):
+            words.append("checkout")
     vec = vector(words)
     # Avoid cosine distance on an all-zero vector. Exact symbols can still match.
     result = dict(project=request.project, revision=request.revision, mode="synthetic",
@@ -119,7 +131,7 @@ def lookup(conn, request, grant):
         SELECT payload FROM ktpilot.sources
         WHERE project=:p AND revision=:r AND payload ? 'path' ORDER BY ref
     """), key).all()
-    if not code:
+    if not code or (graph is not None and not valid_anchors(code)):
         return {**result, "status": "needs_review", "warnings": ["Missing code evidence."]}
     result.update(status="grounded", sources=list(code), possible_impact=[], suggested_tests=[])
     for rule in rules:
@@ -129,6 +141,12 @@ def lookup(conn, request, grant):
         result["warnings"].extend(rule.guidance["gaps"])
         for field in ("possible_impact", "suggested_tests"):
             result[field].extend(rule.guidance[field])
+    if graph is not None:
+        graph["knowledge_revision"] = request.revision
+        graph["scope"] = "Inferred companion graph. Only pricing.py is shared with the KT checkout."
+        graph["impact"] = impact(graph, selected)
+        attach(graph, result["sources"])
+        result["feature_flow"] = graph
     return result
 
 

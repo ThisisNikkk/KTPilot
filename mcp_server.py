@@ -103,7 +103,8 @@ def build_server(project, checkout, revision, port=None):
         return [types.Tool(
             name=TOOL,
             description=(f"Read synthetic approved handover context for {project} at {revision}. "
-                         "Pass the task verbatim. Returns constraints, evidence and gaps."),
+                         "Pass the task verbatim. Returns evidence, constraints and gaps. "
+                         "Orders API context includes inferred flow, impacted callers and KT IDs."),
             annotations=types.ToolAnnotations(readOnlyHint=True, destructiveHint=False,
                                               openWorldHint=False),
             inputSchema={

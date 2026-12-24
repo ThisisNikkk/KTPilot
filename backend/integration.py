@@ -245,6 +245,21 @@ def exercise(folder, live):
             if live and project == "orders":
                 check_codex(port, checkout, project, rev, grant)
 
+        # The handover stays scoped to the verified checkout. The larger graph is inferred.
+        checkout, rev, grant = cases["orders"]
+        ticket = dict(project="orders", revision=rev, task="Change coupon_discount")
+        linked = query(ticket, grant).json()
+        graph = linked["feature_flow"]
+        assert graph["revision"] != rev and graph["knowledge_revision"] == rev
+        assert "service.py#checkout" in graph["impact"]["conditional"]
+        assert "ORD-K17" in next(n for n in graph["nodes"]
+                                 if n["id"] == "pricing.py#coupon_discount")["knowledge"]
+        asyncio.run(check_mcp(port, checkout, ticket, grant, linked))
+        assert "feature_flow" not in query(dict(ticket, task="avatar"), grant).json()
+        table = query(dict(ticket, task="change cart_items"), grant).json()
+        assert table["feature_flow"]["impact"]["direct"] == ["store.py#cart_subtotal"]
+        assert "feature_flow" not in query(dict(project="reports", revision=cases["reports"][1],
+                                                task="CSV"), cases["reports"][2]).json()
         # A simulated developer decision in this disposable database only.
         from unittest.mock import patch
 

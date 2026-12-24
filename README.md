@@ -127,3 +127,9 @@ flowchart LR
 The response includes file dependencies, file-qualified nodes, inferred edges, complete paths, unresolved calls and plain text. Citations include the source line and exact quote. The graph describes static relationships, not observed execution order.
 
 This version supports the pinned flat Python bundle, direct or aliased imports, literal HTML form routes, GET and POST decorators, direct ternary flags and a simple literal SELECT. Missing or ambiguous routes and dynamic SQL break the corresponding path. Third-party calls can remain unresolved. Arbitrary repositories, JavaScript requests, ORM queries and runtime tracing remain outside this demo.
+
+### Impact through MCP
+
+Use the [database-backed MCP setup](BACKEND.md) and ask get_task_context for `Change coupon_discount` or `Change cart_items`. A grounded Orders reply includes `feature_flow`. Its revision identifies the static five-file demo. The separate knowledge_revision identifies the granted single-file checkout. Both use the same pinned pricing content. Treat the wider graph as inferred.
+
+The impact object traces incoming calls and separates direct, indirect and conditional callers. A live route takes precedence over a guarded one. Exact symbols drive selection, with pricing-topic fallbacks. Node knowledge lists reference approved source IDs in the parent result. Links use reviewed pricing line anchors and the original synthetic hold. Unmapped evidence stays at feature level. Reports, blocked requests and the offline MCP rehearsal have no overlay.
