@@ -154,7 +154,12 @@ const clientAuth = vi.hoisted(() => vi.fn());
 vi.mock("@clerk/nextjs", () => ({
   useAuth: clientAuth,
   ClerkProvider: ({ children }: { children: React.ReactNode }) => children,
-  SignIn: () => createElement("span", null, "Clerk sign-in"),
+  SignIn: ({ withSignUp }: { withSignUp?: boolean }) =>
+    createElement(
+      "span",
+      null,
+      withSignUp ? "Clerk sign-in and embedded registration" : "Clerk sign-in",
+    ),
   UserButton: () => createElement("span", null, "Account menu"),
 }));
 
@@ -164,7 +169,9 @@ test("the configured private page hides the previous user's notes after a sessio
   const { default: Page } = await import("./app/workspace/page");
   const props = { searchParams: Promise.resolve({ project: "orders" }) };
   session.mockResolvedValueOnce({ userId: null });
-  expect(renderToStaticMarkup(await Page(props))).toContain("Clerk sign-in");
+  expect(renderToStaticMarkup(await Page(props))).toContain(
+    "Clerk sign-in and embedded registration",
+  );
   expect(fetchContext).not.toHaveBeenCalled();
   fetchContext.mockResolvedValueOnce(Response.json(result));
   const tree = await Page(props);

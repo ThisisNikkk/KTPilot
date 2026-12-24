@@ -178,6 +178,7 @@ export default function Workspace({
   live?: Live;
   account?: React.ReactNode;
 }) {
+  const [ready, setReady] = useState(false);
   const [project, setProject] = useState<Project>(live?.project ?? "orders");
   const [tab, setTab] = useState(0);
   const [symbol, setSymbol] = useState(
@@ -236,6 +237,7 @@ export default function Workspace({
       }
     }
     window.addEventListener("keydown", keys);
+    setReady(true);
     return () => window.removeEventListener("keydown", keys);
   }, []);
   const blocked = sample.edges.some(
@@ -243,7 +245,7 @@ export default function Workspace({
   );
   return (
     <MotionConfig reducedMotion="user">
-      <div className="workspace">
+      <div className="workspace" data-ready={ready}>
         <header>
           <div className="brand">
             <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden>

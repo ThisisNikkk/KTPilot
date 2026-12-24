@@ -32,3 +32,5 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 24 Dec · Built the Next.js explorer on codex/feature-explorer. Verified keyboard focus and source navigation after two regression tests failed. [Web evidence](../evidence/2026-12-24-web.md).
 
 24 Dec · Added a Clerk-protected read path to the frontend and verified the hosted synthetic notes using a simulated identity. Fixed a Windows localhost rewrite issue during the signed-out Clerk check. [Evidence](../evidence/2026-12-24-workspace.md).
+
+24 Dec · Enabled combined Clerk sign-in and registration after a hosted registration stall. The keyboard search test now waits for hydration.

@@ -28,6 +28,10 @@ test("find a function with the keyboard and change project", async ({
   page,
 }) => {
   await page.goto("/");
+  await expect(page.locator(".workspace")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
   await page.getByRole("button", { name: "Search workspace" }).focus();
   await page.keyboard.press("Control+k");
   await page.getByRole("searchbox").fill("cart_subtotal");

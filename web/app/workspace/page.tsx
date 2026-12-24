@@ -72,7 +72,7 @@ export default async function Page({
     <ClerkProvider dynamic afterSignOutUrl="/">
       {data.status === "signed-out" ? (
         <div className="entry">
-          <SignIn routing="hash" forceRedirectUrl="/workspace" />
+          <SignIn withSignUp routing="hash" forceRedirectUrl="/workspace" />
           <a href="/">Explore sample</a>
         </div>
       ) : data.status === "ready" ? (

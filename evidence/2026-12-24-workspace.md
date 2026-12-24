@@ -21,3 +21,7 @@ Launch red · npx vitest run access.test.ts -t "localhost origin" failed on the 
 Launch green · Updated both npm commands and Playwright to use localhost. All seven unit tests and six browser tests passed. Production build passed with Clerk configuration. Sign-up requires the account owner. The public sample remains independent.
 
 Regression checks · pip check, Ruff and mypy passed. pytest passed 95 tests and 13 subtests. Isolated PostgreSQL, pgvector, API and MCP checks completed successfully. Both CLI cases returned the expected statuses.
+
+20:06 IST · Clerk hosted sign-up stalled and the initial CI run timed out waiting for Search. Red tests with vitest -t 'configured private' and Playwright --grep 'find a function' confirmed missing embedded registration and missing keyboard readiness.
+
+Green · Seven Vitest cases, TypeScript and six browser tests passed. The previous Sign up selector timed out because Clerk now shows the combined Continue to KTPilot form. Confirmed email, GitHub and Google controls on localhost. No account submitted.
