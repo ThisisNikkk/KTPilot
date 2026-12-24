@@ -25,3 +25,6 @@ Regression checks · pip check, Ruff and mypy passed. pytest passed 95 tests and
 20:06 IST · Clerk hosted sign-up stalled and the initial CI run timed out waiting for Search. Red tests with vitest -t 'configured private' and Playwright --grep 'find a function' confirmed missing embedded registration and missing keyboard readiness.
 
 Green · Seven Vitest cases, TypeScript and six browser tests passed. The previous Sign up selector timed out because Clerk now shows the combined Continue to KTPilot form. Confirmed email, GitHub and Google controls on localhost. No account submitted.
+
+20:10 IST · Registration completed but landed on the public sample. The focused configured private page test failed when it required the registration redirect to /workspace.
+Green · Seven tests and TypeScript passed. Builder approved both synthetic projects for the sole registered account. Refreshed 30-minute grants and verified both hosted snapshots with the separate smoke spec.

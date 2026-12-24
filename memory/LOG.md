@@ -34,3 +34,4 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 24 Dec · Added a Clerk-protected read path to the frontend and verified the hosted synthetic notes using a simulated identity. Fixed a Windows localhost rewrite issue during the signed-out Clerk check. [Evidence](../evidence/2026-12-24-workspace.md).
 
 24 Dec · Enabled combined Clerk sign-in and registration after a hosted registration stall. The keyboard search test now waits for hydration.
+24 Dec · Set Clerk registration to return to the private workspace. Authorized demo membership remains local.

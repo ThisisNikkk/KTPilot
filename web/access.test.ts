@@ -154,11 +154,19 @@ const clientAuth = vi.hoisted(() => vi.fn());
 vi.mock("@clerk/nextjs", () => ({
   useAuth: clientAuth,
   ClerkProvider: ({ children }: { children: React.ReactNode }) => children,
-  SignIn: ({ withSignUp }: { withSignUp?: boolean }) =>
+  SignIn: ({
+    withSignUp,
+    signUpForceRedirectUrl,
+  }: {
+    withSignUp?: boolean;
+    signUpForceRedirectUrl?: string;
+  }) =>
     createElement(
       "span",
       null,
-      withSignUp ? "Clerk sign-in and embedded registration" : "Clerk sign-in",
+      withSignUp && signUpForceRedirectUrl === "/workspace"
+        ? "Clerk sign-in and embedded registration"
+        : "Clerk sign-in",
     ),
   UserButton: () => createElement("span", null, "Account menu"),
 }));
