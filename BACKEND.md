@@ -69,3 +69,26 @@ Use the local FastAPI docs at `/docs`. Send `Authorization: Bearer <project-revi
 | POST /{id}/approve | Send the same fingerprint body only after explicit developer approval. The server verifies the checkout and writes source, claim and search entry in one transaction. A successful response includes the evidence ref. |
 
 A 409 signals a stale review or checkout. A 422 indicates invalid input and a 502 indicates failed translation. On a 503 inspect the draft. Approval is durable before the remote commit. Approved with a null ref means publication is unconfirmed. Restore connectivity or configuration and repeat the identical approval request. A previously committed matching reference is reused. Approval cannot be reversed by rejection. Use the original project's context grant with POST /v1/context or MCP to check retrieval. This demo reuses the seeded feature vector and requires a matching search entry.
+
+## Private web explorer
+
+Run the restricted FastAPI reader as described above. The browser talks to Next.js. The server resolves the Clerk session, checks membership and calls `POST /v1/context` with a project-specific, expiring read grant. Supabase policies enforce the project and snapshot. No changes to the schema or the publisher are needed.
+
+Install the web dependencies with `npm ci` in web/. Configure these values in the web process or the ignored `web/.env.local` file. Use actual values from your development app and access list. Keep secrets and grant files outside Git.
+
+| Variable | Value |
+| --- | --- |
+| NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY | Clerk publishable key, set before building |
+| CLERK_SECRET_KEY | Clerk server secret |
+| KTPILOT_WEB_ACCESS | JSON map such as `{"user_example":["orders","reports"]}` with each authorized Clerk user ID |
+| KTPILOT_API_URL | FastAPI origin, defaults to http://127.0.0.1:8000. Use HTTPS outside loopback. |
+| KTPILOT_ORDERS_REVISION and KTPILOT_ORDERS_GRANT | Orders knowledge checkout SHA and matching reader grant |
+| KTPILOT_REPORTS_REVISION and KTPILOT_REPORTS_GRANT | Reports knowledge checkout SHA and matching reader grant |
+
+Only the publishable key belongs in a public variable. Use the verified checkout revision from the grant procedure, which can differ from the map revision. Restart the web process after changing memberships or rotating grants. Rebuild if the publishable key changes. Keep the default localhost hostname for the Next server and use the same origin in the browser. A server bound to 127.0.0.1 can cause a Clerk rewrite loop on Windows.
+
+Run `npm run dev` or `npm run build` then `npm start`. Visit http://localhost:3000/workspace. New users have no project access by default. Approve their exact Clerk user IDs in the access list. Switching projects triggers a new authorized request. A failed or expired grant, missing membership or unverified response withholds the private workspace. Refresh an open page to read newly approved notes. Already delivered snapshots are not continuously revalidated.
+
+The original synthetic Orders and Reports scope is read-only. The Orders code graph must match the pinned revision. Reports notes apply to the CSV feature. The flow map, code excerpts and analysis questions are bundled reference material. Only approved guidance, source metadata, warnings, suggested tests and Orders note mappings are read from the context service.
+
+For an optional hosted check with both demo grants in the process environment run `npx vitest run hosted.smoke.spec.ts` from web/. It substitutes a Clerk identity and makes real context requests, including one with the wrong grant. It expects the three published Orders decisions and the headerless CSV rule. Keep it outside CI. Verify real sign-in and sign-out separately.

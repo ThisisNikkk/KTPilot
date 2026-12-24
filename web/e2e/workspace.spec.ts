@@ -84,3 +84,19 @@ test("keyboard dialogs restore focus to the opener", async ({ page }) => {
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("searchbox")).toBeFocused();
 });
+
+test("open the private workspace without disclosing data when Clerk is unavailable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Private workspace" })
+    .click({ timeout: 4000 });
+  await expect(page).toHaveURL(/\/workspace$/);
+  await expect(page.getByText("Clerk is not configured")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Client payment");
+  await page.getByRole("link", { name: "Explore sample" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Checkout flow" }),
+  ).toBeVisible();
+});

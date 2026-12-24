@@ -4,7 +4,7 @@
 
 **Mandatory from now on** — Follow [strict TDD](../TESTING.md). Capture a meaningful failing test before every behaviour change, then green, refactor and verify CI. See [automation evidence](../evidence/2026-12-23-ci.md).
 
-**Next session:** review the sample UI and plan authenticated, scoped FastAPI reads. Keep the working synthetic MCP adapter as the baseline for the shared service. Preserve CLI checks.
+**Next session:** review the authenticated explorer and plan a developer approval UI. Keep the working synthetic MCP adapter as the baseline for the shared service. Preserve CLI checks.
 
 **Dates:** workshop 20 December 2026, feature freeze 10 January, internal submission target 17 January 2027. Reconfirm the organiser cutoff and accepted upload type before release.
 The [approved stack](DECISIONS.md#technology-stack) includes pgvector and Supabase Storage. The first new fixture is the fictional checkout case. Pinned synthetic GitHub intake is working. General imports remain pending.
@@ -22,3 +22,5 @@ Option B on codex/knowledge-evaluation compares twelve synthetic cases, with fou
 24 Dec · Database-backed Orders context includes inferred flow, caller impact and node-level KT references. Live Codex verified the disabled path. General repository analysis remains pending.
 
 24 Dec · The [web explorer](../README.md#explore-a-handover) shows two pinned sample projects, KT notes, review questions and caller impact. It has no live login or approval UI.
+
+24 Dec · [Private explorer](../BACKEND.md#private-web-explorer) on codex/clerk-workspace connects Next.js to the scoped reader. Clerk development sign-in renders. Production membership management and browser editing are pending.

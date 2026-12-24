@@ -16,6 +16,10 @@ This read-only sample bundles pinned code excerpts, synthetic approvals and ques
 
 See [frontend checks](AGENTS.md#frontend-checks) and [verification](evidence/2026-12-24-web.md).
 
+## Sign in to a private workspace
+
+Open [the private explorer](http://localhost:3000/workspace) after [setting up Clerk and FastAPI](BACKEND.md#private-web-explorer). A Clerk session identifies the user. A server-side access list selects the projects they can read. The inspector and Handover tab display approved Supabase notes, with original quotes, reviewers and outstanding questions. The graph and recorded analysis questions still use the pinned example code. The root page remains a public sample.
+
 ## Try guided KT
 
 [Import pinned GitHub sources and generate review questions](INGESTION.md). With requirements-api.txt installed, run `python -m backend.analyze orders --offline --mode example` to replay three source-linked questions from a real Codex session. This uses no API key. Drafts stay separate from approved knowledge.

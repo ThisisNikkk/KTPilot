@@ -74,3 +74,5 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 24 Dec · Keep the static graph separate from the KT snapshot. Link only approved pricing evidence through pinned code anchors after scope and review checks. Separate guarded impact from active callers.
 
 24 Dec · Open the explorer directly on the checkout decision so a developer can compare code with the original handover. Ship two deterministic fixtures for a no-key demo. Keep live grants and approval writes outside the browser bundle.
+
+24 Dec · Keep the keyless sample at / and mount Clerk at /workspace. Authorize each Clerk user by an explicit server-side project list. Reuse the FastAPI reader and expiring Supabase grants to keep the existing approval and scope checks. Keep reference code and live handover revisions distinct.

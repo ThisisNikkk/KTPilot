@@ -1,0 +1,186 @@
+import { test, expect, vi, beforeEach, afterEach } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import sample from "./sample.json";
+
+vi.mock("server-only", () => ({}));
+const session = vi.hoisted(() => vi.fn());
+vi.mock("@clerk/nextjs/server", () => ({ auth: session }));
+const fetchContext = vi.fn();
+const revision = "a".repeat(40);
+const note = {
+  id: "QA",
+  quote: "Approval lena hai",
+  reviewer: "fixture owner",
+  review: "approved",
+  location: "Orders / 00:02",
+};
+const result = {
+  project: "orders",
+  revision,
+  status: "grounded",
+  backend: "postgres-pgvector",
+  sources: [{ id: "code", path: "pricing.py" }, note],
+  constraints: [
+    { text: "Require written approval.", evidence: ["QA", "code"] },
+  ],
+  warnings: ["Confirm tie breaking."],
+  suggested_tests: ["Check totals."],
+  feature_flow: {
+    revision: sample.orders.revision,
+    knowledge_revision: revision,
+    nodes: sample.orders.nodes.map((n) => ({
+      id: n.id,
+      knowledge: n.knowledge.length ? ["QA"] : [],
+    })),
+  },
+};
+
+beforeEach(() => {
+  session.mockResolvedValue({ userId: "user_allowed" });
+  vi.stubEnv(
+    "KTPILOT_WEB_ACCESS",
+    JSON.stringify({ user_allowed: ["orders"] }),
+  );
+  vi.stubEnv("KTPILOT_ORDERS_REVISION", revision);
+  vi.stubEnv("KTPILOT_ORDERS_GRANT", "fixture-grant");
+  vi.stubEnv("KTPILOT_API_URL", "http://127.0.0.1:8000");
+  vi.stubGlobal("fetch", fetchContext);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.resetAllMocks();
+});
+
+test("Clerk session and explicit project membership precede all reads", async () => {
+  const { readWorkspace } = await import("./app/server/workspace");
+  session.mockResolvedValueOnce({ userId: null });
+  expect((await readWorkspace("orders")).status).toBe("signed-out");
+  session.mockResolvedValueOnce({ userId: "user_unknown" });
+  expect((await readWorkspace("orders")).status).toBe("denied");
+  for (const p of [
+    "reports",
+    "constructor",
+    "../orders",
+    ["orders", "reports"],
+  ]) {
+    expect((await readWorkspace(p)).status).toBe("denied");
+  }
+  expect(fetchContext).not.toHaveBeenCalled();
+});
+
+test("server reads a scoped FastAPI snapshot and renders its notes without sample decisions or private fields", async () => {
+  const { readWorkspace } = await import("./app/server/workspace");
+  fetchContext.mockResolvedValueOnce(
+    Response.json({ ...result, debug: "fixture-grant" }),
+  );
+  const data = await readWorkspace(undefined);
+  expect(fetchContext).toHaveBeenCalledWith(
+    "http://127.0.0.1:8000/v1/context",
+    expect.objectContaining({
+      method: "POST",
+      redirect: "error",
+      cache: "no-store",
+      headers: expect.objectContaining({
+        Authorization: "Bearer fixture-grant",
+      }),
+    }),
+  );
+  expect(JSON.parse(fetchContext.mock.calls[0][1].body)).toEqual({
+    project: "orders",
+    revision,
+    task: "checkout",
+  });
+  expect(data.status).toBe("ready");
+  if (data.status !== "ready") throw Error("missing data");
+  expect(data.projects).toEqual(["orders"]);
+  expect(JSON.stringify(data)).not.toContain("fixture-grant");
+  const { default: Workspace } = await import("./app/workspace");
+  const html = renderToStaticMarkup(createElement(Workspace, { live: data }));
+  expect(html).toContain("Require written approval.");
+  expect(html).toContain("Confirm tie breaking.");
+  expect(html).not.toContain("Client payment is pending");
+  expect(html).not.toContain("Sample project");
+});
+
+test("reject stale, unapproved, mismatched and unavailable results without fallback", async () => {
+  const { readWorkspace } = await import("./app/server/workspace");
+  for (const patch of [
+    { status: "needs_review" },
+    { project: "reports" },
+    { revision: "b".repeat(40) },
+    { sources: [{ ...note, review: "pending" }] },
+    { feature_flow: { ...result.feature_flow, revision: "stale" } },
+    { constraints: [] },
+  ]) {
+    fetchContext.mockResolvedValueOnce(Response.json({ ...result, ...patch }));
+    expect((await readWorkspace("orders")).status).not.toBe("ready");
+  }
+  fetchContext.mockResolvedValueOnce(new Response(null, { status: 403 }));
+  expect((await readWorkspace("orders")).status).toBe("expired");
+  fetchContext.mockRejectedValueOnce(new Error("fixture-grant"));
+  expect(await readWorkspace("orders")).toEqual({ status: "unavailable" });
+});
+
+test("Reports uses its own grant and no Orders evidence", async () => {
+  const { readWorkspace } = await import("./app/server/workspace");
+  vi.stubEnv(
+    "KTPILOT_WEB_ACCESS",
+    JSON.stringify({ user_allowed: ["reports"] }),
+  );
+  vi.stubEnv("KTPILOT_REPORTS_REVISION", revision);
+  vi.stubEnv("KTPILOT_REPORTS_GRANT", "reports-grant");
+  fetchContext.mockResolvedValueOnce(
+    Response.json({
+      ...result,
+      project: "reports",
+      feature_flow: undefined,
+      sources: [
+        { ...note, id: "CSV", quote: "Keep rows", location: "Reports / 00:01" },
+      ],
+      constraints: [{ text: "No header.", evidence: ["CSV"] }],
+    }),
+  );
+  const data = await readWorkspace(undefined);
+  expect(data.status).toBe("ready");
+  expect(fetchContext.mock.calls[0][1].headers.Authorization).toBe(
+    "Bearer reports-grant",
+  );
+  expect(JSON.stringify(data)).not.toContain("orders");
+});
+
+const clientAuth = vi.hoisted(() => vi.fn());
+vi.mock("@clerk/nextjs", () => ({
+  useAuth: clientAuth,
+  ClerkProvider: ({ children }: { children: React.ReactNode }) => children,
+  SignIn: () => createElement("span", null, "Clerk sign-in"),
+  UserButton: () => createElement("span", null, "Account menu"),
+}));
+
+test("the configured private page hides the previous user's notes after a session change", async () => {
+  vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test-publishable");
+  vi.stubEnv("CLERK_SECRET_KEY", "test-secret");
+  const { default: Page } = await import("./app/workspace/page");
+  const props = { searchParams: Promise.resolve({ project: "orders" }) };
+  session.mockResolvedValueOnce({ userId: null });
+  expect(renderToStaticMarkup(await Page(props))).toContain("Clerk sign-in");
+  expect(fetchContext).not.toHaveBeenCalled();
+  fetchContext.mockResolvedValueOnce(Response.json(result));
+  const tree = await Page(props);
+  clientAuth.mockReturnValue({ isLoaded: true, userId: "user_allowed" });
+  expect(renderToStaticMarkup(tree)).toContain("Require written approval.");
+  for (const userId of [null, "user_other"]) {
+    clientAuth.mockReturnValue({ isLoaded: true, userId });
+    const markup = renderToStaticMarkup(tree);
+    expect(markup.includes("Require written approval.")).toBe(false);
+    expect(markup).toContain("Reload workspace");
+  }
+});
+
+test("Next dev and start bind the same localhost origin as Clerk rewrites", async () => {
+  const { scripts } = await import("./package.json");
+  for (const command of [scripts.dev, scripts.start]) {
+    expect(command).toMatch(/--hostname localhost(?: |$)/);
+  }
+});

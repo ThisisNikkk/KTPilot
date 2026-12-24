@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Box,
+  LogIn,
   ChevronDown,
   ChevronRight,
   CircleHelp,
@@ -28,6 +29,7 @@ import {
   Languages,
   Link2,
 } from "lucide-react";
+import type { Live, Decision } from "./server/workspace";
 import samples from "../sample.json";
 import { Diagram, ListView } from "./diagram";
 
@@ -83,9 +85,13 @@ function Source({ item }: { item: Item }) {
   );
 }
 
-function Note({ project }: { project: Project }) {
+function Note({
+  d,
+}: {
+  d: Pick<Decision, "id" | "quote" | "summary" | "reviewer" | "location">;
+}) {
   const [original, setOriginal] = useState(false);
-  const d = samples[project].decision;
+
   return (
     <section className="note">
       <div className="row">
@@ -99,7 +105,17 @@ function Note({ project }: { project: Project }) {
       <p>{original ? d.quote : d.summary}</p>
       <div className="row meta">
         <span>
-          {d.id} · {d.location.split(" / ").pop()}
+          {d.location.startsWith(
+            "https://github.com/ThisisNikkk/KTPilot/blob/",
+          ) ? (
+            <a href={d.location} target="_blank" rel="noreferrer">
+              Source · {d.location.split("#L").pop()} <ArrowUpRight size={12} />
+            </a>
+          ) : (
+            d.id + " · " + d.location.split(" / ").pop()
+          )}
+          <br />
+          Verified by {d.reviewer}
         </span>
         <button onClick={() => setOriginal(!original)}>
           <Languages size={14} />
@@ -110,23 +126,34 @@ function Note({ project }: { project: Project }) {
   );
 }
 
-function CopyContext({ item, project }: { item: Item; project: Project }) {
+function CopyContext({
+  item,
+  project,
+  notes,
+  gaps,
+  revision,
+}: {
+  item: Item;
+  project: Project;
+  notes: { id: string; summary: string; location: string }[];
+  gaps: string[];
+  revision?: string;
+}) {
   const [status, set] = useState("Copy context");
-  const sample = samples[project];
+
   const info = styles[item.symbol];
   async function copy() {
     const text = [
       "KTPilot · synthetic " + project + " · " + info.title,
+      ...(revision ? ["KT revision " + revision] : []),
       item.url,
       ...item.code,
       info.description,
-      ...(item.knowledge.length
-        ? [sample.decision.id + " " + sample.decision.summary]
-        : []),
+      ...notes.map((d) => d.id + " " + d.summary + " (" + d.location + ")"),
       ...(["direct", "indirect", "conditional"] as const).map(
         (k) => k + " callers: " + (item.impact[k].join(", ") || "none"),
       ),
-      ...sample.gaps,
+      ...gaps,
     ].join("\n");
     try {
       await navigator.clipboard.writeText(text);
@@ -144,10 +171,18 @@ function CopyContext({ item, project }: { item: Item; project: Project }) {
   );
 }
 
-export default function Workspace() {
-  const [project, setProject] = useState<Project>("orders");
+export default function Workspace({
+  live,
+  account,
+}: {
+  live?: Live;
+  account?: React.ReactNode;
+}) {
+  const [project, setProject] = useState<Project>(live?.project ?? "orders");
   const [tab, setTab] = useState(0);
-  const [symbol, setSymbol] = useState("calculate_total");
+  const [symbol, setSymbol] = useState(
+    live?.project === "reports" ? "export_rows" : "calculate_total",
+  );
   const [list, setList] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [panel, setPanel] = useState(true);
@@ -157,8 +192,13 @@ export default function Workspace() {
   const opener = useRef<HTMLElement | null>(null);
   const sample = samples[project],
     nodes = ordered(project);
+  const notes = live?.notes ?? [sample.decision];
+  const gaps = live?.gaps ?? sample.gaps;
+  const refs = (n: Item) => (live ? live.linked[n.id] : n.knowledge);
+  const linkedNode = nodes.find((n) => refs(n).length);
   const item = nodes.find((n) => n.symbol === symbol)!,
     info = styles[symbol];
+  const linkedNotes = notes.filter((d) => refs(item).includes(d.id));
   const checkout = project === "orders";
   const title = checkout ? "Checkout flow" : "CSV export flow";
   const choices = nodes.filter((n) =>
@@ -254,6 +294,19 @@ export default function Workspace() {
             >
               <CircleHelp size={20} />
             </button>
+            {live ? (
+              account
+            ) : (
+              <a
+                className="enter"
+                href="/workspace"
+                aria-label="Private workspace"
+                title="Private workspace"
+              >
+                <LogIn size={16} />
+                <span>Sign in</span>
+              </a>
+            )}
           </div>
         </header>
         <main>
@@ -267,7 +320,8 @@ export default function Workspace() {
                     {sample.revision.slice(0, 7)}
                     <b>·</b>
                     {checkout ? "5 files" : "1 file"}
-                    <b>·</b>Sample project
+                    <b>·</b>
+                    {live ? "Live KT" : "Sample project"}
                   </div>
                 </div>
                 <div className="barRight">
@@ -357,29 +411,32 @@ export default function Workspace() {
               <p>
                 {title} ·{" "}
                 {tab === 1
-                  ? "Sample developer notes"
+                  ? live
+                    ? "Approved notes · KT " + live.revision.slice(0, 7)
+                    : "Sample developer notes"
                   : "From the recorded code analysis"}
               </p>
               {tab === 1 ? (
                 <>
-                  <Note key={project} project={project} />
+                  {notes.map((d) => (
+                    <Note key={d.id} d={d} />
+                  ))}
                   <h3>What to check</h3>
-                  {sample.tests.map((t) => (
+                  {(live?.tests ?? sample.tests).map((t) => (
                     <p className="check" key={t}>
                       <Check />
                       {t}
                     </p>
                   ))}
-                  <h3>Open question</h3>
-                  <p>{sample.gaps[0]}</p>
-                  <button
-                    className="jump"
-                    onClick={() =>
-                      choose(nodes.find((n) => n.knowledge.length > 0)!)
-                    }
-                  >
-                    View linked code <ChevronRight />
-                  </button>
+                  {gaps.length > 0 && <h3>Open questions</h3>}
+                  {gaps.map((gap, i) => (
+                    <p key={i}>{gap}</p>
+                  ))}
+                  {linkedNode && (
+                    <button className="jump" onClick={() => choose(linkedNode)}>
+                      View linked code <ChevronRight />
+                    </button>
+                  )}
                 </>
               ) : (
                 sample.questions.map((q) => (
@@ -457,22 +514,28 @@ export default function Workspace() {
                       <>
                         <p className="desc">{info.description}</p>
                         <Source item={item} />
-                        {item.knowledge.length > 0 ? (
+                        {linkedNotes.length > 0 ? (
                           <>
-                            <Note project={project} />
-                            <button
-                              className="gap"
-                              onClick={() => {
-                                setTab(2);
-                                window.scrollTo(0, 0);
-                              }}
-                            >
-                              <MessageCircleQuestion />
-                              <span>
-                                Open question<small>{sample.gaps[0]}</small>
-                              </span>
-                              <ChevronRight />
-                            </button>
+                            {linkedNotes.map((d) => (
+                              <Note key={d.id} d={d} />
+                            ))}
+                            {gaps.length > 0 && (
+                              <>
+                                <button
+                                  className="gap"
+                                  onClick={() => {
+                                    setTab(2);
+                                    window.scrollTo(0, 0);
+                                  }}
+                                >
+                                  <MessageCircleQuestion />
+                                  <span>
+                                    Open question<small>{gaps[0]}</small>
+                                  </span>
+                                  <ChevronRight />
+                                </button>
+                              </>
+                            )}
                           </>
                         ) : (
                           <>
@@ -542,7 +605,14 @@ export default function Workspace() {
                 </AnimatePresence>
               </div>
               <footer>
-                <CopyContext key={item.id} item={item} project={project} />
+                <CopyContext
+                  notes={linkedNotes}
+                  gaps={gaps}
+                  revision={live?.revision}
+                  key={item.id}
+                  item={item}
+                  project={project}
+                />
               </footer>
             </aside>
           )}
@@ -568,33 +638,41 @@ export default function Workspace() {
               </Dialog.Close>
               <Dialog.Title>
                 {modal === "project"
-                  ? "Switch sample project"
+                  ? live
+                    ? "Switch project"
+                    : "Switch sample project"
                   : modal === "search"
                     ? "Find a step"
                     : "About KTPilot"}
               </Dialog.Title>
               {modal === "project" ? (
-                (["orders", "reports"] as const).map((p) => (
-                  <button
-                    className="result"
-                    key={p}
-                    onClick={() => {
-                      setProject(p);
-                      setTab(0);
-                      setSymbol(
-                        p === "orders" ? "calculate_total" : "export_rows",
-                      );
-                      setImpact(false);
-                      setPanel(true);
-                      setZoom(1);
-                      open(null);
-                    }}
-                  >
-                    <Box />
-                    {p === "orders" ? "Orders" : "Reports"}
-                    {project === p && <Check />}
-                  </button>
-                ))
+                (live?.projects ?? (["orders", "reports"] as const)).map(
+                  (p) => (
+                    <button
+                      className="result"
+                      key={p}
+                      onClick={() => {
+                        if (live) {
+                          window.location.assign("/workspace?project=" + p);
+                          return;
+                        }
+                        setProject(p);
+                        setTab(0);
+                        setSymbol(
+                          p === "orders" ? "calculate_total" : "export_rows",
+                        );
+                        setImpact(false);
+                        setPanel(true);
+                        setZoom(1);
+                        open(null);
+                      }}
+                    >
+                      <Box />
+                      {p === "orders" ? "Orders" : "Reports"}
+                      {project === p && <Check />}
+                    </button>
+                  ),
+                )
               ) : modal === "search" ? (
                 <>
                   <input
@@ -626,13 +704,15 @@ export default function Workspace() {
               ) : (
                 <>
                   <p>
-                    Explore a sample handover. Select a step to inspect its
-                    source and see which callers could be affected.
+                    Select a step to inspect its source and see which callers
+                    could be affected.
                   </p>
                   <p>
-                    Connections are inferred from pinned code. Notes and
-                    questions are offline examples. No live project is
-                    connected.
+                    {live
+                      ? "Approved handover notes come from FastAPI and Supabase. The map and questions use pinned reference code. Your KT snapshot is " +
+                        live.revision.slice(0, 7) +
+                        "."
+                      : "Connections are inferred from pinned code. Notes and questions are offline examples. No live project is connected."}
                   </p>
                 </>
               )}

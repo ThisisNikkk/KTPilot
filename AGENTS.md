@@ -60,3 +60,7 @@ Run python -m pytest -q tests/test_impact.py and backend.integration for impact 
 Use Node 26 in web/. Run `npm ci`, `npm test`, `npm run build` and `npm run e2e`. Playwright starts Next on loopback port 3214. Windows uses installed Chrome. On Linux run `npx playwright install --with-deps chromium` before browser tests. Use `npm run dev` for development or `npm start` after building. No deployment step is configured.
 
 From the repository root with the Python environment installed, regenerate `web/sample.json` using `python -m backend.web_sample`. Review the diff and use only approved fictional data. Keep browser assets free of grants, credentials and live project data.
+
+## Private workspace checks
+
+Follow [the connection guide](BACKEND.md#private-web-explorer). The default web tests cover access control with mocked Clerk and HTTP, plus a browser without keys. Use the separate hosted smoke command only with the synthetic grants. Keep membership, API credentials and grants server-side. Never grant access based on sign-up order. Recheck signed-out and signed-in states when changing authentication.
