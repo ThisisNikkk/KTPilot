@@ -22,3 +22,5 @@ Record every material change with its date, short prompt excerpt, response summa
 [Multi-file checkout tests](2026-12-24-checkout.md)
 
 [Impact and live MCP](2026-12-24-impact.md)
+
+[Feature explorer and browser tests](2026-12-24-web.md)

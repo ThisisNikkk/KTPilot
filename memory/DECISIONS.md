@@ -72,3 +72,5 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 24 Dec · Use a separate immutable Orders revision to preserve the earlier flow and avoid attributing invented callers to it. Resolve routes by method and path and keep incomplete chains out of complete paths.
 
 24 Dec · Keep the static graph separate from the KT snapshot. Link only approved pricing evidence through pinned code anchors after scope and review checks. Separate guarded impact from active callers.
+
+24 Dec · Open the explorer directly on the checkout decision so a developer can compare code with the original handover. Ship two deterministic fixtures for a no-key demo. Keep live grants and approval writes outside the browser bundle.

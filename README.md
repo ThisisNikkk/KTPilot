@@ -6,6 +6,16 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 [Architecture and Codex MCP](ARCHITECTURE.md) · [Database](DATABASE.md) · [Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
 
+## Explore a handover
+
+Use Node.js 26. From the repository root run `cd web`, `npm ci` and `npm run dev`. Open [the explorer](http://localhost:3000). No API key is needed.
+
+Start with **Calculate total**. Toggle **Original** to read the Hinglish note. Select **Coupon discount** and open **Impact** to see why its callers are conditional. Use **Questions** to find the rounding issue or **Ctrl/Cmd + K** to search for a function. Switch to Reports for a separate CSV example.
+
+This read-only sample bundles pinned code excerpts, synthetic approvals and questions from saved analysis. It does not fetch the latest Supabase decisions. The Orders sample includes the payment hold only. Source links open GitHub. **Copy context** writes a sample excerpt to your clipboard.
+
+See [frontend checks](AGENTS.md#frontend-checks) and [verification](evidence/2026-12-24-web.md).
+
 ## Try guided KT
 
 [Import pinned GitHub sources and generate review questions](INGESTION.md). With requirements-api.txt installed, run `python -m backend.analyze orders --offline --mode example` to replay three source-linked questions from a real Codex session. This uses no API key. Drafts stay separate from approved knowledge.

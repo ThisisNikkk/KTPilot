@@ -1,0 +1,460 @@
+{
+  "orders": {
+    "nodes": [
+      {
+        "id": "api.py#quote_total",
+        "symbol": "quote_total",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/api.py#L10",
+        "path": "fixtures/orders/api.py",
+        "line": 10,
+        "code": [
+          "def quote_total():",
+          "    return {\"total\": total_for_cart()}"
+        ],
+        "impact": {
+          "targets": [
+            "api.py#quote_total"
+          ],
+          "direct": [
+            "checkout.html#form:4"
+          ],
+          "indirect": [],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": []
+      },
+      {
+        "id": "pricing.py#coupon_discount",
+        "symbol": "coupon_discount",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/pricing.py#L7",
+        "path": "fixtures/orders/pricing.py",
+        "line": 7,
+        "code": [
+          "def coupon_discount(subtotal):",
+          "    return subtotal * Decimal(\"0.10\")"
+        ],
+        "impact": {
+          "targets": [
+            "pricing.py#coupon_discount"
+          ],
+          "direct": [],
+          "indirect": [],
+          "conditional": [
+            "api.py#quote_total",
+            "checkout.html#form:4",
+            "pricing.py#calculate_total",
+            "service.py#checkout"
+          ],
+          "guards": [
+            "COUPONS_ENABLED"
+          ],
+          "unresolved": []
+        },
+        "knowledge": [
+          "ORD-K17"
+        ]
+      },
+      {
+        "id": "pricing.py#calculate_total",
+        "symbol": "calculate_total",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/pricing.py#L11",
+        "path": "fixtures/orders/pricing.py",
+        "line": 11,
+        "code": [
+          "def calculate_total(subtotal):",
+          "    discount = coupon_discount(subtotal) if COUPONS_ENABLED else Decimal(\"0\")",
+          "    return (subtotal - discount).quantize(Decimal(\"0.01\"))"
+        ],
+        "impact": {
+          "targets": [
+            "pricing.py#calculate_total"
+          ],
+          "direct": [
+            "service.py#checkout"
+          ],
+          "indirect": [
+            "api.py#quote_total",
+            "checkout.html#form:4"
+          ],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": [
+          "ORD-K17"
+        ]
+      },
+      {
+        "id": "service.py#checkout",
+        "symbol": "checkout",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/service.py#L6",
+        "path": "fixtures/orders/service.py",
+        "line": 6,
+        "code": [
+          "def checkout():",
+          "    subtotal = store.cart_subtotal()",
+          "    return calculate_total(subtotal)"
+        ],
+        "impact": {
+          "targets": [
+            "service.py#checkout"
+          ],
+          "direct": [
+            "api.py#quote_total"
+          ],
+          "indirect": [
+            "checkout.html#form:4"
+          ],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": []
+      },
+      {
+        "id": "store.py#cart_subtotal",
+        "symbol": "cart_subtotal",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/store.py#L6",
+        "path": "fixtures/orders/store.py",
+        "line": 6,
+        "code": [
+          "def cart_subtotal():",
+          "    with sqlite3.connect(\"demo.db\") as db:"
+        ],
+        "impact": {
+          "targets": [
+            "store.py#cart_subtotal"
+          ],
+          "direct": [
+            "service.py#checkout"
+          ],
+          "indirect": [
+            "api.py#quote_total",
+            "checkout.html#form:4"
+          ],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": []
+      },
+      {
+        "id": "table:cart_items",
+        "symbol": "cart_items",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/store.py#L8",
+        "path": "fixtures/orders/store.py",
+        "line": 8,
+        "code": [
+          "        row = db.execute(\"SELECT SUM(amount_cents) FROM cart_items\").fetchone()",
+          "        return Decimal(row[0] or 0) / 100"
+        ],
+        "impact": {
+          "targets": [
+            "table:cart_items"
+          ],
+          "direct": [
+            "store.py#cart_subtotal"
+          ],
+          "indirect": [
+            "api.py#quote_total",
+            "checkout.html#form:4",
+            "service.py#checkout"
+          ],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": []
+      },
+      {
+        "id": "checkout.html#form:4",
+        "symbol": "/checkout/total",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/checkout.html#L4",
+        "path": "fixtures/orders/checkout.html",
+        "line": 4,
+        "code": [
+          "<form action=\"/checkout/total\" method=\"post\">",
+          "  <button type=\"submit\">Calculate checkout total</button>"
+        ],
+        "impact": {
+          "targets": [
+            "checkout.html#form:4"
+          ],
+          "direct": [],
+          "indirect": [],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": []
+      }
+    ],
+    "edges": [
+      {
+        "source": "checkout.html#form:4",
+        "target": "api.py#quote_total",
+        "kind": "http",
+        "method": "POST",
+        "route": "/checkout/total",
+        "handler": {
+          "path": "fixtures/orders/api.py",
+          "line": 9,
+          "quote": "@app.post(\"/checkout/total\")",
+          "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/api.py#L9"
+        },
+        "confidence": "inferred",
+        "path": "fixtures/orders/checkout.html",
+        "line": 4,
+        "quote": "<form action=\"/checkout/total\" method=\"post\">",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/checkout.html#L4"
+      },
+      {
+        "source": "api.py#quote_total",
+        "target": "service.py#checkout",
+        "kind": "call",
+        "guard": null,
+        "disabled": false,
+        "confidence": "inferred",
+        "path": "fixtures/orders/api.py",
+        "line": 11,
+        "quote": "    return {\"total\": total_for_cart()}",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/api.py#L11"
+      },
+      {
+        "source": "pricing.py#calculate_total",
+        "target": "pricing.py#coupon_discount",
+        "kind": "call",
+        "guard": "COUPONS_ENABLED",
+        "disabled": true,
+        "confidence": "inferred",
+        "path": "fixtures/orders/pricing.py",
+        "line": 12,
+        "quote": "    discount = coupon_discount(subtotal) if COUPONS_ENABLED else Decimal(\"0\")",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/pricing.py#L12"
+      },
+      {
+        "source": "service.py#checkout",
+        "target": "store.py#cart_subtotal",
+        "kind": "call",
+        "guard": null,
+        "disabled": false,
+        "confidence": "inferred",
+        "path": "fixtures/orders/service.py",
+        "line": 7,
+        "quote": "    subtotal = store.cart_subtotal()",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/service.py#L7"
+      },
+      {
+        "source": "service.py#checkout",
+        "target": "pricing.py#calculate_total",
+        "kind": "call",
+        "guard": null,
+        "disabled": false,
+        "confidence": "inferred",
+        "path": "fixtures/orders/service.py",
+        "line": 8,
+        "quote": "    return calculate_total(subtotal)",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/service.py#L8"
+      },
+      {
+        "source": "store.py#cart_subtotal",
+        "target": "table:cart_items",
+        "kind": "query",
+        "operation": "SELECT",
+        "confidence": "inferred",
+        "path": "fixtures/orders/store.py",
+        "line": 8,
+        "quote": "        row = db.execute(\"SELECT SUM(amount_cents) FROM cart_items\").fetchone()",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/38311ce47e245bb1718887b0494f3e942f9ff14a/fixtures/orders/store.py#L8"
+      }
+    ],
+    "revision": "38311ce47e245bb1718887b0494f3e942f9ff14a",
+    "questions": [
+      {
+        "kind": "disabled_flag",
+        "symbol": "COUPONS_ENABLED",
+        "line": 4,
+        "quote": "COUPONS_ENABLED = False",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/orders/pricing.py#L4",
+        "question": "Why are coupons disabled, and under what conditions may this flag be changed?",
+        "status": "unanswered"
+      },
+      {
+        "kind": "call",
+        "symbol": "quantize",
+        "line": 13,
+        "quote": "    return (subtotal - discount).quantize(Decimal(\"0.01\"))",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/orders/pricing.py#L13",
+        "question": "Which rounding rule should apply when the calculated total falls exactly halfway between two cents?",
+        "status": "unanswered"
+      },
+      {
+        "kind": "call",
+        "symbol": "Decimal",
+        "line": 8,
+        "quote": "    return subtotal * Decimal(\"0.10\")",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/orders/pricing.py#L8",
+        "question": "Should the coupon discount retain fractional cents until the final total is rounded or be rounded separately?",
+        "status": "unanswered"
+      }
+    ],
+    "decision": {
+      "id": "ORD-K17",
+      "location": "Orders handover v1 / Q3 / 02:14",
+      "language": "Hinglish",
+      "quote": "Client ka payment pending hai. Coupon module delete ya enable mat karna.",
+      "summary": "Client payment is pending. Preserve the coupon module and keep it disabled.",
+      "reviewer": "fictional-orders-owner",
+      "review": "approved",
+      "freshness": "current",
+      "conflict": false
+    },
+    "gaps": [
+      "The required tie-breaking policy is undocumented."
+    ],
+    "tests": [
+      "Check positive and negative half-cent ties after confirming the rounding policy.",
+      "Preserve exact-cent totals.",
+      "Check that the coupon code still exists and remains disabled."
+    ]
+  },
+  "reports": {
+    "nodes": [
+      {
+        "id": "export_rows",
+        "symbol": "export_rows",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/reports/export.py#L5",
+        "path": "fixtures/reports/export.py",
+        "line": 5,
+        "code": [
+          "def export_rows(stream, rows):",
+          "    writer = csv.writer(stream)",
+          "    writer.writerows(rows)"
+        ],
+        "impact": {
+          "targets": [
+            "export_rows"
+          ],
+          "direct": [],
+          "indirect": [],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": [
+          "RPT-K42"
+        ]
+      },
+      {
+        "id": "writer",
+        "symbol": "writer",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/reports/export.py#L6",
+        "path": "fixtures/reports/export.py",
+        "line": 6,
+        "code": [
+          "    writer = csv.writer(stream)",
+          "    writer.writerows(rows)"
+        ],
+        "impact": {
+          "targets": [
+            "writer"
+          ],
+          "direct": [
+            "export_rows"
+          ],
+          "indirect": [],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": [
+          "RPT-K42"
+        ]
+      },
+      {
+        "id": "writerows",
+        "symbol": "writerows",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/reports/export.py#L7",
+        "path": "fixtures/reports/export.py",
+        "line": 7,
+        "code": [
+          "    writer.writerows(rows)"
+        ],
+        "impact": {
+          "targets": [
+            "writerows"
+          ],
+          "direct": [
+            "export_rows"
+          ],
+          "indirect": [],
+          "conditional": [],
+          "guards": [],
+          "unresolved": []
+        },
+        "knowledge": [
+          "RPT-K42"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "export_rows",
+        "target": "writer",
+        "confidence": "inferred",
+        "disabled": false,
+        "guard": null,
+        "kind": "call",
+        "symbol": "writer",
+        "line": 6,
+        "quote": "    writer = csv.writer(stream)",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/reports/export.py#L6",
+        "path": "fixtures/reports/export.py"
+      },
+      {
+        "source": "export_rows",
+        "target": "writerows",
+        "confidence": "inferred",
+        "disabled": false,
+        "guard": null,
+        "kind": "call",
+        "symbol": "writerows",
+        "line": 7,
+        "quote": "    writer.writerows(rows)",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/reports/export.py#L7",
+        "path": "fixtures/reports/export.py"
+      }
+    ],
+    "revision": "876f77489d48bc233b1a3fd59536b7feae63fc87",
+    "questions": [
+      {
+        "kind": "call",
+        "symbol": "writer",
+        "line": 6,
+        "quote": "    writer = csv.writer(stream)",
+        "url": "https://github.com/ThisisNikkk/KTPilot/blob/876f77489d48bc233b1a3fd59536b7feae63fc87/fixtures/reports/export.py#L6",
+        "question": "Which default CSV formatting settings must be preserved for downstream compatibility, and which may be changed?",
+        "status": "unanswered"
+      }
+    ],
+    "decision": {
+      "id": "RPT-K42",
+      "location": "Reports handover v1 / Q2 / 01:08",
+      "language": "English",
+      "quote": "The import partner treats the first row as data. Keep CSV exports headerless.",
+      "summary": "Keep CSV exports headerless because the import partner processes every row as data.",
+      "reviewer": "fictional-reports-owner",
+      "review": "approved",
+      "freshness": "current",
+      "conflict": false
+    },
+    "gaps": [
+      "The partner's preferred encoding is unknown."
+    ],
+    "tests": [
+      "Verify the first data row survives export and import."
+    ]
+  }
+}

@@ -36,3 +36,11 @@ def test_ci_checks_code_and_disposable_database_without_live_services():
     source = WORKFLOW.read_text("utf8").lower()
     for forbidden in ("secrets.", "secrets[", "backend.hosted", "codex_smoke.py", "--codex"):
         assert forbidden not in source
+
+
+def test_web_job_builds_and_exercises_sample():
+    job = workflow()["jobs"]["web"]
+    assert job["defaults"]["run"]["working-directory"] == "web"
+    commands = "\n".join(step.get("run", "") for step in job["steps"])
+    for command in ("npm ci", "npm test", "npm run build", "playwright install", "npm run e2e"):
+        assert command in commands

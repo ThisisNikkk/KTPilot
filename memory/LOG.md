@@ -28,3 +28,5 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 24 Dec · Added the five-file synthetic checkout and tested inferred calls, guarded pricing and SQL source links. [Evidence](../evidence/2026-12-24-checkout.md).
 
 24 Dec · Verified conditional callers and three approved KT references through live Codex. [Evidence](../evidence/2026-12-24-impact.md).
+
+24 Dec · Built the Next.js explorer on codex/feature-explorer. Verified keyboard focus and source navigation after two regression tests failed. [Web evidence](../evidence/2026-12-24-web.md).

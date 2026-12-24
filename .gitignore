@@ -22,3 +22,9 @@ coverage/
 .coverage.*
 coverage.xml
 htmlcov/
+
+web/.next/
+web/test-results/
+web/playwright-report/
+web/*.tsbuildinfo
+web/next-env.d.ts
