@@ -26,3 +26,11 @@ Record every material change with its date, short prompt excerpt, response summa
 [Feature explorer and browser tests](2026-12-24-web.md)
 
 [Clerk and private workspace reads](2026-12-24-workspace.md)
+
+[Public story and design checks](2026-12-24-design.md)
+
+[Account entry and onboarding](2026-12-24-onboarding.md)
+
+[Workspace redesign and regression checks](2026-12-24-workspace-design.md)
+
+[Responsive, keyboard and cross-browser checks](2026-12-24-refinements.md)

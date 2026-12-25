@@ -35,3 +35,11 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 
 24 Dec · Enabled combined Clerk sign-in and registration after a hosted registration stall. The keyboard search test now waits for hydration.
 24 Dec · Set Clerk registration to return to the private workspace. Authorized demo membership remains local.
+
+24 Dec · Recorded the approved visual system and implemented the public story, sample route, security page and shared orange plane. Checked the simulation and workspace regressions in Chrome. [Design evidence](../evidence/2026-12-24-design.md).
+
+24 Dec · Built dedicated account routes and a three-way onboarding preview. Verified browser forms without submitting personal information. [Checks](../evidence/2026-12-24-onboarding.md).
+
+24 Dec · Restyled the feature map, inspector, dialogs, list, Handover and Questions. Added decision and question indexes and restored mobile Fit map and Help controls. [Phase 3 evidence](../evidence/2026-12-24-workspace-design.md).
+
+25 Dec · Finished compact layout, touch, focus and reduced-motion refinements. Rechecked the public and sample journeys on the production build. [Evidence](../evidence/2026-12-24-refinements.md).

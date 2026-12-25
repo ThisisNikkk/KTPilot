@@ -1,0 +1,532 @@
+.site {
+  --signal: #ff5c00;
+  --paper: #fafafa;
+  --black: #101010;
+  --edge: #353535;
+  --secondary: #bababa;
+  --pad: clamp(24px, 4.4vw, 82px);
+  background: var(--black);
+  color: var(--paper);
+  font:
+    400 1rem/1.5 "Host Grotesk Variable",
+    sans-serif;
+  min-height: 100dvh;
+}
+.site .frame {
+  max-width: 1600px;
+  margin: auto;
+  border-inline: 1px solid var(--edge);
+}
+.site main {
+  display: block;
+}
+.site nav {
+  position: static;
+  transform: none;
+  height: auto;
+  width: auto;
+  gap: 2vw;
+  padding: 18px var(--pad);
+  border-bottom: 1px solid var(--edge);
+  font-weight: 500;
+  justify-content: space-between;
+}
+.site .pages,
+.wordmark,
+.site .actions,
+.site .action,
+.site .quiet {
+  display: flex;
+  align-items: center;
+}
+.site .pages {
+  margin: auto;
+  gap: clamp(18px, 3vw, 55px);
+}
+.wordmark {
+  font-size: 1.65rem;
+  letter-spacing: -0.055em;
+  gap: 7px;
+  font-weight: 650;
+}
+.site a,
+.site button,
+.site summary {
+  touch-action: manipulation;
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    background-color 0.22s,
+    transform 0.3s var(--ease);
+}
+.site :focus-visible {
+  outline-color: var(--signal);
+}
+.site :is(a, button, summary):active {
+  transform: scale(0.97);
+  transition-duration: 0s;
+}
+.site .action,
+.site .quiet,
+.site button {
+  width: fit-content;
+  gap: 12px;
+  font-weight: 500;
+  min-height: 46px;
+}
+.site .action {
+  background: var(--paper);
+  color: var(--black);
+  padding: 12px 21px;
+  border-radius: 5px;
+  justify-content: center;
+}
+.site nav .action {
+  min-height: 42px;
+  padding: 9px 17px;
+}
+.site .signal,
+.site .more .signal {
+  background: var(--signal);
+  color: #090909;
+}
+.site .actions {
+  flex-wrap: wrap;
+  gap: 16px 26px;
+}
+.site h1,
+.site h2,
+.site h3 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+.site h1 {
+  font-size: clamp(2.5rem, 5.8vw, 5.95rem);
+  letter-spacing: -0.047em;
+  line-height: 1.01;
+}
+.site h2 {
+  font-size: clamp(2rem, 3.7vw, 4rem);
+  letter-spacing: -0.047em;
+  line-height: 1.08;
+}
+.site h3 {
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+  margin: 18px 0;
+}
+.site p {
+  color: var(--secondary);
+  font-size: clamp(1.1rem, 1.38vw, 1.35rem);
+  max-width: 44ch;
+  line-height: 1.48;
+}
+.site code,
+.site pre,
+.site cite,
+.network,
+.site .source {
+  font:
+    400 0.88rem/1.65 "Geist Mono Variable",
+    monospace;
+}
+.intro,
+.site .pair {
+  display: grid;
+  grid-template-columns: 53% 47%;
+}
+.pitch {
+  padding: clamp(52px, 6vw, 100px) 0 clamp(52px, 6vw, 100px) var(--pad);
+  align-self: center;
+}
+.pitch p {
+  margin: 2rem 0 2.4rem;
+  max-width: min(90%, 42ch);
+}
+.pitch span,
+.problem span {
+  color: var(--signal);
+}
+.network {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--edge);
+  background: radial-gradient(#383838 0.8px, transparent 1px) center / 18px 18px;
+}
+.network > svg {
+  width: 100%;
+}
+.network button {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  border: 1px solid #555;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  background: #171717;
+  border-radius: 50%;
+}
+.network .packet {
+  animation: travel 1.35s var(--ease) 2;
+  opacity: 0;
+}
+@keyframes travel {
+  10%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-124px);
+  }
+}
+.site[data-restored="false"] .wires {
+  animation: disconnect 0.7s 2.4s both;
+}
+.site[data-restored="false"] .people {
+  animation: leave 0.7s 2.4s both;
+}
+.site[data-restored="false"] .loose {
+  animation: detach 0.7s 2.4s both;
+}
+@keyframes disconnect {
+  to {
+    opacity: 0.25;
+  }
+}
+@keyframes leave {
+  to {
+    transform: translateY(-15px);
+    opacity: 0.64;
+  }
+}
+@keyframes detach {
+  to {
+    transform: translate(16px, -8px);
+  }
+}
+.site .pair {
+  border-top: 1px solid var(--edge);
+}
+.site .pair > * {
+  padding: var(--pad);
+  min-width: 0;
+}
+.site .pair > :last-child {
+  border-left: 1px solid var(--edge);
+}
+.site .pair p + *,
+.site .pair h2 + p {
+  margin-top: 22px;
+}
+.site .problem {
+  background: #181818;
+}
+.site .problem > div {
+  display: grid;
+  align-content: center;
+}
+.site .ticketTitle {
+  padding: 18px var(--pad);
+  border-top: 1px solid var(--edge);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.site .ticket {
+  position: relative;
+  transition:
+    background-color 0.5s,
+    color 0.5s;
+}
+.site .ticket .pair {
+  position: relative;
+}
+
+.site .ticket .pair > div > svg {
+  color: var(--signal);
+}
+.site .ticket h3:focus {
+  outline: none;
+}
+.site blockquote {
+  border-left: 3px solid var(--signal);
+  padding-left: 20px;
+  margin-bottom: 22px;
+}
+.site[data-restored="true"] .ticket,
+.more {
+  --secondary: #515151;
+  --edge: #d6d6d6;
+  color: var(--black);
+  background: var(--paper);
+}
+
+.site[data-restored="true"] .ticket .action,
+.more .action {
+  background: var(--black);
+  color: white;
+}
+.site summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.4rem;
+  font-weight: 500;
+  padding: 15px 0;
+}
+.site summary:after {
+  content: "+";
+  font-size: 1.6rem;
+}
+.site details[open] summary:after {
+  content: "−";
+}
+.site details {
+  border-bottom: 1px solid var(--edge);
+}
+.site details p {
+  padding-bottom: 24px;
+}
+.site .source {
+  background: #eee;
+  align-content: center;
+}
+.site pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 24px;
+}
+.site .source a,
+.site .inlineLink {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  display: inline-block;
+}
+.site .privacy {
+  padding: var(--pad);
+  max-width: 1120px;
+  margin: auto;
+}
+.site .privacy section {
+  margin-block: 40px;
+  display: grid;
+  grid-template-columns: 45% auto;
+  gap: 14px;
+  border-top: 1px solid var(--edge);
+  padding-top: 30px;
+}
+.site .privacy h2 {
+  font-size: 2rem;
+}
+@media (hover: hover) {
+  .site :is(a, button):hover {
+    color: var(--signal);
+  }
+  .site .action:hover {
+    background: #dedede;
+    color: black;
+  }
+  .site .action.signal:hover,
+  .site .more .action.signal:hover {
+    background: #ff8039;
+  }
+  .site summary:hover,
+  .site .more a:not(.action):hover,
+  .site[data-restored="true"] .ticket button:hover {
+    color: #ad3a00;
+  }
+}
+@media (max-width: 950px) {
+  .site nav {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .site .pages {
+    order: 4;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .wordmark {
+    margin-right: auto;
+  }
+  .site .actions {
+    gap: 14px;
+  }
+  .site .action {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .intro,
+  .site .pair,
+  .site .privacy section {
+    grid-template-columns: 100%;
+  }
+  .site .pair > :last-child,
+  .network {
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+  }
+
+  .site .ticket .pair > div:last-child {
+    border-top: 3px solid var(--signal);
+  }
+  .site h1 {
+    font-size: 10.4vw;
+  }
+  .site .pitch {
+    padding-block: 42px;
+  }
+  .pitch p {
+    margin: 24px 0;
+  }
+  .network > svg {
+    max-width: 470px;
+  }
+  .network button {
+    bottom: 10px;
+    right: 10px;
+  }
+  .site nav {
+    padding: 14px 16px;
+    gap: 12px;
+    font-size: 0.93rem;
+  }
+  .site nav .action {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .wordmark {
+    font-size: 1.3rem;
+    gap: 4px;
+  }
+  .wordmark svg {
+    width: 26px;
+  }
+  .site .pages {
+    gap: 8px;
+  }
+  .site .actions {
+    font-size: 0.95rem;
+  }
+  .site .quiet {
+    gap: 6px;
+  }
+  .site .pair > * {
+    padding-block: 34px;
+  }
+  .site .problem div {
+    padding-top: 0;
+    border: 0;
+  }
+}
+@media (max-width: 400px) {
+  .site nav .action svg {
+    display: none;
+  }
+  .site .pitch .actions {
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+  .site .pitch .signal {
+    padding-inline: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *:before {
+    transition: none !important;
+    animation: none !important;
+  }
+  .site :is(a, button, summary):active {
+    transform: none;
+  }
+  .network button {
+    display: none;
+  }
+}
+
+.site .ticket code {
+  display: block;
+}
+.trace {
+  display: flex;
+  align-items: center;
+  max-width: 420px;
+  margin-top: 32px;
+  font:
+    0.86rem "Geist Mono Variable",
+    monospace;
+}
+.trace a,
+.trace span {
+  padding: 12px 9px;
+  border: 1px solid var(--edge);
+}
+.trace a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-bottom: 30px;
+}
+.trace svg {
+  flex: 1;
+  min-width: 0;
+}
+.trace span {
+  margin-top: 30px;
+}
+.bridge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.55s var(--ease);
+}
+.site[data-restored="true"] .bridge {
+  stroke-dashoffset: 0;
+}
+.site[data-restored="true"] .trace span {
+  border-color: var(--signal);
+}
+.site[data-restored="true"] .trace a:hover {
+  color: #ad3a00;
+}
+.site[data-restored="true"] .packet {
+  animation-name: restore;
+}
+@keyframes restore {
+  10%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-124px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site:has(#product:target) .problem h2,
+  .site:has(#ticket:target) .ticketTitle {
+    animation: settle 0.4s var(--ease);
+  }
+  @keyframes settle {
+    from {
+      opacity: 0.6;
+      transform: translateY(8px);
+    }
+  }
+}
+@media (max-width: 950px), (pointer: coarse) {
+  .site nav a,
+  .site nav .action,
+  .site .inlineLink,
+  .site .source a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site nav {
+    padding-block: 10px;
+    row-gap: 3px;
+  }
+}

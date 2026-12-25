@@ -76,3 +76,11 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 24 Dec · Open the explorer directly on the checkout decision so a developer can compare code with the original handover. Ship two deterministic fixtures for a no-key demo. Keep live grants and approval writes outside the browser bundle.
 
 24 Dec · Keep the keyless sample at / and mount Clerk at /workspace. Authorize each Clerk user by an explicit server-side project list. Reuse the FastAPI reader and expiring Supabase grants to keep the existing approval and scope checks. Keep reference code and live handover revisions distinct.
+
+24 Dec · [Public website design](../DESIGN.md) supersedes the decision to open the explorer at /. Use /demo for both fictional projects and keep Clerk at /workspace. Share the paper plane across both experiences. Defer onboarding and workspace styling to later phases.
+
+24 Dec · Use the requested direction only to select a starting view. Public onboarding has no project data. Read private snapshots only through the existing server-side session, membership and grant checks. Preserve direct embedded workspace login.
+
+24 Dec · [Workspace design](../DESIGN.md#phase-3-workspace) pairs a dark feature map with a light evidence panel and indexed reading views. Keep existing routing, source links, two revision scopes and authorization logic.
+
+25 Dec · Keep the desktop inspector beside the map. For a stacked inspector move keyboard focus to its heading and offer a return to the active step. Use a separate compact revision row, page scrolling in short landscape and static reduced-motion feedback.

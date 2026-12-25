@@ -17,7 +17,6 @@ type Style = {
   title: string;
   description: string;
   icon: typeof Box;
-  tone: string;
   x: number;
   y: number;
 };
@@ -26,7 +25,6 @@ export const styles: Record<string, Style> = {
     title: "Checkout form",
     description: "Submits the cart to the checkout endpoint.",
     icon: PanelsTopLeft,
-    tone: "sky",
     x: 50,
     y: 9,
   },
@@ -34,7 +32,6 @@ export const styles: Record<string, Style> = {
     title: "Quote total",
     description: "Handles the POST request and returns the calculated total.",
     icon: Waypoints,
-    tone: "purple",
     x: 50,
     y: 29,
   },
@@ -42,7 +39,6 @@ export const styles: Record<string, Style> = {
     title: "Checkout service",
     description: "Reads the cart subtotal and passes it to pricing.",
     icon: Braces,
-    tone: "indigo",
     x: 50,
     y: 49,
   },
@@ -51,7 +47,6 @@ export const styles: Record<string, Style> = {
     description:
       "Applies the discount when coupons are enabled, then rounds the final amount to cents.",
     icon: FunctionSquare,
-    tone: "blue",
     x: 29,
     y: 70,
   },
@@ -60,7 +55,6 @@ export const styles: Record<string, Style> = {
     description:
       "Calculates a 10% discount. COUPONS_ENABLED is currently false.",
     icon: TicketPercent,
-    tone: "amber",
     x: 29,
     y: 91,
   },
@@ -69,7 +63,6 @@ export const styles: Record<string, Style> = {
     description:
       "Reads item amounts in cents and converts the sum to currency units.",
     icon: Database,
-    tone: "teal",
     x: 71,
     y: 70,
   },
@@ -77,7 +70,6 @@ export const styles: Record<string, Style> = {
     title: "Cart items",
     description: "Stores the item amounts used to calculate the cart subtotal.",
     icon: Table2,
-    tone: "teal",
     x: 71,
     y: 91,
   },
@@ -85,7 +77,6 @@ export const styles: Record<string, Style> = {
     title: "Export rows",
     description: "Writes rows from the supplied dataset to a CSV stream.",
     icon: FileOutput,
-    tone: "blue",
     x: 50,
     y: 34,
   },
@@ -93,7 +84,6 @@ export const styles: Record<string, Style> = {
     title: "Create writer",
     description: "Creates the CSV writer using default settings.",
     icon: FileSpreadsheet,
-    tone: "purple",
     x: 29,
     y: 66,
   },
@@ -101,16 +91,15 @@ export const styles: Record<string, Style> = {
     title: "Write data",
     description: "Sends each data row directly to the output.",
     icon: Table2,
-    tone: "teal",
     x: 71,
     y: 66,
   },
 };
 export const file = (n: Item) => n.path.split("/").pop() + ":" + n.line;
 export function Tile({ item }: { item: Item }) {
-  const { tone, icon: Icon } = styles[item.symbol];
+  const { icon: Icon } = styles[item.symbol];
   return (
-    <span className={"tile " + tone}>
+    <span className="tile">
       <Icon size={21} strokeWidth={1.9} />
     </span>
   );

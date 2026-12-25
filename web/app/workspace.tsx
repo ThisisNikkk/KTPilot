@@ -1,6 +1,8 @@
 "use client";
+import { Brand, SkipLink } from "./brand";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import "@fontsource-variable/host-grotesk";
+import "@fontsource-variable/geist-mono";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Box,
@@ -87,13 +89,15 @@ function Source({ item }: { item: Item }) {
 
 function Note({
   d,
+  anchor,
 }: {
+  anchor?: string;
   d: Pick<Decision, "id" | "quote" | "summary" | "reviewer" | "location">;
 }) {
   const [original, setOriginal] = useState(false);
 
   return (
-    <section className="note">
+    <section className="note" id={anchor} tabIndex={anchor ? -1 : undefined}>
       <div className="row">
         <BookOpen size={17} />
         Handover note
@@ -174,13 +178,17 @@ function CopyContext({
 export default function Workspace({
   live,
   account,
+  intent,
 }: {
   live?: Live;
   account?: React.ReactNode;
+  intent?: string | string[];
 }) {
   const [ready, setReady] = useState(false);
   const [project, setProject] = useState<Project>(live?.project ?? "orders");
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(
+    intent === "transfer" ? 2 : intent === "receive" ? 1 : 0,
+  );
   const [symbol, setSymbol] = useState(
     live?.project === "reports" ? "export_rows" : "calculate_total",
   );
@@ -191,6 +199,27 @@ export default function Workspace({
   const [modal, setModal] = useState<Modal>(null);
   const [query, setQuery] = useState("");
   const opener = useRef<HTMLElement | null>(null);
+  const panelButton = useRef<HTMLButtonElement>(null);
+  const inspectorTitle = useRef<HTMLHeadingElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
+  function returnToStep() {
+    const step = canvas.current?.querySelector<HTMLButtonElement>(
+      ".node[aria-pressed=true],.result[aria-pressed=true]",
+    );
+    step?.focus({ preventScroll: true });
+    step?.scrollIntoView({ block: "center", inline: "center" });
+  }
+  function toggleInspector(show: boolean) {
+    setPanel(show);
+    requestAnimationFrame(() => {
+      panelButton.current?.focus({ preventScroll: true });
+      if (window.innerWidth <= 760) {
+        if (show)
+          document.querySelector("aside")?.scrollIntoView({ block: "start" });
+        else window.scrollTo(0, 0);
+      }
+    });
+  }
   const sample = samples[project],
     nodes = ordered(project);
   const notes = live?.notes ?? [sample.decision];
@@ -214,10 +243,16 @@ export default function Workspace({
     setTab(0);
     setImpact(false);
     setModal(null);
-    if (window.innerWidth <= 760)
-      requestAnimationFrame(() =>
-        document.querySelector("aside")?.scrollIntoView({ block: "start" }),
-      );
+    requestAnimationFrame(() => {
+      const title = inspectorTitle.current;
+      if (!title) return;
+      if (window.innerWidth <= 760) {
+        title.focus({ preventScroll: true });
+        title.closest("aside")?.scrollIntoView({ block: "start" });
+      } else if (title.getBoundingClientRect().top < 0) {
+        title.scrollIntoView({ block: "center" });
+      }
+    });
   }
   function open(m: Modal) {
     if (
@@ -244,171 +279,163 @@ export default function Workspace({
     (e) => e.target === item.id && "disabled" in e && e.disabled,
   );
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="workspace" data-ready={ready}>
-        <header>
-          <div className="brand">
-            <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden>
-              <path fill="#2361ef" d="M2 15 33 3 21 34 15 22Z" />
-              <path fill="#a7d6ff" d="M2 15 33 3 13 19Z" />
-              <path fill="#123ab7" d="m13 19 20-16-18 19-3 7Z" />
-            </svg>
-            KTPilot
-          </div>
-          <button
-            className="project"
-            aria-label="Project switcher"
-            onClick={() => open("project")}
-          >
-            <Box size={17} />
-            {checkout ? "Orders" : "Reports"}
-            <ChevronDown size={15} />
-          </button>
-          <nav>
-            {tabs.map((t, i) => {
-              const Icon = icons[i];
-              return (
-                <button
-                  key={t}
-                  aria-current={tab === i ? "page" : undefined}
-                  onClick={() => setTab(i)}
-                >
-                  <Icon size={17} />
-                  {t}
-                </button>
-              );
-            })}
-          </nav>
-          <div className="tools">
-            <button
-              aria-label="Search workspace"
-              className="search"
-              onClick={() => open("search")}
-            >
-              <Search size={16} />
-              <span>Search</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-            <button
-              className="icon"
-              aria-label="About this workspace"
-              onClick={() => open("help")}
-            >
-              <CircleHelp size={20} />
-            </button>
-            {live ? (
-              account
-            ) : (
-              <a
-                className="enter"
-                href="/workspace"
-                aria-label="Private workspace"
-                title="Private workspace"
+    <div className="workspace" data-ready={ready}>
+      <SkipLink />
+      <header>
+        <Brand className="brand" />
+        <button
+          className="project"
+          aria-label="Project switcher"
+          onClick={() => open("project")}
+        >
+          <Box size={17} />
+          {checkout ? "Orders" : "Reports"}
+          <ChevronDown size={15} />
+        </button>
+        <nav>
+          {tabs.map((t, i) => {
+            const Icon = icons[i];
+            return (
+              <button
+                key={t}
+                aria-current={tab === i ? "page" : undefined}
+                onClick={() => setTab(i)}
               >
-                <LogIn size={16} />
-                <span>Sign in</span>
-              </a>
-            )}
-          </div>
-        </header>
-        <main>
-          {tab === 0 ? (
-            <div className="canvas">
-              <div className="bar">
-                <div>
-                  <h1>{title}</h1>
-                  <div className="revision">
-                    <GitCommitHorizontal size={16} />
-                    {sample.revision.slice(0, 7)}
-                    <b>·</b>
-                    {checkout ? "5 files" : "1 file"}
-                    <b>·</b>
-                    {live ? "Live KT" : "Sample project"}
-                  </div>
-                </div>
-                <div className="barRight">
-                  <div className="switch">
-                    <button
-                      aria-label="Map view"
-                      aria-pressed={!list}
-                      onClick={() => setList(false)}
-                    >
-                      <Network size={16} />
-                      Map
-                    </button>
-                    <button
-                      aria-label="List view"
-                      aria-pressed={list}
-                      onClick={() => setList(true)}
-                    >
-                      <List size={17} />
-                      List
-                    </button>
-                  </div>
-                  {!panel && (
-                    <button
-                      className="icon"
-                      aria-label="Show inspector"
-                      onClick={() => setPanel(true)}
-                    >
-                      <PanelRightOpen />
-                    </button>
-                  )}
+                <Icon size={17} />
+                {t}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="tools">
+          <button
+            aria-label="Search workspace"
+            className="search"
+            onClick={() => open("search")}
+          >
+            <Search size={16} />
+            <span>Search</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button
+            className="icon"
+            aria-label="About this workspace"
+            onClick={() => open("help")}
+          >
+            <CircleHelp size={20} />
+          </button>
+          {live ? (
+            account
+          ) : (
+            <a
+              className="enter"
+              href="/workspace"
+              aria-label="Private workspace"
+              title="Private workspace"
+            >
+              <LogIn size={16} />
+              <span>Sign in</span>
+            </a>
+          )}
+        </div>
+      </header>
+      <main id="content" tabIndex={-1}>
+        {tab === 0 ? (
+          <div className="canvas" ref={canvas}>
+            <div className="bar">
+              <div>
+                <h1>{title}</h1>
+                <div className="revision">
+                  <GitCommitHorizontal size={16} />
+                  {sample.revision.slice(0, 7)}
+                  <b>·</b>
+                  {checkout ? "5 files" : "1 file"}
+                  <b>·</b>
+                  {live ? "Live KT" : "Sample project"}
                 </div>
               </div>
-              {list ? (
-                <ListView nodes={nodes} item={item} choose={choose} />
-              ) : (
-                <>
-                  <Diagram
-                    nodes={nodes}
-                    item={item}
-                    edges={sample.edges}
-                    zoom={zoom}
-                    choose={choose}
-                  />
-                  <div className="bottom">
-                    <div className="zoom">
-                      <button
-                        aria-label="Zoom out"
-                        disabled={zoom <= 0.7}
-                        onClick={() => setZoom((z) => Math.max(0.7, z - 0.15))}
-                      >
-                        <Minus />
-                      </button>
-                      <button
-                        aria-label="Reset zoom"
-                        onClick={() => setZoom(1)}
-                      >
-                        {Math.round(zoom * 100)}%
-                      </button>
-                      <button
-                        aria-label="Zoom in"
-                        disabled={zoom >= 1.6}
-                        onClick={() => setZoom((z) => Math.min(1.6, z + 0.15))}
-                      >
-                        <Plus />
-                      </button>
-                      <button aria-label="Fit map" onClick={() => setZoom(1)}>
-                        <Scan />
-                      </button>
-                    </div>
-                    <div className="legend">
-                      <i />
-                      Inferred
-                      {checkout && (
-                        <>
-                          <i />
-                          Disabled
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
+              <div className="barRight">
+                <div className="switch">
+                  <button
+                    aria-label="Map view"
+                    aria-pressed={!list}
+                    onClick={() => setList(false)}
+                  >
+                    <Network size={16} />
+                    Map
+                  </button>
+                  <button
+                    aria-label="List view"
+                    aria-pressed={list}
+                    onClick={() => setList(true)}
+                  >
+                    <List size={17} />
+                    List
+                  </button>
+                </div>
+                {!panel && (
+                  <button
+                    className="icon"
+                    aria-label="Show inspector"
+                    ref={panelButton}
+                    onClick={() => toggleInspector(true)}
+                  >
+                    <PanelRightOpen />
+                  </button>
+                )}
+              </div>
             </div>
-          ) : (
-            <article>
+            {list ? (
+              <ListView nodes={nodes} item={item} choose={choose} />
+            ) : (
+              <>
+                <Diagram
+                  nodes={nodes}
+                  item={item}
+                  edges={sample.edges}
+                  zoom={zoom}
+                  choose={choose}
+                />
+                <div className="bottom">
+                  <div className="zoom">
+                    <button
+                      aria-label="Zoom out"
+                      disabled={zoom <= 0.7}
+                      onClick={() => setZoom((z) => Math.max(0.7, z - 0.15))}
+                    >
+                      <Minus />
+                    </button>
+                    <button aria-label="Reset zoom" onClick={() => setZoom(1)}>
+                      {Math.round(zoom * 100)}%
+                    </button>
+                    <button
+                      aria-label="Zoom in"
+                      disabled={zoom >= 1.6}
+                      onClick={() => setZoom((z) => Math.min(1.6, z + 0.15))}
+                    >
+                      <Plus />
+                    </button>
+                    <button aria-label="Fit map" onClick={() => setZoom(1)}>
+                      <Scan />
+                    </button>
+                  </div>
+                  <div className="legend">
+                    <i />
+                    Inferred
+                    {checkout && (
+                      <>
+                        <i />
+                        Disabled
+                      </>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          <article key={tab}>
+            <div className="indexPane">
               <h1>{tab === 1 ? "Handover" : "Questions"}</h1>
               <p>
                 {title} ·{" "}
@@ -416,12 +443,34 @@ export default function Workspace({
                   ? live
                     ? "Approved notes · KT " + live.revision.slice(0, 7)
                     : "Sample developer notes"
-                  : "From the recorded code analysis"}
+                  : "Recorded analysis · " + sample.revision.slice(0, 7)}
               </p>
+              <div className="readingIndex">
+                {tab === 1
+                  ? notes.map((d, i) => (
+                      <a key={d.id} href={"#note-" + i}>
+                        <BookOpen size={16} />
+                        {d.id}
+                        <ChevronRight size={16} />
+                      </a>
+                    ))
+                  : sample.questions.map((q) => (
+                      <a key={q.line} href={"#question-" + q.line}>
+                        <FileCode2 size={16} />
+                        {q.symbol} · {q.line}
+                        <ChevronRight size={16} />
+                      </a>
+                    ))}
+              </div>
+            </div>
+            <div className="readingBody">
+              <h2>
+                {tab === 1 ? "Approved decisions" : "Review with the developer"}
+              </h2>
               {tab === 1 ? (
                 <>
-                  {notes.map((d) => (
-                    <Note key={d.id} d={d} />
+                  {notes.map((d, i) => (
+                    <Note key={d.id} d={d} anchor={"note-" + i} />
                   ))}
                   <h3>What to check</h3>
                   {(live?.tests ?? sample.tests).map((t) => (
@@ -442,7 +491,12 @@ export default function Workspace({
                 </>
               ) : (
                 sample.questions.map((q) => (
-                  <section key={q.line} className="question">
+                  <section
+                    key={q.line}
+                    id={"question-" + q.line}
+                    tabIndex={-1}
+                    className="question"
+                  >
                     <h3>{q.question}</h3>
                     <a href={q.url} target="_blank" rel="noreferrer">
                       <Link2 size={15} />
@@ -471,257 +525,243 @@ export default function Workspace({
                   </section>
                 ))
               )}
-            </article>
-          )}
-          {panel && tab === 0 && (
-            <aside>
-              <div className="inspector">
-                <div className="headline">
-                  <Tile item={item} />
-                  <div>
-                    <h2>{info.title}</h2>
-                    <code>{symbol}</code>
-                  </div>
-                  <button
-                    className="icon"
-                    aria-label="Close inspector"
-                    onClick={() => {
-                      setPanel(false);
-                      window.scrollTo(0, 0);
-                    }}
-                  >
-                    <PanelRightClose size={18} />
-                  </button>
+            </div>
+          </article>
+        )}
+        {panel && tab === 0 && (
+          <aside>
+            <div className="inspector" key={item.id}>
+              <div className="headline">
+                <Tile item={item} />
+                <div>
+                  <h2 tabIndex={-1} ref={inspectorTitle}>
+                    {info.title}
+                  </h2>
+                  <code>{symbol}</code>
                 </div>
-                <div className="tabs">
-                  <button
-                    aria-pressed={!impact}
-                    onClick={() => setImpact(false)}
-                  >
-                    Overview
-                  </button>
-                  <button aria-pressed={impact} onClick={() => setImpact(true)}>
-                    Impact
-                  </button>
-                </div>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={symbol + String(impact)}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.14 }}
-                  >
-                    {!impact ? (
+                <button
+                  className="icon"
+                  aria-label="Close inspector"
+                  ref={panelButton}
+                  onClick={() => toggleInspector(false)}
+                >
+                  <PanelRightClose size={18} />
+                </button>
+              </div>
+              <div className="tabs">
+                <button aria-pressed={!impact} onClick={() => setImpact(false)}>
+                  Overview
+                </button>
+                <button aria-pressed={impact} onClick={() => setImpact(true)}>
+                  Impact
+                </button>
+              </div>
+              <div className="inspectorContent" key={symbol + String(impact)}>
+                {!impact ? (
+                  <>
+                    <p className="desc">{info.description}</p>
+                    <Source item={item} />
+                    {linkedNotes.length > 0 ? (
                       <>
-                        <p className="desc">{info.description}</p>
-                        <Source item={item} />
-                        {linkedNotes.length > 0 ? (
+                        {linkedNotes.map((d) => (
+                          <Note key={d.id} d={d} />
+                        ))}
+                        {gaps.length > 0 && (
                           <>
-                            {linkedNotes.map((d) => (
-                              <Note key={d.id} d={d} />
-                            ))}
-                            {gaps.length > 0 && (
-                              <>
-                                <button
-                                  className="gap"
-                                  onClick={() => {
-                                    setTab(2);
-                                    window.scrollTo(0, 0);
-                                  }}
-                                >
-                                  <MessageCircleQuestion />
-                                  <span>
-                                    Open question<small>{gaps[0]}</small>
-                                  </span>
-                                  <ChevronRight />
-                                </button>
-                              </>
-                            )}
-                          </>
-                        ) : (
-                          <>
-                            <h3>Connected steps</h3>
-                            {sample.edges
-                              .filter(
-                                (e) =>
-                                  e.source === item.id || e.target === item.id,
-                              )
-                              .map((e) => {
-                                const n = nodes.find(
-                                  (n) =>
-                                    n.id ===
-                                    (e.source === item.id
-                                      ? e.target
-                                      : e.source),
-                                )!;
-                                return (
-                                  <button
-                                    className="jump"
-                                    key={n.id}
-                                    onClick={() => choose(n)}
-                                  >
-                                    {styles[n.symbol].title}
-                                    <ChevronRight />
-                                  </button>
-                                );
-                              })}
+                            <button
+                              className="gap"
+                              onClick={() => {
+                                setTab(2);
+                                window.scrollTo(0, 0);
+                              }}
+                            >
+                              <MessageCircleQuestion />
+                              <span>
+                                Open question<small>{gaps[0]}</small>
+                              </span>
+                              <ChevronRight />
+                            </button>
                           </>
                         )}
                       </>
                     ) : (
                       <>
-                        <p className="desc">
-                          {blocked
-                            ? "Only reachable if the coupon flag changes."
-                            : "These callers may be affected by a change to this step."}
-                        </p>
-                        {(["direct", "indirect", "conditional"] as const).map(
-                          (k) => (
-                            <section className="affected" key={k}>
-                              <h3>{k[0].toUpperCase() + k.slice(1)}</h3>
-                              {item.impact[k].length ? (
-                                item.impact[k].map((id) => {
-                                  const n = nodes.find((x) => x.id === id)!;
-                                  return (
-                                    <button
-                                      key={id}
-                                      className="jump"
-                                      onClick={() => choose(n)}
-                                    >
-                                      <Tile item={n} />
-                                      {styles[n.symbol].title}
-                                      <ChevronRight />
-                                    </button>
-                                  );
-                                })
-                              ) : (
-                                <small>No callers</small>
-                              )}
-                            </section>
-                          ),
-                        )}
+                        <h3>Connected steps</h3>
+                        {sample.edges
+                          .filter(
+                            (e) => e.source === item.id || e.target === item.id,
+                          )
+                          .map((e) => {
+                            const n = nodes.find(
+                              (n) =>
+                                n.id ===
+                                (e.source === item.id ? e.target : e.source),
+                            )!;
+                            return (
+                              <button
+                                className="jump"
+                                key={n.id}
+                                onClick={() => choose(n)}
+                              >
+                                {styles[n.symbol].title}
+                                <ChevronRight />
+                              </button>
+                            );
+                          })}
                       </>
                     )}
-                  </motion.div>
-                </AnimatePresence>
+                  </>
+                ) : (
+                  <>
+                    <p className="desc">
+                      {blocked
+                        ? "Only reachable if the coupon flag changes."
+                        : "These callers may be affected by a change to this step."}
+                    </p>
+                    {(["direct", "indirect", "conditional"] as const).map(
+                      (k) => (
+                        <section className="affected" key={k}>
+                          <h3>{k[0].toUpperCase() + k.slice(1)}</h3>
+                          {item.impact[k].length ? (
+                            item.impact[k].map((id) => {
+                              const n = nodes.find((x) => x.id === id)!;
+                              return (
+                                <button
+                                  key={id}
+                                  className="jump"
+                                  onClick={() => choose(n)}
+                                >
+                                  <Tile item={n} />
+                                  {styles[n.symbol].title}
+                                  <ChevronRight />
+                                </button>
+                              );
+                            })
+                          ) : (
+                            <small>No callers</small>
+                          )}
+                        </section>
+                      ),
+                    )}
+                  </>
+                )}
               </div>
-              <footer>
-                <CopyContext
-                  notes={linkedNotes}
-                  gaps={gaps}
-                  revision={live?.revision}
-                  key={item.id}
-                  item={item}
-                  project={project}
+            </div>
+            <footer>
+              <CopyContext
+                notes={linkedNotes}
+                gaps={gaps}
+                revision={live?.revision}
+                key={item.id}
+                item={item}
+                project={project}
+              />
+              <button className="backToStep" onClick={returnToStep}>
+                Back to selected step
+              </button>
+            </footer>
+          </aside>
+        )}
+      </main>
+      <Dialog.Root
+        open={modal !== null}
+        onOpenChange={(v) => {
+          if (!v) open(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="shade" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="dialog"
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              opener.current?.focus({ preventScroll: true });
+            }}
+          >
+            <Dialog.Close className="close icon" aria-label="Close">
+              <X />
+            </Dialog.Close>
+            <Dialog.Title>
+              {modal === "project"
+                ? live
+                  ? "Switch project"
+                  : "Switch sample project"
+                : modal === "search"
+                  ? "Find a step"
+                  : "About KTPilot"}
+            </Dialog.Title>
+            {modal === "project" ? (
+              (live?.projects ?? (["orders", "reports"] as const)).map((p) => (
+                <button
+                  className="result"
+                  key={p}
+                  onClick={() => {
+                    if (live) {
+                      window.location.assign("/workspace?project=" + p);
+                      return;
+                    }
+                    setProject(p);
+                    setTab(0);
+                    setSymbol(
+                      p === "orders" ? "calculate_total" : "export_rows",
+                    );
+                    setImpact(false);
+                    setPanel(true);
+                    setZoom(1);
+                    open(null);
+                  }}
+                >
+                  <Box />
+                  {p === "orders" ? "Orders" : "Reports"}
+                  {project === p && <Check />}
+                </button>
+              ))
+            ) : modal === "search" ? (
+              <>
+                <input
+                  autoFocus
+                  type="search"
+                  aria-label="Search steps"
+                  placeholder="Function, file or step"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && choices.length) choose(choices[0]);
+                  }}
                 />
-              </footer>
-            </aside>
-          )}
-        </main>
-        <Dialog.Root
-          open={modal !== null}
-          onOpenChange={(v) => {
-            if (!v) open(null);
-          }}
-        >
-          <Dialog.Portal>
-            <Dialog.Overlay className="shade" />
-            <Dialog.Content
-              aria-describedby={undefined}
-              className="dialog"
-              onCloseAutoFocus={(e) => {
-                e.preventDefault();
-                opener.current?.focus({ preventScroll: true });
-              }}
-            >
-              <Dialog.Close className="close icon" aria-label="Close">
-                <X />
-              </Dialog.Close>
-              <Dialog.Title>
-                {modal === "project"
-                  ? live
-                    ? "Switch project"
-                    : "Switch sample project"
-                  : modal === "search"
-                    ? "Find a step"
-                    : "About KTPilot"}
-              </Dialog.Title>
-              {modal === "project" ? (
-                (live?.projects ?? (["orders", "reports"] as const)).map(
-                  (p) => (
-                    <button
-                      className="result"
-                      key={p}
-                      onClick={() => {
-                        if (live) {
-                          window.location.assign("/workspace?project=" + p);
-                          return;
-                        }
-                        setProject(p);
-                        setTab(0);
-                        setSymbol(
-                          p === "orders" ? "calculate_total" : "export_rows",
-                        );
-                        setImpact(false);
-                        setPanel(true);
-                        setZoom(1);
-                        open(null);
-                      }}
-                    >
-                      <Box />
-                      {p === "orders" ? "Orders" : "Reports"}
-                      {project === p && <Check />}
-                    </button>
-                  ),
-                )
-              ) : modal === "search" ? (
-                <>
-                  <input
-                    autoFocus
-                    type="search"
-                    aria-label="Search steps"
-                    placeholder="Function, file or step"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && choices.length)
-                        choose(choices[0]);
-                    }}
-                  />
-                  {choices.map((n) => (
-                    <button
-                      key={n.id}
-                      className="result"
-                      onClick={() => choose(n)}
-                    >
-                      <Tile item={n} />
-                      {styles[n.symbol].title}
-                      <small>{file(n)}</small>
-                      <CornerDownLeft />
-                    </button>
-                  ))}
-                  {!choices.length && <p>No matching steps in this project.</p>}
-                </>
-              ) : (
-                <>
-                  <p>
-                    Select a step to inspect its source and see which callers
-                    could be affected.
-                  </p>
-                  <p>
-                    {live
-                      ? "Approved handover notes come from FastAPI and Supabase. The map and questions use pinned reference code. Your KT snapshot is " +
-                        live.revision.slice(0, 7) +
-                        "."
-                      : "Connections are inferred from pinned code. Notes and questions are offline examples. No live project is connected."}
-                  </p>
-                </>
-              )}
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
-      </div>
-    </MotionConfig>
+                {choices.map((n) => (
+                  <button
+                    key={n.id}
+                    className="result"
+                    onClick={() => choose(n)}
+                  >
+                    <Tile item={n} />
+                    {styles[n.symbol].title}
+                    <small>{file(n)}</small>
+                    <CornerDownLeft />
+                  </button>
+                ))}
+                {!choices.length && <p>No matching steps in this project.</p>}
+              </>
+            ) : (
+              <>
+                <p>
+                  Select a step to inspect its source and see which callers
+                  could be affected.
+                </p>
+                <p>
+                  {live
+                    ? "Approved handover notes come from FastAPI and Supabase. The map and questions use pinned reference code. Your KT snapshot is " +
+                      live.revision.slice(0, 7) +
+                      "."
+                    : "Connections are inferred from pinned code. Notes and questions are offline examples. No live project is connected."}
+                </p>
+              </>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </div>
   );
 }

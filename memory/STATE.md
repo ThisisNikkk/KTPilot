@@ -24,3 +24,11 @@ Option B on codex/knowledge-evaluation compares twelve synthetic cases, with fou
 24 Dec · The [web explorer](../README.md#explore-a-handover) shows two pinned sample projects, KT notes, review questions and caller impact. It has no live login or approval UI.
 
 24 Dec · [Private explorer](../BACKEND.md#private-web-explorer) on codex/clerk-workspace connects Next.js to the scoped reader. Clerk development sign-in renders. Production membership management and browser editing are pending.
+
+24 Dec · [Public website phase 1](../DESIGN.md) runs locally at /. The guided Orders simulation links to the existing sandbox at /demo. /security explains the boundary. Both account links still use /workspace. Dedicated onboarding and the wider workspace redesign remain pending.
+
+24 Dec · [Phase 2](../DESIGN.md) adds /sign-in, /sign-up and /onboarding. Try either direction with sample data. The workspace remains read-only. The wider Phase 3 workspace redesign is pending.
+
+24 Dec · The Phase 3 workspace redesign is available locally in /demo and the shared private workspace component. [Design checks](../evidence/2026-12-24-workspace-design.md). Phase 4 cross-browser and accessibility refinements remain pending.
+
+25 Dec · The four local website design phases are implemented. [Phase 4 checks](../evidence/2026-12-24-refinements.md) cover four browser targets and emulated phone layouts. Hardware and live signed-in verification remain separate.

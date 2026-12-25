@@ -156,18 +156,34 @@ vi.mock("@clerk/nextjs", () => ({
   ClerkProvider: ({ children }: { children: React.ReactNode }) => children,
   SignIn: ({
     withSignUp,
+    forceRedirectUrl,
     signUpForceRedirectUrl,
   }: {
     withSignUp?: boolean;
+    forceRedirectUrl?: string;
     signUpForceRedirectUrl?: string;
   }) =>
     createElement(
       "span",
-      null,
+      {
+        "data-login": forceRedirectUrl,
+        "data-register": signUpForceRedirectUrl,
+      },
       withSignUp && signUpForceRedirectUrl === "/workspace"
         ? "Clerk sign-in and embedded registration"
         : "Clerk sign-in",
     ),
+  SignUp: ({
+    forceRedirectUrl,
+    signInForceRedirectUrl,
+  }: {
+    forceRedirectUrl: string;
+    signInForceRedirectUrl: string;
+  }) =>
+    createElement("span", {
+      "data-register": forceRedirectUrl,
+      "data-login": signInForceRedirectUrl,
+    }),
   UserButton: () => createElement("span", null, "Account menu"),
 }));
 
@@ -198,4 +214,71 @@ test("Next dev and start bind the same localhost origin as Clerk rewrites", asyn
   for (const command of [scripts.dev, scripts.start]) {
     expect(command).toMatch(/--hostname localhost(?: |$)/);
   }
+});
+
+test("private onboarding intent selects a view only after authorization", async () => {
+  vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test-publishable");
+  vi.stubEnv("CLERK_SECRET_KEY", "test-secret");
+  const { default: Page } = await import("./app/workspace/page");
+  const show = async (intent: string, project = "orders") =>
+    renderToStaticMarkup(
+      await Page({ searchParams: Promise.resolve({ project, intent }) }),
+    );
+  expect(await show("transfer", "reports")).toContain("No project access");
+  expect(fetchContext).not.toHaveBeenCalled();
+  clientAuth.mockReturnValue({ isLoaded: true, userId: "user_allowed" });
+  for (const [intent, title] of [
+    ["transfer", "Questions"],
+    ["receive", "Handover"],
+    ["other", "Checkout flow"],
+  ]) {
+    fetchContext.mockResolvedValueOnce(Response.json(result));
+    expect(await show(intent)).toContain("<h1>" + title + "</h1>");
+  }
+});
+
+test("Clerk middleware covers both account routes and private workspace only", async () => {
+  const { config } = await import("./proxy");
+  expect(config.matcher).toEqual(
+    expect.arrayContaining([
+      "/sign-in/:path*",
+      "/sign-up/:path*",
+      "/workspace/:path*",
+    ]),
+  );
+  expect(config.matcher).not.toContain("/demo/:path*");
+});
+
+test("account pages send both flows and existing sessions to onboarding without project reads", async () => {
+  vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test-publishable");
+  vi.stubEnv("CLERK_SECRET_KEY", "test-secret");
+  const { Account } = await import("./app/account");
+  for (const register of [true, false]) {
+    session.mockResolvedValueOnce({ userId: null });
+    const html = renderToStaticMarkup(await Account({ register }));
+    expect(html).toContain('data-login="/onboarding"');
+    expect(html).toContain('data-register="/onboarding"');
+    await expect(Account({ register })).rejects.toMatchObject({
+      digest: expect.stringContaining(";/onboarding;"),
+    });
+  }
+  expect(fetchContext).not.toHaveBeenCalled();
+});
+
+test("direct workspace login keeps selected intent and offers a matching sample", async () => {
+  vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test-publishable");
+  vi.stubEnv("CLERK_SECRET_KEY", "test-secret");
+  const { default: Page } = await import("./app/workspace/page");
+  session.mockResolvedValue({ userId: null });
+  for (const intent of ["transfer", "receive", "unknown"]) {
+    const query = intent === "unknown" ? "" : "?intent=" + intent;
+    const html = renderToStaticMarkup(
+      await Page({ searchParams: Promise.resolve({ intent }) }),
+    );
+    expect(html).toContain('data-login="/workspace' + query + '"');
+    expect(html).toContain('data-register="/workspace' + query + '"');
+    expect(html).toContain('href="/demo' + query + '"');
+    expect(html).toContain("KTPilot home");
+  }
+  expect(fetchContext).not.toHaveBeenCalled();
 });

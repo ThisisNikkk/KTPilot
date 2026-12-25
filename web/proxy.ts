@@ -6,4 +6,6 @@ process.env.CLERK_SECRET_KEY
   ? clerkMiddleware()
   : () => NextResponse.next();
 
-export const config = { matcher: ["/workspace/:path*"] };
+export const config = {
+  matcher: ["/workspace/:path*", "/sign-in/:path*", "/sign-up/:path*"],
+};

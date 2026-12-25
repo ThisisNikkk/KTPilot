@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("inspect pricing, a guarded call, evidence and impact", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await expect(
     page.getByRole("heading", { name: "Checkout flow" }),
   ).toBeVisible();
@@ -27,7 +27,7 @@ test("inspect pricing, a guarded call, evidence and impact", async ({
 test("find a function with the keyboard and change project", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await expect(page.locator(".workspace")).toHaveAttribute(
     "data-ready",
     "true",
@@ -48,7 +48,7 @@ test("find a function with the keyboard and change project", async ({
 test("narrow screens and reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "Handover" }).click();
   await expect(page.getByText(/payment/i).first()).toBeVisible();
   expect(
@@ -59,7 +59,7 @@ test("narrow screens and reduced motion", async ({ page }) => {
 test("question links select the matching code in each project", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "Questions" }).click();
   await page
     .locator(".question")
@@ -80,7 +80,7 @@ test("question links select the matching code in each project", async ({
 });
 
 test("keyboard dialogs restore focus to the opener", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   const about = page.getByRole("button", { name: "About this workspace" });
   await about.click();
   await page.keyboard.press("Escape");
@@ -92,7 +92,7 @@ test("keyboard dialogs restore focus to the opener", async ({ page }) => {
 test("open the private workspace without disclosing data when Clerk is unavailable", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page
     .getByRole("link", { name: "Private workspace" })
     .click({ timeout: 4000 });

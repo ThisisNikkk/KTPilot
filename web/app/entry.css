@@ -1,0 +1,297 @@
+.entryShell {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  min-height: 100dvh;
+  color: #121212;
+  font:
+    400 1rem/1.5 "Host Grotesk Variable",
+    sans-serif;
+}
+.flight {
+  background: #101010;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 36px;
+  padding: clamp(24px, 4vw, 68px) 0;
+  min-width: 0;
+}
+.flightBrand,
+.introCopy {
+  margin-inline: clamp(24px, 5vw, 94px);
+}
+.flightBrand {
+  font-size: 1.65rem;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  letter-spacing: -0.055em;
+  font-weight: 650;
+  width: fit-content;
+}
+.introCopy h1 {
+  font-weight: 500;
+  font-size: clamp(3.25rem, 5.6vw, 6.8rem);
+  letter-spacing: -0.05em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.introCopy h1 span {
+  color: #ff5c00;
+  display: block;
+}
+.introCopy p {
+  margin-top: 24px;
+  color: #c4c4c4;
+  font-size: clamp(1rem, 1.4vw, 1.35rem);
+  max-width: 39ch;
+}
+.flight > svg {
+  width: 100%;
+  max-height: 39vh;
+}
+.entryBody {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 36px clamp(18px, 4vw, 70px);
+}
+.choices,
+.noAccount {
+  width: min(100%, 510px);
+}
+.choices legend,
+.noAccount h2 {
+  font-size: clamp(1.8rem, 2.7vw, 3.1rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  margin-bottom: 32px;
+}
+.choices fieldset {
+  min-width: 0;
+}
+.choices label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: center;
+  border: 1px solid #d3d3d3;
+  padding: 22px;
+  cursor: pointer;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.3s var(--ease);
+}
+.choices label:hover {
+  border-color: #999;
+}
+.choices span {
+  color: #575757;
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+.choices strong {
+  display: block;
+  color: #111;
+  font-weight: 550;
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+  margin-bottom: 3px;
+}
+.choices label:has(:checked) {
+  background: #fff5ef;
+  border-color: #ff5c00;
+  box-shadow: inset 0 0 0 0.5px #ff5c00;
+}
+.choices label:has(:checked) svg {
+  color: #c43f00;
+}
+.choices input {
+  cursor: pointer;
+  appearance: none;
+  border-radius: 50%;
+  border: 1.5px solid #999;
+  width: 19px;
+  height: 19px;
+  background: white;
+}
+.choices input:checked {
+  border-color: #d54800;
+  background: #ff5c00;
+  box-shadow: inset 0 0 0 3px white;
+}
+.entryShell :focus-visible {
+  outline-color: #c43f00;
+}
+.choices .go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ff5c00;
+  border-radius: 5px;
+  margin-top: 18px;
+  padding: 15px 20px;
+  font-weight: 550;
+  transition:
+    background 0.18s,
+    transform 0.32s var(--ease);
+}
+.choices .go:hover {
+  background: #ff7933;
+}
+.choices .go svg {
+  transition: transform 0.32s var(--ease);
+}
+.choices .go:hover svg {
+  transform: translateX(4px);
+}
+.choices label:active,
+.choices .go:active {
+  transform: scale(0.987);
+  transition-duration: 0s;
+}
+.choices p,
+.noAccount p,
+.previewLink {
+  color: #595959;
+}
+.choices p {
+  font-size: 0.92rem;
+  margin-top: 18px;
+}
+.choices p a,
+.noAccount a,
+.previewLink {
+  color: #252525;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.choices p a {
+  white-space: nowrap;
+}
+.noAccount a {
+  display: inline-block;
+  margin-block: 16px;
+}
+.entryBody:has(.noAccount) .previewLink {
+  width: min(100%, 510px);
+}
+.entryBody .cl-rootBox,
+.entryBody .cl-cardBox {
+  max-width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glider {
+    animation: land 0.8s var(--ease) both;
+  }
+  .trail {
+    animation: drawLine 0.85s var(--ease);
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: translate(-90px, 48px) rotate(-6deg);
+      transform-origin: center;
+    }
+  }
+  @keyframes drawLine {
+    from {
+      stroke-dashoffset: 104;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .entryShell {
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+  }
+  .flight {
+    gap: 26px;
+    padding: 22px 0 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .flight > svg {
+    position: absolute;
+    width: 230px;
+    right: -36px;
+    top: 8px;
+  }
+  .introCopy h1 {
+    font-size: clamp(2.25rem, 7.2vw, 3rem);
+    max-width: 68%;
+  }
+  .introCopy p {
+    margin-top: 14px;
+    font-size: 0.96rem;
+  }
+  .flightBrand {
+    font-size: 1.3rem;
+    gap: 4px;
+  }
+  .flightBrand svg {
+    width: 27px;
+  }
+  .entryBody {
+    padding: 32px 18px;
+  }
+  .choices legend {
+    margin-bottom: 22px;
+  }
+  .choices label {
+    padding: 16px 13px;
+    gap: 13px;
+  }
+  .choices strong {
+    font-size: 1.06rem;
+  }
+  .choices span {
+    font-size: 0.9rem;
+  }
+  .choices p {
+    min-height: 3em;
+  }
+}
+@media (max-width: 420px) {
+  .flight > svg {
+    width: 155px;
+    right: -12px;
+  }
+  .entryBody:has(.cl-rootBox) {
+    padding-inline: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .choices * {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .choices input {
+    appearance: auto;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .choices p a,
+  .flightBrand,
+  .previewLink,
+  .noAccount a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .choices p a {
+    display: flex;
+    width: fit-content;
+  }
+}

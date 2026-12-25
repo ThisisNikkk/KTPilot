@@ -57,8 +57,8 @@ export function Diagram({
   const width = narrow ? Math.max(w, 320) : Math.min(950, w);
   const height = Math.max(485, Math.min(780, h));
   const card = narrow
-    ? Math.min(181, width * 0.46)
-    : Math.min(224, width * 0.39);
+    ? Math.min(194, width * 0.46)
+    : Math.min(246, width * 0.39);
   const half = narrow ? 30 : 34;
   function position(id: string) {
     const { x, y } = styles[nodes.find((n) => n.id === id)!.symbol];
@@ -92,10 +92,10 @@ export function Diagram({
                 mid = (start + end) / 2;
               const hot = e.source === item.id || e.target === item.id;
               const color = e.disabled
-                ? "#ce8d30"
+                ? "var(--held)"
                 : hot
-                  ? "#3774ef"
-                  : "#99abc1";
+                  ? "var(--signal)"
+                  : "var(--wire)";
               const dir = Math.sign(x - a),
                 r = Math.min(17, (end - start) / 2 - 1);
               const path =
@@ -113,7 +113,7 @@ export function Diagram({
                     d={path}
                     strokeDasharray={e.disabled ? "5 4" : undefined}
                   />
-                  <circle cx={a} cy={start + 1} r="3" fill="white" />
+                  <circle cx={a} cy={start + 1} r="3" fill="var(--canvas)" />
                   <path
                     d={`M${x - 4} ${end - 7}l4 5 4 -5`}
                     strokeLinecap="round"
@@ -124,9 +124,9 @@ export function Diagram({
                       x={a + 12}
                       y={mid + 4}
                       stroke="none"
-                      fontFamily="monospace"
+                      fontFamily="var(--mono)"
                       fontSize={narrow ? 10 : 12}
-                      fill="#63748e"
+                      fill="#bababa"
                     >
                       {e.method} {e.route}
                     </text>
@@ -142,6 +142,7 @@ export function Diagram({
               <button
                 key={n.id}
                 className={"node " + (disabled ? "held" : "")}
+                aria-description={disabled ? "Disabled branch" : undefined}
                 aria-pressed={n.id === item.id}
                 style={{ left: x, top: y, width: card, height: half * 2 }}
                 onClick={() => choose(n)}

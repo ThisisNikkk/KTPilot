@@ -8,9 +8,9 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 ## Explore a handover
 
-Use Node.js 26. From the repository root run `cd web`, `npm ci` and `npm run dev`. Open [the explorer](http://localhost:3000). No API key is needed.
+Use Node.js 26. From the repository root run `cd web`, `npm ci` and `npm run dev`. Open [the homepage](http://localhost:3000) to try the fictional checkout simulation. Choose either response, compare the revised plan with the original note, then open [the explorer](http://localhost:3000/demo). Neither demo requires an API key. See [design decisions](DESIGN.md) and the [security overview](http://localhost:3000/security).
 
-Start with **Calculate total**. Toggle **Original** to read the Hinglish note. Select **Coupon discount** and open **Impact** to see why its callers are conditional. Use **Questions** to find the rounding issue or **Ctrl/Cmd + K** to search for a function. Switch to Reports for a separate CSV example.
+Start with **Calculate total**. Toggle **Original** to read the Hinglish note. Select **Coupon discount** and open **Impact** to see why its callers are conditional. Use **Questions** to find the rounding issue or **Ctrl/Cmd + K** to search for a function. Switch to Reports for a separate CSV example. The [workspace](DESIGN.md#phase-3-workspace) also has a list view. In Handover, select a decision ID to jump to its original record. In Questions, select a symbol and line to reach the corresponding question.
 
 This read-only sample bundles pinned code excerpts, synthetic approvals and questions from saved analysis. It does not fetch the latest Supabase decisions. The Orders sample includes the payment hold only. Source links open GitHub. **Copy context** writes a sample excerpt to your clipboard.
 
@@ -18,7 +18,9 @@ See [frontend checks](AGENTS.md#frontend-checks) and [verification](evidence/202
 
 ## Sign in to a private workspace
 
-Open [the private explorer](http://localhost:3000/workspace) after [setting up Clerk and FastAPI](BACKEND.md#private-web-explorer). A Clerk session identifies the user. A server-side access list selects the projects they can read. The inspector and Handover tab display approved Supabase notes, with original quotes, reviewers and outstanding questions. The graph and recorded analysis questions still use the pinned example code. The root page remains a public sample.
+[Sign in](http://localhost:3000/sign-in) or [create an account](http://localhost:3000/sign-up) to reach [onboarding](http://localhost:3000/onboarding). You can also preview the choices without an account. **Transfer knowledge** opens recorded questions for review. **Receive knowledge** opens approved notes. Use **Try with sample data** for either direction or **Explore a sample project** to start on the feature map. The web views are read-only. Registration alone grants no private access.
+
+Open [the private explorer](http://localhost:3000/workspace) after [setting up Clerk and FastAPI](BACKEND.md#private-web-explorer). A Clerk session identifies the user. A server-side access list selects the projects they can read. The inspector and Handover tab display approved Supabase notes, with original quotes, reviewers and outstanding questions. The graph and recorded analysis questions still use the pinned example code. The homepage and /demo remain public.
 
 ## Try guided KT
 
@@ -96,7 +98,7 @@ python -m unittest discover -s tests -v
 
 ## What works today
 
-The terminal exercise reads effective settings from real in-memory SQLite connections. It measures configuration only. The transcript snippets and the unanswered policy question are scripted. The code question generator is available. The web app, live revision tracking and release are planned. No employer data, uploaded repositories or employee assessments are involved.
+The terminal exercise reads effective settings from real in-memory SQLite connections. It measures configuration only. The transcript snippets and the unanswered policy question are scripted. The code question generator is available. The web explorer is available locally. Live revision tracking and release are planned. No employer data, uploaded repositories or employee assessments are involved.
 
 ## Review a synthetic handover
 

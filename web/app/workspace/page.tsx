@@ -1,6 +1,8 @@
 import { ClerkProvider, SignIn, UserButton } from "@clerk/nextjs";
 import { LockKeyhole } from "lucide-react";
 import { Session } from "./session";
+import { accountTheme } from "../account";
+import { EntryShell } from "../entry-shell";
 import Workspace from "../workspace";
 import { readWorkspace } from "../server/workspace";
 
@@ -26,7 +28,7 @@ function Notice({
         <p>{detail}</p>
         <div className="row">
           {account && <a href="/workspace">Try again</a>}
-          <a href="/">Explore sample</a>
+          <a href="/demo">Explore sample</a>
         </div>
       </section>
     </div>
@@ -55,7 +57,10 @@ const notices = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ project?: string | string[] }>;
+  searchParams: Promise<{
+    project?: string | string[];
+    intent?: string | string[];
+  }>;
 }) {
   if (
     !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
@@ -67,22 +72,40 @@ export default async function Page({
         detail="Set up the Clerk keys to sign in. The sample is available without an account."
       />
     );
-  const data = await readWorkspace((await searchParams).project);
+  const { project, intent } = await searchParams;
+  const data = await readWorkspace(project);
+  const query =
+    intent === "transfer" || intent === "receive" ? "?intent=" + intent : "";
+  const destination = "/workspace" + query;
   return (
-    <ClerkProvider dynamic afterSignOutUrl="/">
+    <ClerkProvider dynamic afterSignOutUrl="/" appearance={accountTheme}>
       {data.status === "signed-out" ? (
-        <div className="entry">
+        <EntryShell
+          title={
+            <>
+              Your private <span>workspace.</span>
+            </>
+          }
+          detail="Sign in with the account your project owner approved. You can also explore a fictional project without signing in."
+        >
           <SignIn
             withSignUp
-            signUpForceRedirectUrl="/workspace"
+            signUpForceRedirectUrl={destination}
             routing="hash"
-            forceRedirectUrl="/workspace"
+            forceRedirectUrl={destination}
           />
-          <a href="/">Explore sample</a>
-        </div>
+          <a className="previewLink" href={"/demo" + query}>
+            Explore sample
+          </a>
+        </EntryShell>
       ) : data.status === "ready" ? (
         <Session owner={data.userId}>
-          <Workspace key={data.project} live={data} account={<UserButton />} />
+          <Workspace
+            key={data.project}
+            intent={intent}
+            live={data}
+            account={<UserButton />}
+          />
         </Session>
       ) : (
         <Notice
