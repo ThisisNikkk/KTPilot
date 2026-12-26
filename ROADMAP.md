@@ -80,3 +80,7 @@ Follow the [controlled comparison](MVP.md#what-counts-as-proof). Record retrieva
 ## Daily close
 
 Run the affected checks, inspect the diff, record failures and decisions in the [evidence index](evidence/README.md), update memory, review privacy, then commit focused changes. Verify any published commit against the intended remote. Reconcile the previous turn's telemetry only when recorded.
+
+## Transfer Knowledge delivery cycle
+
+See [the ten implementation phases and product backlog](TRANSFER.md) for the new dashboard and handover work. The original schedule above remains the hackathon baseline.

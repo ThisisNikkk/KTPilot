@@ -34,3 +34,5 @@ Record every material change with its date, short prompt excerpt, response summa
 [Workspace redesign and regression checks](2026-12-24-workspace-design.md)
 
 [Responsive, keyboard and cross-browser checks](2026-12-24-refinements.md)
+
+[Project dashboard and creation wizard](2026-12-25-projects.md)

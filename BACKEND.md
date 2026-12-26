@@ -92,3 +92,7 @@ Run `npm run dev` or `npm run build` then `npm start`. Visit http://localhost:30
 The original synthetic Orders and Reports scope is read-only. The Orders code graph must match the pinned revision. Reports notes apply to the CSV feature. The flow map, code excerpts and analysis questions are bundled reference material. Only approved guidance, source metadata, warnings, suggested tests and Orders note mappings are read from the context service.
 
 For an optional hosted check with both demo grants in the process environment run `npx vitest run hosted.smoke.spec.ts` from web/. It substitutes a Clerk identity and makes real context requests, including one with the wrong grant. It expects the three published Orders decisions and the headerless CSV rule. Keep it outside CI. Verify real sign-in and sign-out separately.
+
+## Local project drafts
+
+Use Node 26 from web/. Clerk-authenticated project metadata is saved in web/private/projects.sqlite by default. KTPILOT_DRAFT_DB can specify a private writable absolute file path. Use persistent storage on a single host. Keep the database outside Git. This local draft store is separate from project grants, approval records and published Supabase knowledge. Preview drafts use browser storage and never migrate automatically.

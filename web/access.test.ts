@@ -282,3 +282,20 @@ test("direct workspace login keeps selected intent and offers a matching sample"
   }
   expect(fetchContext).not.toHaveBeenCalled();
 });
+
+test("project dashboard receives Clerk session checks", async () => {
+  const { config } = await import("./proxy");
+  expect(config.matcher).toContain("/projects/:path*");
+});
+
+test("returning members reach projects and can revisit onboarding", async () => {
+  vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test-publishable");
+  vi.stubEnv("CLERK_SECRET_KEY", "test-secret");
+  const { default: Page } = await import("./app/onboarding/page");
+  const render = async (choose?: string) =>
+    Page({ searchParams: Promise.resolve({ choose }) });
+  await expect(render()).rejects.toMatchObject({
+    digest: expect.stringContaining(";/projects;"),
+  });
+  expect(await render("1")).toBeTruthy();
+});

@@ -176,21 +176,25 @@ function CopyContext({
 }
 
 export default function Workspace({
+  sampleProject = "orders",
   live,
   account,
   intent,
 }: {
   live?: Live;
+  sampleProject?: Project;
   account?: React.ReactNode;
   intent?: string | string[];
 }) {
   const [ready, setReady] = useState(false);
-  const [project, setProject] = useState<Project>(live?.project ?? "orders");
+  const [project, setProject] = useState<Project>(
+    live?.project ?? sampleProject,
+  );
   const [tab, setTab] = useState(
     intent === "transfer" ? 2 : intent === "receive" ? 1 : 0,
   );
   const [symbol, setSymbol] = useState(
-    live?.project === "reports" ? "export_rows" : "calculate_total",
+    project === "reports" ? "export_rows" : "calculate_total",
   );
   const [list, setList] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -750,6 +754,7 @@ export default function Workspace({
                   Select a step to inspect its source and see which callers
                   could be affected.
                 </p>
+                <a href="/projects">Your projects ↗</a>
                 <p>
                   {live
                     ? "Approved handover notes come from FastAPI and Supabase. The map and questions use pinned reference code. Your KT snapshot is " +

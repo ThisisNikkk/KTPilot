@@ -84,3 +84,5 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 24 Dec · [Workspace design](../DESIGN.md#phase-3-workspace) pairs a dark feature map with a light evidence panel and indexed reading views. Keep existing routing, source links, two revision scopes and authorization logic.
 
 25 Dec · Keep the desktop inspector beside the map. For a stacked inspector move keyboard focus to its heading and offer a return to the active step. Use a separate compact revision row, page scrolling in short landscape and static reduced-motion feedback.
+
+25 Dec · [Transfer Knowledge decisions 1–21](../TRANSFER.md). Keep owner-scoped project metadata distinct from permission grants. Browser previews are fictional and separate from authenticated drafts.

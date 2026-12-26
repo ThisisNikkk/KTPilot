@@ -66,6 +66,9 @@ export function Choices() {
           </p>
         )}
       </div>
+      <p>
+        <a href="/projects">Your projects</a>
+      </p>
     </div>
   );
 }

@@ -107,14 +107,18 @@ function parseSnapshot(
   };
 }
 
+export function assignedProjects(userId: string) {
+  const access = membership.parse(
+    JSON.parse(process.env.KTPILOT_WEB_ACCESS ?? "{}"),
+  );
+  return Object.hasOwn(access, userId) ? access[userId] : [];
+}
+
 export async function readWorkspace(requested: unknown): Promise<Access> {
   try {
     const { userId } = await auth();
     if (!userId) return { status: "signed-out" };
-    const access = membership.parse(
-      JSON.parse(process.env.KTPILOT_WEB_ACCESS ?? "{}"),
-    );
-    const projects = Object.hasOwn(access, userId) ? access[userId] : [];
+    const projects = assignedProjects(userId);
     const project = requested === undefined ? projects[0] : requested;
     if (
       (project !== "orders" && project !== "reports") ||

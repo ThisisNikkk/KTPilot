@@ -32,3 +32,5 @@ Option B on codex/knowledge-evaluation compares twelve synthetic cases, with fou
 24 Dec · The Phase 3 workspace redesign is available locally in /demo and the shared private workspace component. [Design checks](../evidence/2026-12-24-workspace-design.md). Phase 4 cross-browser and accessibility refinements remain pending.
 
 25 Dec · The four local website design phases are implemented. [Phase 4 checks](../evidence/2026-12-24-refinements.md) cover four browser targets and emulated phone layouts. Hardware and live signed-in verification remain separate.
+
+25 Dec · Transfer Phase 1 adds [Your projects](http://localhost:3218/projects), the two-step wizard and isolated local drafts. Next is read-only GitHub App integration. [Plan](../TRANSFER.md) · [Checks](../evidence/2026-12-25-projects.md).

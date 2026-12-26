@@ -1,0 +1,266 @@
+.projectsPage,
+.draftWizard {
+  font:
+    16px/1.5 "Host Grotesk Variable",
+    sans-serif;
+  color: #161616;
+}
+.projectsPage {
+  min-height: 100dvh;
+}
+.projectsHead,
+.projectsHero,
+.projectsList {
+  padding-inline: max(5vw, calc((100vw - 1180px) / 2));
+}
+.projectsHead,
+.projectsHero {
+  display: flex;
+  align-items: center;
+  background: #101010;
+  color: white;
+}
+.projectsHead {
+  gap: 26px;
+  padding-block: 17px;
+  border-bottom: 1px solid #373737;
+}
+.projectsHead a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.projectsHead .wordmark {
+  margin-right: auto;
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+.projectsHead a:hover {
+  color: #ff884a;
+}
+.projectsHero {
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 48px;
+}
+.projectsHero h1 {
+  font-size: clamp(42px, 5vw, 72px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+.projectsHero p {
+  color: #ccc;
+  margin: 14px 0 26px;
+  max-width: 48ch;
+}
+.branches {
+  width: 40%;
+  background: radial-gradient(#393939 0.9px, transparent 1px) center/18px 18px;
+}
+.newDraft {
+  background: #ff5c00;
+  color: #101010;
+  border-radius: 5px;
+  padding: 12px 19px;
+  font-weight: 550;
+}
+.newDraft:hover {
+  background: #ff803f;
+}
+.projectsList {
+  padding-block: 6px 70px;
+}
+.projectsList h2 {
+  font-size: 26px;
+  font-weight: 520;
+  margin: 36px 0 16px;
+}
+.projectsList [role="status"]:not(:empty) {
+  margin-top: 22px;
+  border-left: 3px solid #ff5c00;
+  padding-left: 14px;
+  overflow-wrap: anywhere;
+}
+.emptyDraft {
+  padding: 24px 0;
+  border-block: 1px solid #ddd;
+}
+.projectRow {
+  display: grid;
+  grid-template-columns: 28px 1.5fr 1fr 130px;
+  gap: 16px;
+  align-items: center;
+  padding: 19px 10px;
+  border-top: 1px solid #ddd;
+  overflow-wrap: anywhere;
+}
+.projectRow:last-child {
+  border-bottom: 1px solid #ddd;
+}
+.projectRow strong {
+  font-weight: 580;
+  font-size: 18px;
+}
+.projectRow small {
+  display: block;
+  color: #626262;
+  font-size: 14px;
+}
+.projectRow > :last-child,
+.wizardButtons,
+.draftProgress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.projectRow > :last-child {
+  justify-content: end;
+  min-height: 44px;
+  font-weight: 550;
+}
+.projectRow:hover {
+  background: #f8f8f8;
+}
+.projectRow:hover > :last-child {
+  color: #a23700;
+}
+.draftWizard {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  z-index: 10;
+  width: min(550px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  border-radius: 8px;
+  padding: 12px 30px 24px;
+}
+.draftProgress {
+  font:
+    13px "Geist Mono Variable",
+    monospace;
+  color: #9e3500;
+}
+.draftProgress button {
+  width: 44px;
+  justify-content: center;
+  margin-right: -10px;
+}
+.draftWizard button {
+  min-height: 44px;
+}
+.draftWizard h2 {
+  font-size: 32px;
+  font-weight: 520;
+  outline: none;
+}
+.draftWizard p {
+  font-size: 15px;
+  margin: 6px 0 14px;
+}
+.draftFields label,
+.draftReview strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 560;
+  margin-top: 14px;
+}
+.draftFields :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  margin-top: 4px;
+  padding: 10px;
+  font:
+    400 16px/1.35 "Host Grotesk Variable",
+    sans-serif;
+  background: white;
+  color: #141414;
+}
+.draftReview p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.draftReview > p,
+.wizardButtons {
+  border-top: 1px solid #ddd;
+  padding-top: 16px;
+  margin-top: 20px;
+}
+.draftWizard [role="alert"],
+.projectsList [role="alert"] {
+  color: #a02900;
+}
+@media (max-width: 700px) {
+  .projectsHead {
+    gap: 12px;
+    font-size: 14px;
+    padding-block: 8px;
+  }
+  .projectsHead .wordmark {
+    font-size: 20px;
+    gap: 3px;
+  }
+  .projectsHead svg {
+    width: 24px;
+  }
+  .projectsHead a:last-child svg,
+  .branches {
+    display: none;
+  }
+  .projectsHero {
+    padding-block: 32px;
+  }
+  .projectRow {
+    grid-template-columns: 24px 1fr auto;
+    gap: 4px 10px;
+    padding-inline: 0;
+  }
+  .projectRow > :nth-child(3) {
+    grid-column: 2;
+    font-size: 14px;
+    color: #555;
+  }
+  .projectRow > :last-child {
+    grid-column: 3;
+    grid-row: 1/3;
+    font-size: 14px;
+  }
+  .draftWizard {
+    padding: 8px 16px 18px;
+  }
+  .wizardButtons {
+    position: sticky;
+    bottom: -18px;
+    background: white;
+    padding-block: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulseLine {
+    stroke-dasharray: 600;
+    animation: connectProjects 0.8s var(--ease);
+  }
+  @keyframes connectProjects {
+    from {
+      stroke-dashoffset: 600;
+    }
+  }
+  .draftWizard,
+  .draftFields,
+  .draftReview {
+    animation: arrive 0.22s var(--ease);
+  }
+  .newDraft:active,
+  .projectRow button:active {
+    scale: 0.97;
+    transition-duration: 0s;
+  }
+}

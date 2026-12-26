@@ -16,6 +16,10 @@ This read-only sample bundles pinned code excerpts, synthetic approvals and ques
 
 See [frontend checks](AGENTS.md#frontend-checks) and [verification](evidence/2026-12-24-web.md).
 
+## Create a KT project
+
+See the [21 decisions and implementation phases](TRANSFER.md). In [Your projects](http://localhost:3000/projects), choose New project, enter details, review and save. Reopen drafts with Edit draft. No repository is connected yet. Signed-out previews store fictional drafts in this browser only. Signed-in drafts use local server storage and remain separate. The dashboard links to assigned workspaces and both public samples.
+
 ## Sign in to a private workspace
 
 [Sign in](http://localhost:3000/sign-in) or [create an account](http://localhost:3000/sign-up) to reach [onboarding](http://localhost:3000/onboarding). You can also preview the choices without an account. **Transfer knowledge** opens recorded questions for review. **Receive knowledge** opens approved notes. Use **Try with sample data** for either direction or **Explore a sample project** to start on the feature map. The web views are read-only. Registration alone grants no private access.

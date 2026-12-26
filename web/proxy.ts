@@ -7,5 +7,11 @@ process.env.CLERK_SECRET_KEY
   : () => NextResponse.next();
 
 export const config = {
-  matcher: ["/workspace/:path*", "/sign-in/:path*", "/sign-up/:path*"],
+  matcher: [
+    "/projects/:path*",
+    "/onboarding/:path*",
+    "/workspace/:path*",
+    "/sign-in/:path*",
+    "/sign-up/:path*",
+  ],
 };

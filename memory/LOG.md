@@ -43,3 +43,5 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 24 Dec · Restyled the feature map, inspector, dialogs, list, Handover and Questions. Added decision and question indexes and restored mobile Fit map and Help controls. [Phase 3 evidence](../evidence/2026-12-24-workspace-design.md).
 
 25 Dec · Finished compact layout, touch, focus and reduced-motion refinements. Rechecked the public and sample journeys on the production build. [Evidence](../evidence/2026-12-24-refinements.md).
+
+25 Dec · Recorded the Transfer roadmap before building project creation, editing, sample links and returning-user routing. [Evidence](../evidence/2026-12-25-projects.md).
