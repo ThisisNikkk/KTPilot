@@ -1,3 +1,5 @@
+import { ClerkProvider } from "@clerk/nextjs";
+import Link from "next/link";
 import { Navigation } from "./site";
 import { Story } from "./story";
 import { orders } from "../sample.json";
@@ -9,7 +11,7 @@ export const metadata = {
 
 export default function Home() {
   const pricing = orders.nodes.find((n) => n.symbol === "calculate_total")!;
-  return (
+  const story = (
     <Story
       decision={orders.decision}
       pricing={pricing}
@@ -63,6 +65,18 @@ export default function Home() {
         </div>
       </section>
       <section className="pair">
+        <h2>Walk through a handover</h2>
+        <div>
+          <p>
+            Save a fictional dispatch answer, then explore approved pricing
+            decisions and try Reverse KT. No account or API key needed.
+          </p>
+          <a className="action" href="/projects/interview?sample=orders">
+            Try the Orders interview
+          </a>
+        </div>
+      </section>
+      <section className="pair">
         <h2>Try another handover</h2>
         <div>
           <p>
@@ -89,11 +103,20 @@ export default function Home() {
       <section className="pair">
         <h2>Keep the next developer in the loop.</h2>
         <div>
-          <a className="action signal" href="/sign-up">
+          <Link prefetch={true} className="action signal" href="/sign-up">
             Get started
-          </a>
+          </Link>
         </div>
       </section>
     </Story>
+  );
+
+  return process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
+    process.env.CLERK_SECRET_KEY ? (
+    <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up">
+      {story}
+    </ClerkProvider>
+  ) : (
+    story
   );
 }

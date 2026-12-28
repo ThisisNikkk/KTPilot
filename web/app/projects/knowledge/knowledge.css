@@ -1,0 +1,254 @@
+.knowledge {
+  width: min(1080px, 92%);
+  margin: 0 auto;
+  padding: 44px 0 90px;
+  overflow-wrap: anywhere;
+}
+.knowledge h1 {
+  font-size: clamp(34px, 4.5vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  font-weight: 550;
+  margin: 8px 0;
+}
+.knowledge h2 {
+  font-size: 25px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.knowledge h3 {
+  font-size: 21px;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.knowledge small {
+  font-size: 14px;
+  color: #924100;
+  font-weight: 550;
+}
+.knowledge p {
+  margin: 8px 0 14px;
+}
+.knowledge a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.knowledge svg {
+  display: inline;
+  vertical-align: middle;
+  flex: none;
+}
+.knowledge button,
+.knowledge input,
+.knowledge select,
+.kbSearch {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 10px 15px;
+  min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+}
+.knowledge button {
+  cursor: pointer;
+  font-weight: 550;
+}
+.knowledge button.newDraft {
+  border-color: transparent;
+}
+.knowledge button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.kbBar,
+.kbTools,
+.kbAsk form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.kbTools {
+  justify-content: flex-start;
+  gap: 8px;
+  max-width: 100%;
+}
+.knowledge .kbSearch input {
+  border: 0;
+  padding: 0;
+  min-height: 0;
+}
+.kbAsk {
+  background: #171717;
+  color: white;
+  border-radius: 12px;
+  padding: clamp(18px, 3vw, 34px);
+  margin: 28px 0 40px;
+}
+.kbAsk p {
+  color: #d7d7d7;
+}
+.kbAsk form {
+  margin-top: 20px;
+}
+.kbAsk input {
+  background: white;
+  color: #151515;
+  flex: 1 1 300px;
+}
+.kbAsk .kbTools button {
+  border-color: #686868;
+  font-size: 14px;
+  text-align: left;
+}
+.kbResponse {
+  margin-top: 20px;
+  border-top: 1px solid #525252;
+  padding-top: 12px;
+}
+.kbResponse a {
+  color: #ffb58c;
+}
+.kbResponse p,
+.knowledge dd,
+.kbDecision,
+.knowledge blockquote,
+.knowledge pre {
+  white-space: pre-wrap;
+}
+.kbWarning,
+.knowledge [role="alert"] {
+  background: #fff3e9;
+  color: #713500;
+  border-left: 3px solid #ff5c00;
+  padding: 16px;
+  margin-top: 20px;
+}
+.knowledge article {
+  border-top: 1px solid #ddd;
+  padding: 24px 0;
+  margin-top: 16px;
+  scroll-margin-top: 20px;
+}
+.knowledge article:target {
+  border-color: #ff5c00;
+}
+.knowledge time {
+  font-size: 14px;
+  color: #666;
+}
+.kbDecision {
+  font-size: 19px;
+}
+.knowledge dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  background: #f6f6f4;
+  padding: 20px;
+  border-radius: 8px;
+}
+.knowledge dt {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.knowledge details {
+  margin: 14px 0;
+}
+.knowledge summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.knowledge pre,
+.knowledge blockquote {
+  padding: 12px;
+  background: #faf8f6;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .knowledge {
+    padding-top: 25px;
+  }
+  .knowledge dl {
+    grid-template-columns: 1fr;
+  }
+  .kbAsk form button,
+  .kbSearch {
+    width: 100%;
+  }
+  .kbBar {
+    align-items: flex-start;
+  }
+  .knowledge .kbSearch input {
+    flex: 1;
+  }
+}
+
+.branchCheck {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-block: 1px solid #ddd;
+  margin: 18px 0;
+  padding: 18px 0;
+}
+.branchCheck > div {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.branchCheck p {
+  margin: 5px 0;
+  color: #555;
+}
+.ktPractice {
+  margin-block: 26px;
+  border: 1px solid #dedbd4;
+  border-radius: 12px;
+  padding: clamp(18px, 3vw, 34px);
+}
+.ktPractice label {
+  font-weight: 550;
+}
+.ktPractice textarea {
+  display: block;
+  border: 1px solid #999;
+  border-radius: 7px;
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0 16px;
+  font: inherit;
+}
+.ktCompare {
+  margin-top: 20px;
+  padding: 16px;
+  background: #f7f6f2;
+  border-left: 3px solid #cf4d00;
+}
+.ktCompare p {
+  white-space: pre-wrap;
+}
+.ktCompare pre {
+  background: white;
+}
+.ktPractice summary {
+  cursor: pointer;
+}
+
+.ktPractice label {
+  display: block;
+}
+.ktPractice select {
+  margin: 8px 0 16px;
+  display: block;
+  font: inherit;
+}

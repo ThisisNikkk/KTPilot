@@ -154,6 +154,9 @@ const clientAuth = vi.hoisted(() => vi.fn());
 vi.mock("@clerk/nextjs", () => ({
   useAuth: clientAuth,
   ClerkProvider: ({ children }: { children: React.ReactNode }) => children,
+  ClerkLoaded: ({ children }: { children: React.ReactNode }) => children,
+  ClerkLoading: ({ children }: { children: React.ReactNode }) => children,
+  ClerkFailed: () => null,
   SignIn: ({
     withSignUp,
     forceRedirectUrl,
@@ -256,6 +259,8 @@ test("account pages send both flows and existing sessions to onboarding without 
   for (const register of [true, false]) {
     session.mockResolvedValueOnce({ userId: null });
     const html = renderToStaticMarkup(await Account({ register }));
+    expect(html).not.toContain("accountLoading");
+    expect(html).not.toContain("Preview onboarding");
     expect(html).toContain('data-login="/onboarding"');
     expect(html).toContain('data-register="/onboarding"');
     await expect(Account({ register })).rejects.toMatchObject({
@@ -298,4 +303,14 @@ test("returning members reach projects and can revisit onboarding", async () => 
     digest: expect.stringContaining(";/projects;"),
   });
   expect(await render("1")).toBeTruthy();
+});
+
+test("landing initializes Clerk only when configured", async () => {
+  const { default: Home } = await import("./app/page");
+  const { ClerkProvider } = await import("@clerk/nextjs");
+  vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "fixture");
+  vi.stubEnv("CLERK_SECRET_KEY", "");
+  expect(Home().type).not.toBe(ClerkProvider);
+  vi.stubEnv("CLERK_SECRET_KEY", "fixture");
+  expect(Home().type).toBe(ClerkProvider);
 });

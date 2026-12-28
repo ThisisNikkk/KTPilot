@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Brand, SkipLink } from "./brand";
 import "@fontsource-variable/host-grotesk";
@@ -15,10 +16,12 @@ export function Navigation() {
         <a href="/demo">Demo</a>
         <a href="/security">Security</a>
       </div>
-      <a href="/sign-in">Sign in</a>
-      <a className="action" href="/sign-up">
+      <Link prefetch={true} href="/sign-in">
+        Sign in
+      </Link>
+      <Link prefetch={true} className="action" href="/sign-up">
         Get started <ArrowUpRight size={18} />
-      </a>
+      </Link>
     </nav>
   );
 }

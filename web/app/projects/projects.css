@@ -90,7 +90,7 @@
 }
 .projectRow {
   display: grid;
-  grid-template-columns: 28px 1.5fr 1fr 130px;
+  grid-template-columns: 28px 1.5fr 1fr 200px;
   gap: 16px;
   align-items: center;
   padding: 19px 10px;
@@ -124,9 +124,6 @@
 }
 .projectRow:hover {
   background: #f8f8f8;
-}
-.projectRow:hover > :last-child {
-  color: #a23700;
 }
 .draftWizard {
   position: fixed;
@@ -263,4 +260,268 @@
     scale: 0.97;
     transition-duration: 0s;
   }
+}
+.projectRow .repoActions {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+}
+.repoActions button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.repoActions .newDraft {
+  color: #101010;
+  white-space: nowrap;
+  padding: 10px 16px;
+}
+.projectRow .repoActions {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.repoActions .editProject {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  border: 1px solid #d5d5d5;
+  border-radius: 5px;
+  color: #444;
+}
+.repoActions .editProject:hover {
+  background: #eee;
+  color: #111;
+}
+@media (max-width: 700px) {
+  .projectRow > .repoActions:last-child {
+    grid-column: 1/-1;
+    grid-row: auto;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .projectRow:has(.repoActions) {
+    grid-template-columns: 24px 1fr;
+  }
+}
+.repoPicker form button {
+  margin-top: 12px;
+}
+.repoPicker {
+  overflow-wrap: anywhere;
+}
+.repoPicker code {
+  display: block;
+  padding: 12px;
+  background: #f4f4f4;
+  margin-bottom: 16px;
+  font:
+    13px "Geist Mono Variable",
+    monospace;
+}
+.repoChoices {
+  max-height: 36dvh;
+  overflow: auto;
+  margin: 12px 0;
+}
+.repoChoices button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding: 10px;
+  gap: 12px;
+  border-top: 1px solid #ddd;
+}
+.repoChoices button:hover {
+  background: #fff1e9;
+}
+.repoChoices small {
+  color: #666;
+}
+.repoPicker p a {
+  text-decoration: underline;
+}
+.inputs {
+  margin-top: 16px;
+  border-top: 1px solid #ddd;
+  padding-top: 16px;
+}
+.inputs fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.inputs legend {
+  font-weight: 600;
+  font-size: 20px;
+}
+.fileList {
+  max-height: 25dvh;
+  overflow: auto;
+  margin-block: 10px;
+}
+.draftFields .fileList label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 0;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+.draftFields .fileList input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: #a43800;
+}
+.fileList small {
+  display: block;
+  font-weight: 400;
+  color: #636363;
+}
+.inputs summary,
+.inputs input[type="file"] {
+  cursor: pointer;
+}
+.inputs summary {
+  font-size: 14px;
+}
+.inputs textarea {
+  min-height: 84px;
+}
+.inputs button:disabled {
+  opacity: 0.55;
+}
+.analysisActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.analysisActions button:first-child {
+  background: none;
+  color: #222;
+  padding-inline: 0;
+}
+.understanding {
+  margin-top: 22px;
+  border-top: 2px solid #ff5c00;
+  padding-top: 16px;
+}
+.understanding h3 {
+  font-size: 26px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  scroll-margin-top: 18px;
+}
+.understanding h4,
+.understanding details {
+  margin-top: 16px;
+}
+.understanding ul {
+  list-style: disc;
+  padding-left: 20px;
+  font-size: 14px;
+  color: #444;
+}
+.understanding .sources {
+  max-height: 32vh;
+  overflow: auto;
+  margin-block: 12px;
+}
+.sources a {
+  text-decoration: underline;
+  color: #923300;
+}
+.sources small,
+.sources span,
+.sources a {
+  font-size: 14px;
+}
+.sources code {
+  margin-top: 5px;
+  white-space: pre-wrap;
+}
+.understanding strong[role="status"] {
+  color: #146342;
+}
+.analysisProgress {
+  padding: 12px;
+  border-left: 3px solid #ff5c00;
+  background: #fff3e9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .analysisProgress {
+    animation: arrive 0.24s var(--ease);
+  }
+  .understanding {
+    animation: arrive 0.25s var(--ease);
+  }
+}
+.repoPicker:has(.understanding) {
+  width: min(700px, 96vw);
+}
+.repoPicker:has(.inputs fieldset) > .wizardButtons {
+  position: static;
+}
+.aiReview {
+  margin: 14px 0;
+  padding: 14px;
+  background: #f6f6f6;
+  border-radius: 6px;
+}
+.aiReview label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.draftFields .aiReview input {
+  width: 18px;
+  height: 18px;
+  accent-color: #a43800;
+  margin: 0;
+  flex: none;
+}
+
+.ktQuestions {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.ktQuestions h5 {
+  font-size: 16px;
+  margin: 20px 0 8px;
+}
+.ktQuestions .sources {
+  padding: 14px;
+  border-left: 3px solid #aa4000;
+  background: #faf7f3;
+  margin: 8px 0;
+}
+.ktQuestions strong,
+.ktQuestions code {
+  display: block;
+}
+.ktQuestions small {
+  color: #873400;
+}
+
+.sampleLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.sampleLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

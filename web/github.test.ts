@@ -1,0 +1,437 @@
+import { test, expect, vi } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+vi.mock("server-only", () => ({}));
+const auth = vi.hoisted(() => vi.fn());
+const model = vi.hoisted(() => vi.fn());
+vi.mock("./app/projects/groq", () => ({ runGroq: model }));
+vi.mock("@clerk/nextjs/server", () => ({ auth }));
+import { GET, POST } from "./app/projects/github/route";
+import { saveDraft, loadProjects } from "./app/projects/store";
+
+test("GitHub authorization is session-bound, checks installation access and pins the verified branch only", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-git-"));
+  try {
+    const origin = "http://localhost:3218",
+      url = origin + "/projects/github";
+    for (const [key, value] of Object.entries({
+      KTPILOT_DRAFT_DB: join(dir, "sample.sqlite"),
+      GITHUB_APP_CLIENT_ID: "fixture",
+      GITHUB_APP_CLIENT_SECRET: "fixture-secret",
+      GITHUB_APP_SLUG: "fixture",
+      GITHUB_APP_ORIGIN: origin,
+      CLERK_SECRET_KEY: "fixture",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "fixture",
+    }))
+      vi.stubEnv(key, value);
+    const user = { userId: "alice", sessionId: "one" };
+    auth.mockResolvedValue(user);
+    const data = {
+      name: "Orders",
+      description: "Example",
+      domain: "",
+      notes: "",
+      role: "manage",
+    };
+    const draft = await saveDraft("alice", data);
+    const get = (query: string) => GET(new Request(url + "?" + query));
+    const post = (body = {}) =>
+      POST(
+        new Request(url, {
+          method: "POST",
+          headers: { Origin: origin, "content-type": "application/json" },
+          body: JSON.stringify({ id: draft.id, ...body }),
+        }),
+      );
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    vi.stubEnv("GITHUB_APP_CLIENT_SECRET", "");
+    expect
+      .soft((await get("start=" + draft.id)).headers.get("location"))
+      .toBe("/projects");
+    expect
+      .soft(await (await post()).json())
+      .toEqual({ publicOnly: true, repos: [] });
+    const publicPin = {
+      repo: "example/public",
+      branch: "main",
+      sha: "d".repeat(40),
+      publicPreview: true as const,
+    };
+    const publicAccess = () =>
+      fetcher
+        .mockResolvedValueOnce(
+          Response.json({
+            full_name: publicPin.repo,
+            private: false,
+            default_branch: "main",
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json([{ name: "main", commit: { sha: publicPin.sha } }]),
+        );
+    publicAccess();
+    expect((await post({ ...publicPin, sha: "e".repeat(40) })).ok).toBe(false);
+    publicAccess();
+    expect(await (await post(publicPin)).json()).toEqual({ pin: publicPin });
+    expect((await loadProjects()).drafts[0].pin).toEqual(publicPin);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    publicAccess();
+    expect
+      .soft(await (await post({ checkRevision: true })).json())
+      .toMatchObject({ revision: { head: publicPin.sha, status: "matched" } });
+    fetcher
+      .mockResolvedValueOnce(
+        Response.json({
+          full_name: publicPin.repo,
+          private: false,
+          default_branch: "main",
+        }),
+      )
+      .mockResolvedValueOnce(Response.json([]));
+    expect
+      .soft(await (await post({ checkRevision: true })).json())
+      .toMatchObject({ revision: { head: null, status: "missing" } });
+    fetcher.mockReset();
+    vi.stubEnv("CI", "false");
+    vi.stubEnv("GROQ_API_KEY", "fixture");
+    const publicRun = async () => {
+      fetcher
+        .mockResolvedValueOnce(
+          Response.json({
+            truncated: false,
+            tree: [
+              { type: "blob", mode: "100644", path: "README.md", size: 10 },
+            ],
+          }),
+        )
+        .mockResolvedValueOnce(new Response("# Orders"));
+      model.mockResolvedValue({
+        findings: [{ claim: "Orders", kind: "Observed", source: 1, line: 1 }],
+        gaps: [],
+      });
+      return post({
+        ...publicPin,
+        tree: true,
+        paths: ["README.md"],
+        ai: true,
+        confirmed: true,
+      });
+    };
+    expect.soft((await publicRun()).status).toBe(200);
+    expect
+      .soft(
+        fetcher.mock.calls
+          .slice(0)
+          .every(([, opts]) => !opts.headers?.Authorization),
+      )
+      .toBe(true);
+    fetcher.mockReset();
+    model.mockReset();
+    fetcher.mockClear();
+    vi.stubEnv("GITHUB_APP_CLIENT_SECRET", "fixture-secret");
+    const start = await get("start=" + draft.id);
+    expect(start.status).toBe(302);
+    const redirect = new URL(start.headers.get("location")!);
+    expect(redirect.hostname).toBe("github.com");
+    expect(redirect.searchParams.get("code_challenge_method")).toBe("S256");
+    const query =
+      "state=" + redirect.searchParams.get("state") + "&code=example";
+    auth.mockResolvedValueOnce({ ...user, sessionId: "two" });
+    await get(query);
+    expect(fetcher).not.toHaveBeenCalled();
+    fetcher.mockResolvedValueOnce(
+      Response.json({ access_token: "test-token" }),
+    );
+    await get(query);
+    await get(query);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const repo = {
+      id: 7,
+      full_name: "sample/orders",
+      default_branch: "main",
+      private: true,
+    };
+    const sha = "a".repeat(40);
+    const access = () =>
+      fetcher
+        .mockResolvedValueOnce(
+          Response.json({
+            installations: [{ id: 4, permissions: { contents: "read" } }],
+          }),
+        )
+        .mockResolvedValueOnce(Response.json({ repositories: [repo] }));
+    access();
+    const list = await post();
+    expect(await list.json()).toEqual({
+      repos: [repo],
+      install:
+        "https://github.com/apps/" +
+        process.env.GITHUB_APP_SLUG +
+        "/installations/new",
+    });
+    access();
+    expect((await post({ repo: "other/private" })).ok).toBe(false);
+    const pin = { repo: repo.full_name, branch: "release/test", sha };
+    const branches = () => {
+      access();
+      fetcher.mockResolvedValueOnce(
+        Response.json([{ name: pin.branch, commit: { sha } }]),
+      );
+    };
+    branches();
+    expect((await post({ ...pin, sha: "b".repeat(40) })).ok).toBe(false);
+    branches();
+    expect((await post(pin)).ok).toBe(true);
+    access();
+    const changed = "b".repeat(40);
+    fetcher.mockResolvedValueOnce(
+      Response.json([{ name: pin.branch, commit: { sha: changed } }]),
+    );
+    const check = await post({
+      checkRevision: true,
+      repo: "untrusted/name",
+      branch: "fake",
+      sha: changed,
+    });
+    expect
+      .soft(await check.json())
+      .toMatchObject({ revision: { head: changed, status: "changed" } });
+    expect
+      .soft(String(fetcher.mock.calls.at(-1)?.[0]))
+      .toContain("/repos/" + pin.repo + "/branches");
+    expect((await loadProjects()).drafts[0].pin).toEqual(pin);
+    fetcher.mockReset();
+    access();
+    const tree = {
+      truncated: false,
+      tree: [{ type: "blob", mode: "100644", path: "README.md", size: 20 }],
+    };
+    fetcher.mockResolvedValueOnce(Response.json(tree));
+    expect(await (await post({ ...pin, tree: true })).json()).toEqual(tree);
+    expect(String(fetcher.mock.calls.at(-1)?.[0])).toContain(
+      "/git/trees/" + sha + "?recursive=1",
+    );
+    access();
+    fetcher.mockResolvedValueOnce(Response.json(tree));
+    expect((await post({ ...pin, tree: true, paths: [".env"] })).ok).toBe(
+      false,
+    );
+    access();
+    fetcher
+      .mockResolvedValueOnce(Response.json(tree))
+      .mockResolvedValueOnce(new Response("# Shipping"));
+    expect(
+      await (await post({ ...pin, tree: true, paths: ["README.md"] })).json(),
+    ).toEqual({ files: [{ path: "README.md", text: "# Shipping" }] });
+    expect(String(fetcher.mock.calls.at(-1)?.[0])).toContain(
+      "/contents/README.md?ref=" + sha,
+    );
+    expect((await loadProjects()).drafts[0]).toMatchObject({ pin });
+    const ai = { ...pin, tree: true, paths: ["README.md"], ai: true };
+    vi.stubEnv("CI", "false");
+    vi.stubEnv("KTPILOT_AI_USER", "alice");
+    vi.stubEnv("GROQ_API_KEY", "");
+    expect((await post({ ...ai, confirmed: true })).status).toBe(503);
+    vi.stubEnv("GROQ_API_KEY", "fixture");
+    expect((await post(ai)).ok).toBe(false);
+    expect(model).not.toHaveBeenCalled();
+    fetcher.mockReset();
+    access();
+    expect((await post({ ...ai, confirmed: true })).status).toBe(403);
+    const analyze = () => {
+      access();
+      fetcher
+        .mockResolvedValueOnce(Response.json(tree))
+        .mockResolvedValueOnce(
+          new Response("# Shipping\nOrders ship after payment."),
+        );
+      return post({ ...ai, confirmed: true, allowPrivate: true });
+    };
+    const finding = {
+      claim: "Payment precedes dispatch.",
+      source: 1,
+      line: 2,
+      kind: "Observed",
+    };
+    model.mockResolvedValueOnce({
+      findings: [finding],
+      gaps: ["Retry behavior is unknown."],
+    });
+    const report = await (await analyze()).json();
+    expect(report.findings?.[0]).toMatchObject({
+      claim: finding.claim,
+      path: "README.md",
+      line: 2,
+      quote: "Orders ship after payment.",
+    });
+    model.mockResolvedValueOnce({
+      findings: [{ ...finding, line: 999 }],
+      gaps: [],
+    });
+    expect((await analyze()).ok).toBe(false);
+    vi.stubEnv("KTPILOT_AI_USER", "other");
+    model.mockResolvedValueOnce({ findings: [finding], gaps: [] });
+    expect((await analyze()).ok).toBe(true);
+    auth.mockResolvedValue({ userId: "bob", sessionId: "two" });
+    expect(
+      (await post({ ...ai, confirmed: true, allowPrivate: true })).status,
+    ).toBe(403);
+    expect(model).toHaveBeenCalledTimes(3);
+    auth.mockResolvedValue(user);
+    model.mockResolvedValue({ findings: [finding], gaps: [] });
+    expect((await analyze()).status).toBe(200);
+    expect.soft((await analyze()).status).toBe(429);
+    auth.mockResolvedValue({ userId: "bob", sessionId: "two" });
+    const second = await saveDraft("bob", data);
+    const { attachVerifiedPin } = await import("./app/projects/store");
+    attachVerifiedPin("bob", second.id, publicPin);
+    fetcher.mockReset();
+    const originalId = draft.id;
+    draft.id = second.id;
+    expect.soft((await publicRun()).status).toBe(200);
+    const question = {
+      feature: "Dispatch",
+      priority: "High",
+      question: "When is dispatch blocked?",
+      reason: "The hold rule is missing.",
+      source: 1,
+    };
+    const review = {
+      approved: true,
+      overview: "Orders await payment.",
+      evidence: [{ path: "README.md", line: 1, quote: "# Orders" }],
+    };
+    const ask = async (input: unknown, questions: unknown[] = [question]) => {
+      model.mockResolvedValue({ questions });
+      fetcher
+        .mockReset()
+        .mockResolvedValueOnce(
+          Response.json({
+            truncated: false,
+            tree: [
+              { type: "blob", mode: "100644", path: "README.md", size: 8 },
+            ],
+          }),
+        )
+        .mockResolvedValueOnce(new Response("# Orders"));
+      return post({
+        ...publicPin,
+        tree: true,
+        paths: ["README.md"],
+        ai: true,
+        confirmed: true,
+        kt: input,
+      });
+    };
+    model.mockClear();
+    expect.soft((await ask({ ...review, approved: false })).status).toBe(400);
+    expect
+      .soft((await ask({ ...review, overview: "password = fictional" })).status)
+      .toBe(400);
+    expect
+      .soft(
+        (
+          await ask({
+            ...review,
+            evidence: [{ ...review.evidence[0], quote: "Fake" }],
+          })
+        ).status,
+      )
+      .toBe(400);
+    expect.soft(model).not.toHaveBeenCalled();
+    const result = await (
+      await ask(review, [
+        { ...question, priority: "Low", question: "Who owns dispatch?" },
+        question,
+      ])
+    ).json();
+    expect
+      .soft(result.questions?.[0])
+      .toMatchObject({ ...question, ...review.evidence[0] });
+    expect
+      .soft(model)
+      .toHaveBeenCalledWith(
+        expect.stringContaining(review.overview),
+        "questions",
+      );
+    expect
+      .soft((await ask(review, [{ ...question, source: 2 }])).status)
+      .toBe(502);
+    expect.soft((await ask(review, [question, question])).status).toBe(502);
+    expect
+      .soft(await (await ask(review, [])).json())
+      .toEqual({ questions: [] });
+    expect.soft((await ask(review)).status).toBe(429);
+    expect.soft(model).toHaveBeenCalledTimes(4);
+    draft.id = originalId;
+    auth.mockResolvedValue(user);
+    expect(
+      await saveDraft("alice", { ...draft, pin: { ...pin, sha: "fake" } }),
+    ).toMatchObject({ pin });
+    auth.mockResolvedValue({ userId: "bob", sessionId: "one" });
+    expect((await post()).ok).toBe(false);
+    expect(fetcher.mock.calls.map(([u]) => String(u))).not.toContainEqual(
+      expect.stringContaining("other/private"),
+    );
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("active runs and rolling starts are scoped to each account", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-limit-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  vi.useFakeTimers();
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const files = [{ path: "README.md", text: "Orders" }];
+    model.mockResolvedValue({
+      findings: [{ claim: "Orders", kind: "Observed", source: 1, line: 1 }],
+      gaps: [],
+    });
+    const run = (owner: string) => understand(files, owner);
+    const first = run("alice");
+    const duplicate = run("alice");
+    const other = run("bob");
+    expect(await duplicate).toBeNull();
+    expect(await other).toBeTruthy();
+    await first;
+    for (let i = 0; i < 4; i++) expect(await run("alice")).toBeTruthy();
+    expect(await run("alice")).toBeNull();
+    expect(await run("bob")).toBeTruthy();
+    vi.advanceTimersByTime(3600000);
+    expect(await run("alice")).toBeTruthy();
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("standalone Groq tokens never reach the shared provider", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-screen-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const token = "gsk_" + "x".repeat(48);
+    model.mockResolvedValue({
+      findings: [{ claim: "Orders", kind: "Observed", source: 1, line: 1 }],
+      gaps: [],
+    });
+    await understand(
+      [
+        { path: "README.md", text: "Orders" },
+        { path: "docs.md", text: token },
+      ],
+      "alice",
+    );
+    expect(model.mock.calls.at(-1)?.[0]).not.toContain(token);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

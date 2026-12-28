@@ -36,3 +36,27 @@ Record every material change with its date, short prompt excerpt, response summa
 [Responsive, keyboard and cross-browser checks](2026-12-24-refinements.md)
 
 [Project dashboard and creation wizard](2026-12-25-projects.md)
+
+[26 Dec · GitHub picker and Phase 1 publication](2026-12-26-github.md)
+
+27 Dec · [Account forms](../evidence/2026-12-27-account.md) render directly with failure handling and no custom loader.
+
+[27 Dec · Transfer inputs](2026-12-27-inputs.md)
+
+[27 Dec · Phase 4 local analysis](2026-12-27-analysis.md)
+
+[27 Dec · AI overview](2026-12-27-ai.md)
+
+[27 Dec · Connect and analyze with account limits](2026-12-27-connect.md)
+
+[27 Dec · Phase 5 KT questions](2026-12-27-questions.md)
+
+[27 Dec · Guided interviews and invitations](2026-12-27-interviews.md)
+
+[27 Dec · Phase 7 answer review and publication](2026-12-27-publication.md)
+
+[27 Dec · Phase 8 published knowledge and Ask](2026-12-27-knowledge.md)
+
+[27 Dec · Reverse KT red and green checks](2026-12-27-rehearsal.md) · [28 Dec · Phase 9 verification](2026-12-28-rehearsal.md)
+[28 Dec · Phase 10 demo and validation](2026-12-28-demo.md)
+[28 Dec · Connected validation](2026-12-28-connected.md)

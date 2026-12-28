@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
@@ -52,9 +53,9 @@ export function Story({
                 <a className="action signal" href="#product">
                   Try interactive demo <ArrowDown size={18} />
                 </a>
-                <a className="quiet" href="/sign-up">
+                <Link prefetch={true} className="quiet" href="/sign-up">
                   Get started <ArrowUpRight size={17} />
-                </a>
+                </Link>
               </div>
             </div>
             <Network restored={!!choice} />

@@ -1,0 +1,11 @@
+# 28 December 2026 · Reverse KT verification
+
+Request summary: continue Phase 9 with local practice, shared limited Groq, manual revision checks and warnings. The Phase 8 response was reconciled in [the implementation record](2026-12-27-rehearsal.md).
+
+The prior shell session was unavailable after resuming. Reran npm run e2e -- -c verify.local.ts knowledge.spec.ts -g signed-in against the isolated browser fixture. Green after adding the proposed next step. Verified source-backed exception guidance and absence of the private response in requests. Removed the temporary server-free configuration. npm test passed 27 tests. Node 26.5.0. npm ci --dry-run --offline --ignore-scripts --no-audit --no-fund reported up to date. Used installed dependencies.
+
+Implementation summary: added owner-only read-only GitHub checks with pin-bound persistence. Knowledge, Markdown, Ask and rehearsal share stale status. Local and optional Groq scenarios support self-review with approved text and a pinned source link. The learner's prose stays in browser memory. No employee scores. No live GitHub, Clerk or Groq verification for this change. No push or CI claim.
+
+Development session used Codex GPT-6. Effort and session token totals unavailable. The app uses Groq GPT-OSS 120B, low effort and at most 1,800 completion tokens per scenario batch. Tests mocked provider traffic. Tools included PowerShell, Git, Node, Vite, Vitest, Playwright, Next, Python, SQLite and disposable PostgreSQL.
+Additional red: full npm run e2e returned 31 passes and one failure. Sample search displayed zzz while both publications remained visible. npm test then confirmed the server-rendered input was editable before hydration in knowledge-ready.test.ts. Require readiness before offering interactive sample controls.
+Green: deferred interactive sample controls until hydration. npm test passed 28 tests in 11 files. npm run build passed including TypeScript. Full npm run e2e passed 32/32 including filtered publication search, simulated revision drift and mocked signed-in Reverse KT. Stopped only the test servers during teardown. Venv pip check, Ruff, mypy, pytest (96 passed and 13 subtests), unittest (10 passed), CLI default and --reports 5000 (exit 1 and 0) and the disposable backend.integration suite passed. PostgreSQL stopped cleanly. Git diff --check passed. No files staged.

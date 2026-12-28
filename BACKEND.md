@@ -96,3 +96,13 @@ For an optional hosted check with both demo grants in the process environment ru
 ## Local project drafts
 
 Use Node 26 from web/. Clerk-authenticated project metadata is saved in web/private/projects.sqlite by default. KTPILOT_DRAFT_DB can specify a private writable absolute file path. Use persistent storage on a single host. Keep the database outside Git. This local draft store is separate from project grants, approval records and published Supabase knowledge. Preview drafts use browser storage and never migrate automatically.
+
+## Connected interview publication
+
+The web interview API uses the local Clerk-scoped draft database for `kt_reviews`, `kt_approvals` and `kt_publications`. Keep the entire file private. The Next.js server uses `GROQ_API_KEY` and the existing per-account quota for confirmed answer drafting. The isolated synthetic FastAPI publisher above is a separate path. See the [review and recovery guide](TRANSFER.md#phase-7-answer-review-and-publication).
+
+## Published knowledge API
+
+The signed-in Next.js route `POST /projects/knowledge/api` accepts a project or interview ID and one action, `read`, `export`, `ask` or `practice`. Calls require the same origin and a Clerk session. The browser includes the read version when exporting or asking. Asking also requires explicit confirmation and a question of at most 800 characters. Access is checked against the local draft and interview membership. The API reads Phase 7 approval and publication records. It has no hosted publisher or MCP access. See [workspace behavior](TRANSFER.md#phase-8-published-knowledge).
+
+The `practice` action requires the current snapshot version and explicit confirmation. The project owner can submit `checkRevision: true` and the project ID as `id` to `POST /projects/github`. The server uses the saved connection. The local SQLite table `revision_checks` retains the latest successful observation per project, scoped to its pin. See [Phase 9](TRANSFER.md#phase-9-reverse-kt-and-revision-checks).

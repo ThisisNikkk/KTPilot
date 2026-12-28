@@ -1,0 +1,201 @@
+.interview {
+  margin: 0 auto;
+  width: min(1080px, 92%);
+  padding: 44px 0 90px;
+  overflow-wrap: anywhere;
+}
+.interview h1 {
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-weight: 550;
+  margin: 10px 0;
+}
+.interview h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.interview p {
+  margin: 10px 0 16px;
+  color: #555;
+}
+.interview small {
+  color: #884000;
+  font-size: 14px;
+}
+.roomGrid {
+  display: grid;
+  grid-template-columns: minmax(200px, 28%) minmax(0, 1fr);
+  gap: 32px;
+  margin-top: 32px;
+}
+.interview button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.interview .newDraft {
+  border-color: transparent;
+}
+.interview button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.interview nav {
+  display: grid;
+  gap: 6px;
+}
+.interview nav button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
+}
+.interview nav button[aria-current] {
+  background: #181818;
+  color: white;
+  border-color: #181818;
+}
+.interview nav button[aria-current] small {
+  color: #ffab79;
+}
+.questionCard,
+.roomInvite {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 32px);
+}
+.questionCard h2 {
+  font-size: clamp(24px, 3vw, 33px);
+  margin-top: 9px;
+}
+.roomSource {
+  background: #f7f6f3;
+  border-left: 3px solid #e85512;
+  padding: 14px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.roomSource pre {
+  white-space: pre-wrap;
+  margin: 6px 0 0;
+}
+.interview a {
+  text-decoration: underline;
+}
+.interview label {
+  font-weight: 600;
+  display: block;
+}
+.interview input,
+.interview textarea {
+  display: block;
+  border: 1px solid #999;
+  padding: 12px;
+  border-radius: 6px;
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+  margin: 8px 0;
+}
+.interview [role="status"] {
+  min-height: 24px;
+  color: #17633e;
+}
+.interview [role="alert"] {
+  color: #992600;
+}
+.roomActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.roomActions .newDraft {
+  margin-left: auto;
+}
+.roomInvite {
+  margin-top: 26px;
+}
+@media (max-width: 720px) {
+  .interview {
+    padding-top: 22px;
+  }
+  .roomGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .interview nav {
+    grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  }
+  .interview nav button {
+    font-size: 14px;
+    padding: 7px;
+  }
+}
+
+.interview fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+}
+.answerReview h3 {
+  font-size: 20px;
+  font-weight: 550;
+  margin: 10px 0;
+}
+.answerReview article,
+.answerReview details {
+  border-top: 1px solid #ddd;
+  padding: 20px 0;
+}
+.answerReview summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.answerReview input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  accent-color: #a43800;
+  margin-right: 8px;
+}
+.answerReview button {
+  margin: 12px 0;
+}
+.compareDraft {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 22px;
+}
+.answerReview blockquote,
+.answerReview dd,
+.answerReview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 7px 0 18px;
+}
+.answerReview dt {
+  font-weight: 600;
+}
+.draftConsent {
+  background: #fff5ee;
+  padding: 14px 20px;
+  margin-block: 18px;
+  border-radius: 8px;
+}
+@media (max-width: 720px) {
+  .compareDraft {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

@@ -1,4 +1,4 @@
-import { ClerkProvider, SignIn, SignUp } from "@clerk/nextjs";
+import { ClerkProvider, ClerkFailed, SignIn, SignUp } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { EntryShell } from "./entry-shell";
@@ -51,6 +51,12 @@ export async function Account({ register }: { register: boolean }) {
           signUpUrl="/sign-up"
           appearance={accountTheme}
         >
+          <ClerkFailed>
+            <div className="noAccount" role="alert">
+              <h2>Account service unavailable</h2>
+              <p>Check your connection and reload the page to try again.</p>
+            </div>
+          </ClerkFailed>
           {register ? (
             <SignUp
               routing="hash"
@@ -81,9 +87,6 @@ export async function Account({ register }: { register: boolean }) {
           </a>
         </div>
       )}
-      <a className="previewLink" href="/onboarding">
-        Preview onboarding
-      </a>
     </EntryShell>
   );
 }

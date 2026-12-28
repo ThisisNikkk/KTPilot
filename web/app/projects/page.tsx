@@ -1,6 +1,7 @@
 import { ClerkProvider, UserButton } from "@clerk/nextjs";
 import { Session } from "../workspace/session";
 import { loadProjects } from "./store";
+import { listInterviews } from "./interview/server";
 import Dashboard from "./dashboard";
 import "@fontsource-variable/host-grotesk";
 import "@fontsource-variable/geist-mono";
@@ -21,6 +22,7 @@ export default async function Projects() {
             <Dashboard
               owner={data.owner}
               initial={data.drafts}
+              interviews={await listInterviews()}
               projects={data.projects}
               account={<UserButton />}
             />

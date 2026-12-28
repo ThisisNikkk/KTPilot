@@ -34,3 +34,41 @@ Option B on codex/knowledge-evaluation compares twelve synthetic cases, with fou
 25 Dec · The four local website design phases are implemented. [Phase 4 checks](../evidence/2026-12-24-refinements.md) cover four browser targets and emulated phone layouts. Hardware and live signed-in verification remain separate.
 
 25 Dec · Transfer Phase 1 adds [Your projects](http://localhost:3218/projects), the two-step wizard and isolated local drafts. Next is read-only GitHub App integration. [Plan](../TRANSFER.md) · [Checks](../evidence/2026-12-25-projects.md).
+
+26 Dec · Phase 1 pushed to main at 9d4ea84 with green CI. Phase 2 is local. [GitHub picker checks](../evidence/2026-12-26-github.md) cover mocked authorization and offline Chrome. Live setup and Phase 3 file selection remain pending.
+
+26 Dec · Preview now supports public GitHub lookup and offline samples. Verified a public branch in an isolated browser. Private installation remains unverified.
+
+27 Dec · [Account forms](../evidence/2026-12-27-account.md) render directly with failure handling and no custom loader.
+
+27 Dec · Configured homepage initializes Clerk and uses Next links for both account routes. [Local timing](../evidence/2026-12-27-account.md).
+
+## Phase 3 local handoff · 27 December 2026
+
+Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. Open /projects, View connection, Review files, then Save inputs. [Checks](../evidence/2026-12-27-inputs.md). Phase 4 is analysis and editable understanding. Revalidate access, content, secrets and revision before processing. GitHub App live verification remains open.
+
+27 Dec · Signed-in drafts support public URL selection without GitHub App setup. Server verifies the revision before saving. Private access still requires installation.
+
+27 Dec · [Phase 4](../evidence/2026-12-27-analysis.md) available locally. GitHub installation and listing verified. Actual public analysis verified, private file reads mocked. Next is approval-gated question generation.
+
+27 Dec · [Phase 4 AI review](../evidence/2026-12-27-ai.md) live-tested locally. New draft awaits human review. No question generation.
+
+27 Dec · Groq replaces the web Codex analysis adapter. GROQ_API_KEY missing. No live Groq test yet.
+
+27 Dec · Groq configured and live-tested. [Evidence](../evidence/2026-12-27-ai.md). Portfolio Groq draft awaiting review.
+
+27 Dec · Signed-in GitHub draft owners share server Groq credentials. Next finish Connect and analyze with private consent, per-user limits and multi-user tests before Phase 5. No Codex analysis.
+
+27 Dec 2026 · Phase 4 complete locally. Signed-in Connect and analyze uses Groq with per-account limits and private consent. Next is Phase 5 question generation gated by approved overview. Live multi-account verification remains open. [Checks](../evidence/2026-12-27-connect.md).
+
+27 Dec 2026 · Phase 5 implemented locally. Approve an overview to generate prioritized, source-linked Groq questions. Phase 6 is the guided interview with autosaved answers and scoped invitations. Live question quality remains unverified. [Phase 5 checks](../evidence/2026-12-27-questions.md)
+
+27 Dec 2026 · Phase 6 implemented locally. Start from approved KT questions or try the offline interview. Resume shared answers from Your projects. Next is Phase 7 answer review and explicit publication approval. Live Clerk invitation validation remains open. [Phase 6 checks](../evidence/2026-12-27-interviews.md).
+
+27 Dec 2026 · Phase 7 implemented locally for connected projects. Review Groq drafts, approve exact fields, publish to the project and inspect history in the interview. Phase 8 covers the published workspace, Markdown and Ask KTPilot. Live translation quality and two-account verification remain open. [Phase 7 checks](../evidence/2026-12-27-publication.md).
+
+27 Dec 2026 · Phase 8 implemented locally. Project owners and invited interview participants can inspect authorized publications, export Markdown and ask for source-linked answers. Phase 9 covers Reverse KT and revision checks. Live Groq relevance and live account verification remain open. [Phase 8 checks](../evidence/2026-12-27-knowledge.md).
+
+28 Dec 2026 · Phase 9 implemented locally. Reverse KT and manual GitHub checks are in Published knowledge. Phase 10 is end-to-end verification and demo preparation. Live provider and multi-account verification remain open. [Phase 9 verification](../evidence/2026-12-28-rehearsal.md).
+28 Dec 2026 · Phase 10 local demo verified. All ten transfer phases implemented locally. [Presenter guide](../DEMO.md) and [verification](../evidence/2026-12-28-demo.md). Live provider, multi-account and deployment checks remain outside this rehearsal.
+28 Dec 2026 · Local live routes passed with two temporary Clerk users. Hosted migration and rollout pending. [Connected checks](../evidence/2026-12-28-connected.md).

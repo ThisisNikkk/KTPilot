@@ -11,5 +11,12 @@ export const fields = z.object({
   domain: z.string().trim().max(100),
   notes: z.string().trim().max(3000),
 });
-export const draft = fields.extend({ id: z.uuid() });
+export const pin = z.object({
+  publicPreview: z.literal(true).optional(),
+  repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+  branch: z.string().min(1),
+  sha: z.string().regex(/^[0-9a-f]{40}$/),
+});
+export type Pin = z.infer<typeof pin>;
+export const draft = fields.extend({ id: z.uuid(), pin: pin.optional() });
 export type Draft = z.infer<typeof draft>;

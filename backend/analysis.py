@@ -130,10 +130,6 @@ def accept(project: Project, facts: list[dict], provider, model: str, batch: Bat
     return output
 
 
-def codex_batch(facts: list[dict]) -> Batch:
-    return structured(prompt(facts), Batch)
-
-
 def structured(message, response_type):
     cli = shutil.which("codex")
     if not cli:
@@ -174,11 +170,8 @@ def analyze(project: Project, revision: str, mode: str) -> dict:
         raise HTTPException(409, "Missing or invalid snapshot or replay") from exc
     if mode == "fixture":
         return accept(project, facts, "fixture", "hand-authored", fixture(facts))
-    if mode == "codex":
-        try:
-            return accept(project, facts, "codex", "cli-default", codex_batch(facts))
-        except (ValueError, OSError, subprocess.SubprocessError) as exc:
-            raise HTTPException(502, "No verified Codex question batch available") from exc
+    if mode != "openai":
+        raise HTTPException(400, "Unsupported repository analysis mode")
     model = os.getenv("KTPILOT_MODEL")
     if not model or not os.getenv("OPENAI_API_KEY"):
         raise HTTPException(503, "Live analysis is not configured")

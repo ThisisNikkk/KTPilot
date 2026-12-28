@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Box,
   FileText,
+  Pencil,
   Plus,
   X,
   Check,
@@ -13,6 +14,7 @@ import {
 import { Brand, SkipLink } from "../brand";
 import { draft, fields, roles, type Draft } from "./data";
 import { persist } from "./action";
+import { Picker } from "./picker";
 
 const previewKey = "ktpilot.preview.projects.v1";
 function readPreview(): Draft[] {
@@ -58,7 +60,9 @@ function Branches() {
   );
 }
 
+import type { Summary } from "./interview/model";
 type Props = {
+  interviews?: Summary[];
   owner?: string;
   initial?: Draft[];
   projects?: string[];
@@ -67,10 +71,12 @@ type Props = {
 export default function Dashboard({
   owner,
   initial = [],
+  interviews = [],
   projects = [],
   account,
 }: Props) {
   const [items, setItems] = useState(initial);
+  const [connection, setConnection] = useState<Draft>();
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [active, setActive] = useState<Draft | null | undefined>();
@@ -80,6 +86,15 @@ export default function Dashboard({
   useEffect(() => {
     try {
       if (!owner) setItems(readPreview());
+      else {
+        const id = new URLSearchParams(location.search).get("github");
+        if (id) {
+          const found = initial.find((i) => i.id === id);
+          if (found) setConnection(found);
+          else setError("GitHub authorization failed. Try connecting again.");
+          history.replaceState(history.state, "", "/projects");
+        }
+      }
       setReady(true);
     } catch {
       setError(
@@ -97,7 +112,7 @@ export default function Dashboard({
     try {
       const record = owner
         ? await persist(owner, { ...data, id: active?.id })
-        : { ...data, id: active?.id ?? crypto.randomUUID() };
+        : { ...data, pin: active?.pin, id: active?.id ?? crypto.randomUUID() };
       const next = [
         record,
         ...(owner ? items : readPreview()).filter((d) => d.id !== record.id),
@@ -105,7 +120,9 @@ export default function Dashboard({
       if (!owner) localStorage.setItem(previewKey, JSON.stringify(next));
       setItems(next);
       setMessage(
-        record.name + " saved as a draft. GitHub connection is pending.",
+        record.name +
+          " saved as a draft." +
+          (record.pin ? "" : " GitHub connection is pending."),
       );
       setActive(undefined);
     } finally {
@@ -147,6 +164,34 @@ export default function Dashboard({
         <div className="projectsList">
           {error && <p role="alert">{error}</p>}
           <div role="status">{message}</div>
+          <h2>KT interviews</h2>
+          {interviews.map((i) => (
+            <div className="projectRow" key={i.id}>
+              <FileText />
+              <div>
+                <strong>{i.name}</strong>
+                <small>
+                  {i.owner ? "Owner" : "Invited developer"} ·{" "}
+                  {i.sha.slice(0, 8)}
+                </small>
+              </div>
+              <div>
+                {i.progress}
+                {i.waiting && <small>Waiting for invitation acceptance</small>}
+              </div>
+              <a className="newDraft" href={"/projects/interview?id=" + i.id}>
+                Resume interview
+              </a>
+            </div>
+          ))}
+          <div className="sampleLinks">
+            <a href="/projects/interview?sample=orders">
+              <u>Try a sample interview</u>
+            </a>
+            <a href="/projects/knowledge?sample=orders">
+              <u>Explore published sample</u>
+            </a>
+          </div>
           <h2>Project drafts</h2>
           {ready && !items.length && (
             <p className="emptyDraft">
@@ -162,11 +207,34 @@ export default function Dashboard({
                 <small>{roles[item.role]}</small>
               </div>
               <div>
-                Draft<small>Repository pending</small>
+                {item.pin?.repo ?? "Draft"}
+                <small>{item.pin?.branch ?? "Repository pending"}</small>
+                {owner && item.pin && (
+                  <a href={"/projects/knowledge?project=" + item.id}>
+                    <u>Published knowledge</u>
+                  </a>
+                )}
               </div>
-              <button onClick={(e) => open(e.currentTarget, item)}>
-                Edit draft <ArrowRight size={17} />
-              </button>
+              <div className="repoActions">
+                <button
+                  className="newDraft"
+                  onClick={(e) => {
+                    opener.current = e.currentTarget;
+                    setMessage("");
+                    setConnection(item);
+                  }}
+                >
+                  {item.pin ? "View connection" : "Connect repository"}
+                </button>
+                <button
+                  className="editProject"
+                  aria-label="Edit draft"
+                  title="Edit draft"
+                  onClick={(e) => open(e.currentTarget, item)}
+                >
+                  <Pencil size={18} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           ))}
           {projects.length > 0 && (
@@ -204,6 +272,24 @@ export default function Dashboard({
           ))}
         </div>
       </main>
+      {connection && (
+        <Picker
+          item={connection}
+          live={!!owner}
+          close={() => {
+            setConnection(undefined);
+            opener.current?.focus();
+          }}
+          save={(pin) => {
+            const next = (owner ? items : readPreview()).map((d) =>
+              d.id === connection.id ? { ...d, pin } : d,
+            );
+            if (!owner) localStorage.setItem(previewKey, JSON.stringify(next));
+            setItems(next);
+            setConnection({ ...connection, pin });
+          }}
+        />
+      )}
       <Dialog.Root
         open={active !== undefined}
         onOpenChange={(v) => {
@@ -324,7 +410,7 @@ function Wizard({
               ),
           )}
           <p>
-            Repository connection comes next in Phase 2. Saving this draft won’t
+            Manage the repository from your dashboard. Saving this draft won’t
             access GitHub or run AI analysis.
           </p>
         </div>

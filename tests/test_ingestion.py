@@ -169,12 +169,22 @@ def test_invalid_analysis_rejected_without_caching(github, monkeypatch, batch):
     assert post(QUESTIONS).status_code == 200
 
 
+def test_repo_analysis_rejects_codex(github, monkeypatch):
+    from fastapi import HTTPException
+
+    from backend.analysis import analyze
+
+    post()
+    monkeypatch.setattr("shutil.which", lambda _: None)
+    with pytest.raises(HTTPException) as error:
+        analyze("orders", REV, "codex")
+    assert error.value.status_code == 400
+
+
 def test_live_cli_is_isolated_and_replayable(github, monkeypatch):
     import json
     import shutil
     import subprocess
-
-    from backend.analysis import analyze
 
     post()
     monkeypatch.setenv("OPENAI_API_KEY", "not-for-cli")
@@ -193,7 +203,10 @@ def test_live_cli_is_isolated_and_replayable(github, monkeypatch):
         return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", runner)
-    result = analyze("orders", REV, "codex")
+    # Exercise the shared isolated runner and historic replay without a live repo mode.
+    from backend.analysis import Batch, accept, prompt, source_facts, structured
+    facts = source_facts("orders", REV)
+    result = accept("orders", facts, "codex", "cli-default", structured(prompt(facts), Batch))
     assert result["mode"] == "codex"
     assert post(QUESTIONS, body={"mode": "replay"}).json()["questions"] == result["questions"]
 

@@ -13,10 +13,10 @@ from .ingestion import MANIFEST, REVISION, ingest
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", choices=MANIFEST)
-    parser.add_argument("--mode", choices=["fixture", "codex", "openai", "replay", "example"], default="fixture")
+    parser.add_argument("--mode", choices=["fixture", "openai", "replay", "example"], default="fixture")
     parser.add_argument("--offline", action="store_true", help="Use only a verified local snapshot")
     args = parser.parse_args()
-    if args.offline and args.mode in {"openai", "codex"}:
+    if args.offline and args.mode == "openai":
         parser.error("Offline mode accepts only fixture, example or replay.")
     try:
         if not args.offline and args.mode not in {"example", "replay"}:

@@ -1,0 +1,467 @@
+import { auth } from "@clerk/nextjs/server";
+import { randomBytes, createHash } from "node:crypto";
+import { z } from "zod";
+import { attachVerifiedPin, loadProjects, saveObservation } from "../store";
+import { pin } from "../data";
+import { publicRevision } from "../publicRepo";
+import { understand, generateQuestions } from "../ai";
+import { tree, classify, allowed } from "../policy";
+
+// Single-process demo. Restarting the server drops authorization, never a pin.
+type Grant = {
+  expires: number;
+  token?: string;
+  pending?: { state: string; verifier: string; id: string };
+};
+const grants = new Map<string, Grant>();
+const random = () => randomBytes(32).toString("base64url");
+const json = (data: unknown, status = 200) =>
+  Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+function config() {
+  const {
+    GITHUB_APP_CLIENT_ID: client_id,
+    GITHUB_APP_CLIENT_SECRET: client_secret,
+    GITHUB_APP_SLUG: slug,
+    GITHUB_APP_ORIGIN: origin,
+  } = process.env;
+  if (
+    !client_id ||
+    !client_secret ||
+    !slug ||
+    !origin ||
+    (!/^https:\/\//.test(origin) && !/^http:\/\/localhost:\d+$/.test(origin))
+  )
+    return;
+  return {
+    client_id,
+    client_secret,
+    origin,
+    slug,
+    redirect_uri: origin + "/projects/github",
+  };
+}
+async function session() {
+  if (
+    !process.env.CLERK_SECRET_KEY ||
+    !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+  )
+    return;
+  const { userId, sessionId } = await auth();
+  if (!userId || !sessionId) return;
+  for (const [key, value] of grants)
+    if (value.expires <= Date.now()) grants.delete(key);
+  const key = JSON.stringify([userId, sessionId]);
+  return { key, userId, grant: grants.get(key) };
+}
+async function owns(user: string, id: string) {
+  const data = await loadProjects();
+  return data.owner === user && data.drafts.some((d) => d.id === id);
+}
+export async function GET(request: Request) {
+  const app = config(),
+    user = await session();
+  if (!app || !user)
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: user ? "/projects" : "/sign-in",
+        "Cache-Control": "no-store",
+      },
+    });
+  const query = new URL(request.url).searchParams;
+  const start = query.get("start");
+  if (start && (await owns(user.userId, start))) {
+    const state = random(),
+      verifier = random();
+    grants.set(user.key, {
+      pending: { state, verifier, id: start },
+      expires: Date.now() + 600000,
+    });
+    const params = new URLSearchParams({
+      client_id: app.client_id,
+      redirect_uri: app.redirect_uri,
+      state,
+      code_challenge_method: "S256",
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+    });
+    return Response.redirect(
+      "https://github.com/login/oauth/authorize?" + params,
+      302,
+    );
+  }
+  const pending = user.grant?.pending;
+  const back = (result: string) =>
+    Response.redirect(app.origin + "/projects?github=" + result, 302);
+  if (!pending || pending.state !== query.get("state")) return back("failed");
+  grants.delete(user.key);
+  const code = query.get("code");
+  if (!code) return back("failed");
+  try {
+    const res = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(12000),
+      headers: { Accept: "application/json" },
+      body: new URLSearchParams({
+        client_id: app.client_id,
+        client_secret: app.client_secret,
+        code,
+        redirect_uri: app.redirect_uri,
+        code_verifier: pending.verifier,
+      }),
+    });
+    if (!res.ok) return back("failed");
+    const token = z
+      .string()
+      .min(1)
+      .parse((await res.json()).access_token);
+    grants.set(user.key, { token, expires: Date.now() + 1800000 });
+    return back(pending.id);
+  } catch {
+    return back("failed");
+  }
+}
+
+async function pages<T>(
+  path: string,
+  token: string,
+  schema: z.ZodType<T>,
+  key?: string,
+) {
+  const rows: T[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const res = await fetch(
+      "https://api.github.com" + path + "?per_page=100&page=" + page,
+      {
+        headers: {
+          Authorization: "Bearer " + token,
+          Accept: "application/vnd.github+json",
+        },
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(12000),
+      },
+    );
+    if (!res.ok) throw Error("GitHub unavailable");
+    const body = await res.json();
+    rows.push(...schema.array().parse(key ? body[key] : body));
+    if (!res.headers.get("link")?.includes('rel="next"')) return rows;
+  }
+  throw Error("Too many pages");
+}
+const installation = z.object({
+  id: z.number().int(),
+  permissions: z.object({ contents: z.string().optional() }),
+});
+const repository = z.object({
+  id: z.number().int(),
+  full_name: pin.shape.repo,
+  default_branch: z.string(),
+  private: z.boolean(),
+});
+const branch = z.object({
+  name: z.string(),
+  commit: z.object({ sha: pin.shape.sha }),
+});
+export async function POST(request: Request) {
+  const app = config(),
+    user = await session();
+  if (!user) return json({ error: "Sign in again." }, 401);
+  if (
+    request.headers.get("origin") !==
+    (app?.origin ?? new URL(request.url).origin)
+  )
+    return json({ error: "Use the configured app origin." }, 403);
+  const raw = await request.json().catch(() => null);
+  if (!raw || typeof raw.id !== "string" || !(await owns(user.userId, raw.id)))
+    return json({ error: "Project unavailable." }, 403);
+  const checking = raw.checkRevision === true;
+  const savedPin = checking
+    ? (await loadProjects()).drafts.find((d) => d.id === raw.id)?.pin
+    : undefined;
+  if (checking && !savedPin)
+    return json({ error: "Save a connection first." }, 409);
+  if (savedPin?.publicPreview) {
+    try {
+      const found = await publicRevision(savedPin.repo);
+      return json({
+        revision: saveObservation(
+          user.userId,
+          raw.id,
+          savedPin,
+          found.branches,
+        ),
+      });
+    } catch {
+      return json(
+        {
+          error:
+            "Public revision check failed. The last successful check is unchanged.",
+        },
+        502,
+      );
+    }
+  }
+  if (checking && !app)
+    return json(
+      { error: "Reconnect the GitHub App before checking this branch." },
+      403,
+    );
+  const input = savedPin ? { id: raw.id, repo: savedPin.repo } : raw;
+  if (input.kt !== undefined && input.ai !== true)
+    return json({ error: "Confirm question generation." }, 400);
+  if (
+    input.ai === true &&
+    (input.confirmed !== true ||
+      input.tree !== true ||
+      !Array.isArray(input.paths) ||
+      !input.paths.length ||
+      (!app && input.publicPreview !== true) ||
+      process.env.CI === "true")
+  )
+    return json(
+      {
+        error: "Live analysis requires GitHub configuration and confirmation.",
+      },
+      403,
+    );
+  if (input.ai === true && !process.env.GROQ_API_KEY?.trim())
+    return json(
+      {
+        error:
+          "Groq is not configured. Your local overview is still available.",
+      },
+      503,
+    );
+  if (input.publicPreview === true && !input.tree) {
+    const parsed = pin.safeParse(input);
+    if (!parsed.success)
+      return json({ error: "Invalid repository selection." }, 400);
+    try {
+      const verified = await publicRevision(parsed.data.repo, parsed.data);
+      const value = { ...parsed.data, repo: verified.full_name };
+      attachVerifiedPin(user.userId, input.id, value);
+      return json({ pin: value });
+    } catch {
+      return json(
+        {
+          error:
+            "Could not verify this public commit. Check GitHub access and select the branch again.",
+          publicOnly: true,
+          repos: [],
+        },
+        409,
+      );
+    }
+  }
+  const anonymous = input.publicPreview === true && input.tree === true;
+  const token = anonymous ? undefined : user.grant?.token;
+  const headers: Record<string, string> = token
+    ? { Authorization: "Bearer " + token }
+    : {};
+  try {
+    let selected: Pick<z.infer<typeof repository>, "full_name" | "private">;
+    if (anonymous) {
+      // A public pin is checked against the owned draft below. Never attach a grant.
+      selected = { full_name: input.repo, private: false };
+    } else {
+      if (!app) return json({ publicOnly: true, repos: [] });
+
+      const install =
+        "https://github.com/apps/" +
+        encodeURIComponent(app.slug) +
+        "/installations/new";
+      if (!token) return json({ authorize: true, install });
+      const installations = await pages(
+        "/user/installations",
+        token,
+        installation,
+        "installations",
+      );
+      const repos: z.infer<typeof repository>[] = [];
+      for (const entry of installations) {
+        if (entry.permissions.contents !== "read") continue;
+        repos.push(
+          ...(await pages(
+            "/user/installations/" + entry.id + "/repositories",
+            token,
+            repository,
+            "repositories",
+          )),
+        );
+      }
+      if (!input.repo) return json({ repos, install });
+      const found = repos.find((r) => r.full_name === input.repo);
+      if (!found) return json({ error: "Repository access unavailable." }, 403);
+      selected = found;
+    }
+    if (input.tree === true) {
+      if (input.ai === true && selected.private && input.allowPrivate !== true)
+        return json(
+          {
+            error: "Private repository. Confirm private source sharing first.",
+          },
+          403,
+        );
+      const projects = await loadProjects();
+      const saved = projects.drafts.find((d) => d.id === input.id)?.pin;
+      if (
+        projects.owner !== user.userId ||
+        !saved ||
+        !!saved.publicPreview !== anonymous ||
+        saved.repo !== selected.full_name ||
+        saved.sha !== input.sha ||
+        saved.branch !== input.branch
+      )
+        return json({ error: "Reload the saved connection." }, 403);
+      const response = await fetch(
+        "https://api.github.com/repos/" +
+          saved.repo +
+          "/git/trees/" +
+          saved.sha +
+          "?recursive=1",
+        {
+          headers,
+          redirect: "error",
+          cache: "no-store",
+          signal: AbortSignal.timeout(15000),
+        },
+      );
+      if (!response.ok)
+        return json({ error: "Cannot read this revision." }, 502);
+      const listing = await response.json();
+      if (input.paths === undefined)
+        return json(
+          input.visibility === true
+            ? { ...listing, private: selected.private }
+            : listing,
+        );
+      const paths = z
+        .array(z.string())
+        .min(1)
+        .max(input.ai === true ? 120 : 40)
+        .parse(input.paths);
+      const safe = new Set(
+        tree
+          .parse(listing)
+          .tree.filter((e) => allowed.includes(classify(e)))
+          .map((e) => e.path),
+      );
+      if (
+        paths.some((path) => !safe.has(path)) ||
+        new Set(paths).size !== paths.length
+      )
+        return json({ error: "Review file selection." }, 400);
+      const files = [];
+      for (let i = 0; i < paths.length; i += 5) {
+        files.push(
+          ...(await Promise.all(
+            paths.slice(i, i + 5).map(async (path) => {
+              const url =
+                "https://api.github.com/repos/" +
+                saved.repo +
+                "/contents/" +
+                path.split("/").map(encodeURIComponent).join("/") +
+                "?ref=" +
+                saved.sha;
+              const raw = await fetch(url, {
+                headers: {
+                  ...headers,
+                  Accept: "application/vnd.github.raw+json",
+                },
+                cache: "no-store",
+                redirect: "error",
+                signal: AbortSignal.timeout(15000),
+              });
+              if (!raw.ok) throw Error("Read failed");
+              const text = await raw.text();
+              if (text.length > 512000) throw Error("Oversized");
+              return { path, text };
+            }),
+          )),
+        );
+      }
+      if (input.ai === true) {
+        try {
+          const report =
+            input.kt !== undefined
+              ? await generateQuestions(files, user.userId, input.kt)
+              : await understand(files, user.userId);
+          if (report === "invalid")
+            return json(
+              {
+                error:
+                  "Check approval, overview length, sensitive text and cited repository lines.",
+              },
+              400,
+            );
+          if (!report)
+            return json(
+              {
+                error:
+                  "Your account already has an active analysis or reached five starts in the last hour.",
+              },
+              429,
+            );
+          return json(report);
+        } catch (error) {
+          if (error instanceof Error && error.message === "Groq limit")
+            return json(
+              {
+                error:
+                  "Groq request limit reached. Wait or select fewer files. Your review is unchanged.",
+              },
+              429,
+            );
+          return json(
+            {
+              error:
+                input.kt !== undefined
+                  ? "Groq could not produce verified questions. Your approval is saved."
+                  : "Groq could not produce a source-linked overview. Your review is unchanged.",
+            },
+            502,
+          );
+        }
+      }
+      return json({ files });
+    }
+    if (!token) return json({ authorize: true });
+    const branches = await pages(
+      "/repos/" + selected.full_name + "/branches",
+      token,
+      branch,
+    );
+    if (savedPin)
+      return json({
+        revision: saveObservation(
+          user.userId,
+          input.id,
+          savedPin,
+          branches.map((b) => ({ name: b.name, sha: b.commit.sha })),
+        ),
+      });
+    if (input.branch === undefined)
+      return json({
+        branches: branches.map((b) => ({ name: b.name, sha: b.commit.sha })),
+      });
+    const value = pin.parse(input);
+    if (
+      !branches.some(
+        (b) => b.name === value.branch && b.commit.sha === value.sha,
+      )
+    )
+      return json(
+        { error: "Branch changed. Reload and review the current commit." },
+        409,
+      );
+    attachVerifiedPin(user.userId, input.id, value);
+    return json({ pin: value });
+  } catch {
+    return json(
+      { error: "Could not verify GitHub access. Retry or reconnect." },
+      502,
+    );
+  }
+}

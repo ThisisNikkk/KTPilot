@@ -18,7 +18,7 @@ python -m backend.analyze reports --offline --mode example
 
 To fetch or reuse a pinned GitHub sample and see a labelled hand-authored question, run `python -m backend.analyze orders`. For a **new** analysis choose a provider explicitly. These live modes consume usage.
 
-- `python -m backend.analyze orders --mode codex` uses the signed-in Codex CLI in a temporary read-only session. This mode is limited to the local command.
+- Live Codex repository analysis is disabled. Historical examples remain available for offline replay. Signed-in connected repositories use [Groq](TRANSFER.md#phase-4-ai-review).
 - `python -m backend.analyze orders --mode openai` uses the OpenAI Python SDK and [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs). Set OPENAI_API_KEY and KTPILOT_MODEL server-side for a compatible model.
 - `python -m backend.analyze orders --offline --mode replay` verifies and replays the last locally accepted response for the pinned project. It never silently uses the checked-in example.
 
@@ -36,3 +36,15 @@ The cache defaults to `private/imports/<revision>/<project>` relative to the lau
 Static analysis uses the Python AST to locate function definitions, call sites and disabled boolean flags. These are syntactic observations, not proof of execution. The model receives only the selected line, symbol and quote records. It gets no answer key. Every question must match an observed reference, and each citation is rebuilt from the trusted manifest. Questions stay unanswered. Neither insights nor inferred reasons enter approved knowledge, Supabase or MCP automatically.
 
 The wording checks are heuristics for the synthetic examples. They cannot establish factual accuracy or question completeness. The Reports run asked about CSV compatibility and missed the specific header question. A developer still needs to review the questions and supply the missing context. To change samples, review the files, commit, hashes and tests together and regenerate any stale examples. Keep live requests outside CI.
+
+## GitHub App picker
+
+For signed-in local testing, configure Clerk as described in BACKEND.md and register a GitHub App with read-only Contents and the required read-only Metadata. Disable webhooks. Set the user authorization callback to http://localhost:3218/projects/github. Install on selected repositories only. Keep the following settings in ignored web/.env.local and restart Next on the same port.
+
+- GITHUB_APP_ORIGIN set to http://localhost:3218 without a trailing slash
+- GITHUB_APP_CLIENT_ID and GITHUB_APP_CLIENT_SECRET from the app's OAuth settings
+- GITHUB_APP_SLUG from the public app URL
+
+Use HTTPS away from localhost. Never expose a secret through NEXT_PUBLIC_ or paste it into chat. Open /projects, create a draft, choose Connect repository and authorize the app. Refresh after changing installation access. A URL filters the authorized list locally. Select a branch and verify the commit before saving. If it moves, retry and review again.
+
+The local demo uses a single server process. OAuth state and PKCE expire after ten minutes. User tokens stay in server memory and are accepted for up to thirty minutes. Restarting requires reconnecting. SQLite retains the project selection. Recheck permissions before any future content retrieval. Lists exceeding twenty pages fail closed. Signed-out preview offers offline samples and public GitHub lookup. Paste a repository URL and choose Find repository. The browser requests metadata and branches directly from GitHub without credentials and checks the revision again on save. Preview selections stay in browser storage. No code is fetched or executed by this picker.

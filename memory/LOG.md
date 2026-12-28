@@ -45,3 +45,41 @@ Selected KTPilot AI and created a standalone repository. Built [the first exerci
 25 Dec · Finished compact layout, touch, focus and reduced-motion refinements. Rechecked the public and sample journeys on the production build. [Evidence](../evidence/2026-12-24-refinements.md).
 
 25 Dec · Recorded the Transfer roadmap before building project creation, editing, sample links and returning-user routing. [Evidence](../evidence/2026-12-25-projects.md).
+
+## 26 December 2026 · Repository selection
+
+Published Phase 1 and verified CI. Built the local read-only GitHub picker with revision pinning and separate offline preview. [Evidence](../evidence/2026-12-26-github.md). Awaiting app registration for live verification.
+
+26 Dec · Fixed the wrapped dashboard action and preview URL lookup. See [verification](../evidence/2026-12-26-github.md).
+
+27 Dec · [Account forms](../evidence/2026-12-27-account.md) render directly with failure handling and no custom loader.
+
+27 Dec · Configured homepage initializes Clerk and uses Next links for both account routes. [Local timing](../evidence/2026-12-27-account.md).
+
+27 Dec · [Phase 3 local review](../evidence/2026-12-27-inputs.md) implemented and verified with Chrome.
+
+27 Dec · Signed-in drafts support public URL selection without GitHub App setup. Server verifies the revision before saving. Private access still requires installation.
+
+27 Dec · Implemented selected source analysis and editable review. [Results](../evidence/2026-12-27-analysis.md).
+
+27 Dec · Verified one explicit public Codex overview and retained prior approval. [Evidence](../evidence/2026-12-27-ai.md).
+
+27 Dec · Switched web repository reviews to Groq. [Tests](../evidence/2026-12-27-ai.md).
+
+27 Dec · Live Groq review succeeded after refreshing GitHub authorization. No Codex analysis or auto-approval.
+
+27 Dec · Signed-in GitHub draft owners share server Groq credentials. Next finish Connect and analyze with private consent, per-user limits and multi-user tests before Phase 5. No Codex analysis.
+
+27 Dec 2026 · Completed the local Phase 4 connection flow, quota isolation and Groq token screening. Disabled the legacy Codex analysis mode. Mocked provider and browser checks only for this change. [Checks](../evidence/2026-12-27-connect.md).
+
+27 Dec 2026 · Added automatic Groq questions on approval, private consent, source checks and browser persistence. Verified quota recovery with mocked responses. Previous Phase 4 final response matched local results. [Phase 5 checks](../evidence/2026-12-27-questions.md)
+
+27 Dec 2026 · Implemented guided interviews, SQLite autosave, dashboard resume, gap tracking, invitation management and a no-key sample. Phase 5 final response reconciled with the local evidence. Tested identity and access with mocks. [Phase 6 checks](../evidence/2026-12-27-interviews.md).
+
+27 Dec 2026 · Added English answer drafting, source-linked corrections, individual selection and group approval, publication history and recovery tests. Prior Phase 6 final response reconciled with local evidence. No live user content processed. [Phase 7 checks](../evidence/2026-12-27-publication.md).
+
+27 Dec 2026 · Implemented published knowledge, Markdown and Ask KTPilot with access checks before and after inference. Added offline Orders sample and regression checks for filtered citations, changed exports and revoked invitations. Prior Phase 7 response reconciled with evidence. [Phase 8 checks](../evidence/2026-12-27-knowledge.md).
+
+28 Dec 2026 · Resumed Phase 9 checks. Browser fixture verified exception guidance and private learner responses. Manual branch drift warns without repinning or changing approvals. See the dated verification record for results. [Phase 9 verification](../evidence/2026-12-28-rehearsal.md).
+28 Dec 2026 · Reconciled Phase 9 results. Added a linked offline Orders tour and rehearsed it in Chrome against development and production servers. [Phase 10 results](../evidence/2026-12-28-demo.md).
+28 Dec 2026 · Verified public GitHub, development Clerk sessions and limited live Groq with synthetic data. [Connected checks](../evidence/2026-12-28-connected.md).

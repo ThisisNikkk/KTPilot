@@ -10,7 +10,8 @@ test("account routes keep a no-key path into onboarding", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Create account" }),
   ).toHaveAttribute("href", "/sign-up");
-  await page.getByRole("link", { name: "Preview onboarding" }).click();
+  await expect(page.getByRole("link", {name:"Preview onboarding"})).toHaveCount(0);
+  await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByRole("radio", { name: /Explore a sample/ }).check();
   await page.getByRole("link", { name: "Open sample project" }).click();

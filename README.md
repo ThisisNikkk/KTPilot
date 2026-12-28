@@ -8,6 +8,8 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 ## Explore a handover
 
+For a no-key presentation, follow the [90-second Orders walkthrough](DEMO.md). It covers interview recovery, approved evidence, export, Reverse KT and revision drift.
+
 Use Node.js 26. From the repository root run `cd web`, `npm ci` and `npm run dev`. Open [the homepage](http://localhost:3000) to try the fictional checkout simulation. Choose either response, compare the revised plan with the original note, then open [the explorer](http://localhost:3000/demo). Neither demo requires an API key. See [design decisions](DESIGN.md) and the [security overview](http://localhost:3000/security).
 
 Start with **Calculate total**. Toggle **Original** to read the Hinglish note. Select **Coupon discount** and open **Impact** to see why its callers are conditional. Use **Questions** to find the rounding issue or **Ctrl/Cmd + K** to search for a function. Switch to Reports for a separate CSV example. The [workspace](DESIGN.md#phase-3-workspace) also has a list view. In Handover, select a decision ID to jump to its original record. In Questions, select a symbol and line to reach the corresponding question.
@@ -19,6 +21,16 @@ See [frontend checks](AGENTS.md#frontend-checks) and [verification](evidence/202
 ## Create a KT project
 
 See the [21 decisions and implementation phases](TRANSFER.md). In [Your projects](http://localhost:3000/projects), choose New project, enter details, review and save. Reopen drafts with Edit draft. No repository is connected yet. Signed-out previews store fictional drafts in this browser only. Signed-in drafts use local server storage and remain separate. The dashboard links to assigned workspaces and both public samples.
+
+For a signed-in project, choose **Connect and analyze**, review the pinned overview and choose **Approve overview** to start [KT question generation](TRANSFER.md#phase-5-kt-questions). Grant separate permission for private excerpts. The shared server Groq account allows five combined review and question starts per user per rolling hour.
+
+Choose **Start or resume interview** under the approved overview’s questions. Return via **KT interviews** in Your projects. Try the [fictional interview](http://localhost:3000/projects/interview?sample=orders) without signing in. See [invitations and draft access](TRANSFER.md#phase-6-guided-interviews).
+
+Use **Answer review** in a signed-in interview to [generate, review and publish structured answers](TRANSFER.md#phase-7-answer-review-and-publication). The interview workflow uses the shared server Groq key. Its local project publications are separate from the synthetic Python demo below.
+
+Choose **Published knowledge** on a pinned project, or open the interview’s publication history. [Phase 8](TRANSFER.md#phase-8-published-knowledge) adds search, source-linked Ask KTPilot and a Markdown handover. [Explore the fictional Orders sample](http://localhost:3000/projects/knowledge?sample=orders) without signing in or using a model.
+
+In Published knowledge, choose **Start Reverse KT** to rehearse three situations. Project owners can also choose **Check GitHub revision**. See the [Phase 9 guide](TRANSFER.md#phase-9-reverse-kt-and-revision-checks) for optional Groq generation and stale warnings.
 
 ## Sign in to a private workspace
 

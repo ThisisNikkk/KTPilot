@@ -86,3 +86,37 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 25 Dec · Keep the desktop inspector beside the map. For a stacked inspector move keyboard focus to its heading and offer a return to the active step. Use a separate compact revision row, page scrolling in short landscape and static reduced-motion feedback.
 
 25 Dec · [Transfer Knowledge decisions 1–21](../TRANSFER.md). Keep owner-scoped project metadata distinct from permission grants. Browser previews are fictional and separate from authenticated drafts.
+
+26 Dec 2026 · Transfer Phase 2 uses GitHub App user authorization tied to the signed-in session. Keep temporary credentials in one server process, persist only verified repository, branch and revision on a draft, and isolate fictional preview data.
+
+26 Dec · Public preview lookup requires an explicit action and uses unauthenticated browser requests. Signed-in repository selection retains GitHub App checks.
+
+27 Dec · [Account forms](../evidence/2026-12-27-account.md) render directly with failure handling and no custom loader.
+
+27 Dec · Configured homepage initializes Clerk and uses Next links for both account routes. [Local timing](../evidence/2026-12-27-account.md).
+
+27 Dec · Store selected paths, notes and optional files in IndexedDB per draft and revision for this demo. Data persists on this device across sign-out. Use non-sensitive examples only. File names and sizes support initial recommendations only.
+
+27 Dec · Signed-in drafts support public URL selection without GitHub App setup. Server verifies the revision before saving. Private access still requires installation.
+
+27 Dec · Phase 4 uses local static extraction and browser storage with explicit revision-specific overview approval. No live AI or automatic sign-off.
+
+27 Dec · Local owner-only Codex overview with per-run consent, private source opt-in, bounded excerpts and explicit new approval. Preserve static fallback and previous overview.
+
+27 Dec · No Codex usage for repository analysis. Separate Groq API with explicit confirmation and static fallback.
+
+27 Dec · Signed-in GitHub draft owners share server Groq credentials. Next finish Connect and analyze with private consent, per-user limits and multi-user tests before Phase 5. No Codex analysis.
+
+27 Dec 2026 · Use a single explicit connection action for Groq and retain manual selection. Enforce one active request and five starts per rolling hour by authenticated owner in draft SQLite. Reject live Codex repository analysis while retaining historical replay. [Checks](../evidence/2026-12-27-connect.md).
+
+27 Dec 2026 · Share the account quota between reviews and question generation. Send approved text plus verified repository lines only. Require separate consent for private or locally supplemented reviews. Accept fewer than five questions when justified and keep all questions outside approved knowledge. [Phase 5 checks](../evidence/2026-12-27-questions.md)
+
+27 Dec 2026 · Use a shared draft and resume position per pinned interview, with version checks. One invited verified Clerk account at a time, seven days from creation, revocable by the owner. Share links manually. Preserve original multilingual answers without AI, publication or MCP writes. [Phase 6 checks](../evidence/2026-12-27-interviews.md).
+
+27 Dec 2026 · One confirmed server Groq call covers up to four answered questions under the existing per-account quota. Separate developer approval and owner publication. Store immutable approval content and project-scoped, duplicate-safe publication records in the private SQLite database. Keep synthetic hosted demos separate. [Phase 7 checks](../evidence/2026-12-27-publication.md).
+
+27 Dec 2026 · Use one approval-verified publication reader for workspace, Markdown and Ask. Keep owners project-scoped and guests interview-scoped. Use shared limited Groq only to select published fields. Resolve wording and pinned links on the server. Exclude historical, stale and conflicting records from inference. [Phase 8 checks](../evidence/2026-12-27-knowledge.md).
+
+28 Dec 2026 · Keep rehearsal responses in page memory. Use approved evidence for local review and optional shared Groq for scenario generation. Only owners check GitHub. Compare the saved branch head conservatively and retain the previous observation on failure. [Phase 9 verification](../evidence/2026-12-28-rehearsal.md).
+28 Dec 2026 · Use fictional Orders for the public rehearsal. Distinguish private dispatch practice from prepared pricing publications. Use the scripted comparison and historical local replay to respect the no-Codex requirement. [Demo](../DEMO.md).
+28 Dec 2026 · Builder chose Vercel and separate Supabase storage for the full app. Keep workstation data local. [Connected checks](../evidence/2026-12-28-connected.md).
