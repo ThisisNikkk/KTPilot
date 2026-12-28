@@ -14,7 +14,7 @@ test("authenticated interview resumes original answers, rejects stale writes and
   vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "draft.sqlite"));
   vi.stubEnv("CLERK_SECRET_KEY", "fixture");
   vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "fixture");
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["Date"] });
   const origin = "http://localhost:3214";
   const post = (data: object, from = origin) =>
     POST(
@@ -52,7 +52,8 @@ test("authenticated interview resumes original answers, rejects stale writes and
     const { id } = await saveDraft("owner", draft);
     const other = await saveDraft("owner", { ...draft, name: "Reports" });
     const pin = { repo: "sample/orders", branch: "main", sha: "a".repeat(40) };
-    for (const key of [id, other.id]) attachVerifiedPin("owner", key, pin);
+    for (const key of [id, other.id])
+      await attachVerifiedPin("owner", key, pin);
     const q = {
       question: "When can dispatch start?",
       reason: "Hold unknown",
@@ -130,11 +131,11 @@ test("authenticated interview resumes original answers, rejects stale writes and
     await post(invite);
     login("dev");
     expect((await post(joinRequest)).ok).toBe(true);
-    vi.advanceTimersByTime(7 * 86400000);
+    vi.setSystemTime(Date.now() + 7 * 86400000);
     expect((await post(read)).status).toBe(403);
     expect(await listInterviews()).toEqual([]);
     login("owner");
-    attachVerifiedPin("owner", id, { ...pin, sha: "b".repeat(40) });
+    await attachVerifiedPin("owner", id, { ...pin, sha: "b".repeat(40) });
     expect((await post(read)).ok).toBe(false);
   } finally {
     vi.useRealTimers();

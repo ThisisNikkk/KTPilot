@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "../database";
 import { z } from "zod";
 import { sensitive } from "../analysis";
 import { runGroq } from "../groq";
@@ -56,7 +56,7 @@ const output = z
       .max(4),
   })
   .strict();
-export function initReviews(db: DatabaseSync) {
+export function initReviews(db: Database) {
   db.exec(`CREATE TABLE IF NOT EXISTS kt_reviews(
  interview TEXT NOT NULL,position INTEGER NOT NULL,key TEXT UNIQUE NOT NULL,body TEXT NOT NULL,
  PRIMARY KEY(interview,position));
@@ -68,17 +68,24 @@ export function initReviews(db: DatabaseSync) {
  reviewer TEXT NOT NULL,approved_at INTEGER NOT NULL,publisher TEXT NOT NULL);
  CREATE INDEX IF NOT EXISTS kt_history ON kt_publications(interview)`);
 }
-export function withReviews(db: DatabaseSync, state: Interview): Interview {
-  const reviews: ReviewDraft[] = db
-    .prepare("SELECT body FROM kt_reviews WHERE interview=? ORDER BY position")
-    .all(state.id)
-    .map((r) => JSON.parse(String(r.body)));
-  const publications: Publication[] = db
-    .prepare(
-      "SELECT body FROM kt_publications WHERE interview=? ORDER BY rowid DESC",
-    )
-    .all(state.id)
-    .map((r) => JSON.parse(String(r.body)));
+export async function withReviews(
+  db: Database,
+  state: Interview,
+): Promise<Interview> {
+  const reviews: ReviewDraft[] = (
+    await db
+      .prepare(
+        "SELECT body FROM kt_reviews WHERE interview=? ORDER BY position",
+      )
+      .all(state.id)
+  ).map((r) => JSON.parse(String(r.body)));
+  const publications: Publication[] = (
+    await db
+      .prepare(
+        "SELECT body FROM kt_publications WHERE interview=? ORDER BY rowid DESC",
+      )
+      .all(state.id)
+  ).map((r) => JSON.parse(String(r.body)));
   return {
     ...state,
     reviews,
@@ -86,11 +93,10 @@ export function withReviews(db: DatabaseSync, state: Interview): Interview {
     canReview: !state.owner || !state.invitation?.accepted,
   };
 }
-export function invalidate(db: DatabaseSync, id: string, index: number) {
-  db.prepare("DELETE FROM kt_reviews WHERE interview=? AND position=?").run(
-    id,
-    index,
-  );
+export async function invalidate(db: Database, id: string, index: number) {
+  await db
+    .prepare("DELETE FROM kt_reviews WHERE interview=? AND position=?")
+    .run(id, index);
 }
 function pending(state: Interview) {
   return state.answers
@@ -131,7 +137,7 @@ export async function generate(
     Buffer.byteLength(payload) > 48000
   )
     return 422;
-  const release = reserveAnalysis(user);
+  const release = await reserveAnalysis(user);
   if (!release) return 429;
   try {
     const { drafts } = output.parse(await runGroq(payload, "answers"));
@@ -152,7 +158,7 @@ export async function generate(
   } catch (e) {
     return e instanceof Error && e.message === "Groq limit" ? 429 : 502;
   } finally {
-    release();
+    await release();
   }
 }
 function exact(a: Fields, b: Fields) {
@@ -163,8 +169,8 @@ function exact(a: Fields, b: Fields) {
     a.unknowns === b.unknowns
   );
 }
-export function applyReview(
-  db: DatabaseSync,
+export async function applyReview(
+  db: Database,
   state: Interview,
   user: string,
   data: Action,
@@ -184,20 +190,20 @@ export function applyReview(
     )
       return 409;
     for (const draft of generated)
-      db.prepare(
-        "INSERT INTO kt_reviews(interview,position,key,body) VALUES(?,?,?,?)",
-      ).run(state.id, draft.index, draft.key, JSON.stringify(draft));
+      await db
+        .prepare(
+          "INSERT INTO kt_reviews(interview,position,key,body) VALUES(?,?,?,?)",
+        )
+        .run(state.id, draft.index, draft.key, JSON.stringify(draft));
     return;
   }
   if (data.action === "edit") {
     const draft = reviews.find((d) => d.key === data.key);
     if (!draft || draft.status !== "draft") return 409;
     const next = { ...draft, key: randomUUID(), fields: data.fields };
-    db.prepare("UPDATE kt_reviews SET key=?,body=? WHERE key=?").run(
-      next.key,
-      JSON.stringify(next),
-      draft.key,
-    );
+    await db
+      .prepare("UPDATE kt_reviews SET key=?,body=? WHERE key=?")
+      .run(next.key, JSON.stringify(next), draft.key);
     return;
   }
   if (data.action === "publish" ? !state.owner : !state.canReview) return 403;
@@ -218,15 +224,16 @@ export function applyReview(
     if (data.action === "approve") {
       if (state.owner && draft.requiresDeveloper) return 403;
       if (draft.status !== "draft") return 409;
-      db.prepare(
-        "INSERT INTO kt_approvals(key,interview,body,reviewer,approved_at) VALUES(?,?,?,?,?)",
-      ).run(draft.key, state.id, approvedContent, user, Date.now());
-      db.prepare("UPDATE kt_reviews SET body=? WHERE key=?").run(
-        JSON.stringify({ ...draft, status: "approved" }),
-        draft.key,
-      );
+      await db
+        .prepare(
+          "INSERT INTO kt_approvals(key,interview,body,reviewer,approved_at) VALUES(?,?,?,?,?)",
+        )
+        .run(draft.key, state.id, approvedContent, user, Date.now());
+      await db
+        .prepare("UPDATE kt_reviews SET body=? WHERE key=?")
+        .run(JSON.stringify({ ...draft, status: "approved" }), draft.key);
     } else {
-      const approval = db
+      const approval = await db
         .prepare("SELECT body FROM kt_approvals WHERE key=? AND interview=?")
         .get(draft.key, state.id);
       if (approval?.body !== approvedContent) return 409;
@@ -239,14 +246,15 @@ export function applyReview(
         question: state.questions[draft.index],
         pin: state.pin,
       };
-      db.prepare(
-        `INSERT INTO kt_publications(key,interview,project,body,reviewer,approved_at,publisher)
+      await db
+        .prepare(
+          `INSERT INTO kt_publications(key,interview,project,body,reviewer,approved_at,publisher)
  SELECT r.key,i.id,i.project,?,r.reviewer,r.approved_at,? FROM kt_approvals r JOIN interviews i ON i.id=r.interview WHERE r.key=?`,
-      ).run(JSON.stringify(published), user, draft.key);
-      db.prepare("UPDATE kt_reviews SET body=? WHERE key=?").run(
-        JSON.stringify({ ...draft, status: "published" }),
-        draft.key,
-      );
+        )
+        .run(JSON.stringify(published), user, draft.key);
+      await db
+        .prepare("UPDATE kt_reviews SET body=? WHERE key=?")
+        .run(JSON.stringify({ ...draft, status: "published" }), draft.key);
     }
   }
 }

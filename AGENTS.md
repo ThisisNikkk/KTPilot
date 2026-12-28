@@ -57,7 +57,7 @@ Run python -m pytest -q tests/test_impact.py and backend.integration for impact 
 
 ## Frontend checks
 
-Use Node 26 in web/. Run `npm ci`, `npm test`, `npm run build` and `npm run e2e`. Playwright starts Next on loopback port 3214. Windows uses installed Chrome. On Linux run `npx playwright install --with-deps chromium` before browser tests. Use `npm run dev` for development or `npm start` after building. No deployment step is configured.
+Use Node 26 in web/. Run `npm ci`, `npm test`, `npm run build` and `npm run e2e`. Playwright starts Next on loopback port 3214. Windows uses installed Chrome. On Linux run `npx playwright install --with-deps chromium` before browser tests. Use `npm run dev` for development or `npm start` after building. See [hosting](HOSTING.md) for the manual Vercel release and isolated PostgreSQL web checks.
 
 From the repository root with the Python environment installed, regenerate `web/sample.json` using `python -m backend.web_sample`. Review the diff and use only approved fictional data. Keep browser assets free of grants, credentials and live project data.
 

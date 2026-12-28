@@ -7,13 +7,7 @@ import { publicRevision } from "../publicRepo";
 import { understand, generateQuestions } from "../ai";
 import { tree, classify, allowed } from "../policy";
 
-// Single-process demo. Restarting the server drops authorization, never a pin.
-type Grant = {
-  expires: number;
-  token?: string;
-  pending?: { state: string; verifier: string; id: string };
-};
-const grants = new Map<string, Grant>();
+import { clearGrant, saveGrant, readGrant } from "./grants";
 const random = () => randomBytes(32).toString("base64url");
 const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -48,10 +42,8 @@ async function session() {
     return;
   const { userId, sessionId } = await auth();
   if (!userId || !sessionId) return;
-  for (const [key, value] of grants)
-    if (value.expires <= Date.now()) grants.delete(key);
   const key = JSON.stringify([userId, sessionId]);
-  return { key, userId, grant: grants.get(key) };
+  return { key, userId, grant: await readGrant(key) };
 }
 async function owns(user: string, id: string) {
   const data = await loadProjects();
@@ -73,7 +65,7 @@ export async function GET(request: Request) {
   if (start && (await owns(user.userId, start))) {
     const state = random(),
       verifier = random();
-    grants.set(user.key, {
+    await saveGrant(user.key, {
       pending: { state, verifier, id: start },
       expires: Date.now() + 600000,
     });
@@ -93,7 +85,7 @@ export async function GET(request: Request) {
   const back = (result: string) =>
     Response.redirect(app.origin + "/projects?github=" + result, 302);
   if (!pending || pending.state !== query.get("state")) return back("failed");
-  grants.delete(user.key);
+  await clearGrant(user.key);
   const code = query.get("code");
   if (!code) return back("failed");
   try {
@@ -116,7 +108,7 @@ export async function GET(request: Request) {
       .string()
       .min(1)
       .parse((await res.json()).access_token);
-    grants.set(user.key, { token, expires: Date.now() + 1800000 });
+    await saveGrant(user.key, { token, expires: Date.now() + 1800000 });
     return back(pending.id);
   } catch {
     return back("failed");
@@ -186,7 +178,7 @@ export async function POST(request: Request) {
     try {
       const found = await publicRevision(savedPin.repo);
       return json({
-        revision: saveObservation(
+        revision: await saveObservation(
           user.userId,
           raw.id,
           savedPin,
@@ -241,7 +233,7 @@ export async function POST(request: Request) {
     try {
       const verified = await publicRevision(parsed.data.repo, parsed.data);
       const value = { ...parsed.data, repo: verified.full_name };
-      attachVerifiedPin(user.userId, input.id, value);
+      await attachVerifiedPin(user.userId, input.id, value);
       return json({ pin: value });
     } catch {
       return json(
@@ -435,7 +427,7 @@ export async function POST(request: Request) {
     );
     if (savedPin)
       return json({
-        revision: saveObservation(
+        revision: await saveObservation(
           user.userId,
           input.id,
           savedPin,
@@ -456,7 +448,7 @@ export async function POST(request: Request) {
         { error: "Branch changed. Reload and review the current commit." },
         409,
       );
-    attachVerifiedPin(user.userId, input.id, value);
+    await attachVerifiedPin(user.userId, input.id, value);
     return json({ pin: value });
   } catch {
     return json(

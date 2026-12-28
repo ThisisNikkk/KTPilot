@@ -83,3 +83,4 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 28 Dec 2026 · Resumed Phase 9 checks. Browser fixture verified exception guidance and private learner responses. Manual branch drift warns without repinning or changing approvals. See the dated verification record for results. [Phase 9 verification](../evidence/2026-12-28-rehearsal.md).
 28 Dec 2026 · Reconciled Phase 9 results. Added a linked offline Orders tour and rehearsed it in Chrome against development and production servers. [Phase 10 results](../evidence/2026-12-28-demo.md).
 28 Dec 2026 · Verified public GitHub, development Clerk sessions and limited live Groq with synthetic data. [Connected checks](../evidence/2026-12-28-connected.md).
+28 Dec 2026 · Deployed the reviewed web tree and validated synthetic accounts, public GitHub, shared Groq and draft isolation on Vercel. [Release](../evidence/2026-12-28-hosting.md).

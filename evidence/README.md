@@ -60,3 +60,4 @@ Record every material change with its date, short prompt excerpt, response summa
 [27 Dec · Reverse KT red and green checks](2026-12-27-rehearsal.md) · [28 Dec · Phase 9 verification](2026-12-28-rehearsal.md)
 [28 Dec · Phase 10 demo and validation](2026-12-28-demo.md)
 [28 Dec · Connected validation](2026-12-28-connected.md)
+[28 Dec · Vercel and Supabase](2026-12-28-hosting.md)

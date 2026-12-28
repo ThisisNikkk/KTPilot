@@ -106,3 +106,7 @@ The web interview API uses the local Clerk-scoped draft database for `kt_reviews
 The signed-in Next.js route `POST /projects/knowledge/api` accepts a project or interview ID and one action, `read`, `export`, `ask` or `practice`. Calls require the same origin and a Clerk session. The browser includes the read version when exporting or asking. Asking also requires explicit confirmation and a question of at most 800 characters. Access is checked against the local draft and interview membership. The API reads Phase 7 approval and publication records. It has no hosted publisher or MCP access. See [workspace behavior](TRANSFER.md#phase-8-published-knowledge).
 
 The `practice` action requires the current snapshot version and explicit confirmation. The project owner can submit `checkRevision: true` and the project ID as `id` to `POST /projects/github`. The server uses the saved connection. The local SQLite table `revision_checks` retains the latest successful observation per project, scoped to its pin. See [Phase 9](TRANSFER.md#phase-9-reverse-kt-and-revision-checks).
+
+## Vercel web backend
+
+The hosted Next.js routes use the private Supabase schema described in [hosting](HOSTING.md). Local SQLite remains available. The hosted web login is separate from the Python reader and publisher.

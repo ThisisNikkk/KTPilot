@@ -286,7 +286,7 @@ test("GitHub authorization is session-bound, checks installation access and pins
     auth.mockResolvedValue({ userId: "bob", sessionId: "two" });
     const second = await saveDraft("bob", data);
     const { attachVerifiedPin } = await import("./app/projects/store");
-    attachVerifiedPin("bob", second.id, publicPin);
+    await attachVerifiedPin("bob", second.id, publicPin);
     fetcher.mockReset();
     const originalId = draft.id;
     draft.id = second.id;

@@ -52,7 +52,8 @@ test("Groq review binds approvals to exact text, role and answer and retries pub
     const { id } = await saveDraft("owner", draft);
     const other = await saveDraft("owner", { ...draft, name: "Reports" });
     const pin = { repo: "sample/orders", branch: "main", sha: "a".repeat(40) };
-    for (const key of [id, other.id]) attachVerifiedPin("owner", key, pin);
+    for (const key of [id, other.id])
+      await attachVerifiedPin("owner", key, pin);
     const q = {
       question: "When can dispatch start?",
       reason: "Hold unknown",
@@ -185,15 +186,15 @@ test("Groq review binds approvals to exact text, role and answer and retries pub
     expect(approved.publications).toEqual([]);
     expect((await post({ ...publish, items })).status).toBe(403);
     login("owner");
-    const alter = (decision: string) =>
-      database((db) =>
+    const alter = async (decision: string) =>
+      await database((db) =>
         db
           .prepare(
             "UPDATE kt_reviews SET body=json_set(body,'$.fields.decision',?) WHERE key=?",
           )
           .run(decision, items[0].key),
       );
-    alter("Unreviewed change");
+    await alter("Unreviewed change");
     expect(
       (
         await post({
@@ -207,8 +208,8 @@ test("Groq review binds approvals to exact text, role and answer and retries pub
         })
       ).status,
     ).toBe(409);
-    alter(corrected.decision);
-    database((db) =>
+    await alter(corrected.decision);
+    await database((db) =>
       db.exec(
         "CREATE TRIGGER interrupt_publish BEFORE INSERT ON kt_publications BEGIN SELECT RAISE(ABORT,'offline'); END",
       ),
@@ -217,7 +218,7 @@ test("Groq review binds approvals to exact text, role and answer and retries pub
     expect((await (await post(read)).json()).reviews[0].status).toBe(
       "approved",
     );
-    database((db) => db.exec("DROP TRIGGER interrupt_publish"));
+    await database((db) => db.exec("DROP TRIGGER interrupt_publish"));
     const published = await (await post({ ...publish, items })).json();
     expect(published.publications).toHaveLength(1);
     expect(published.publications[0]).toMatchObject({
@@ -241,7 +242,7 @@ test("Groq review binds approvals to exact text, role and answer and retries pub
     expect(updated.reviews).toEqual([]);
     expect(updated.publications).toEqual(published.publications);
     expect((await post({ ...approve, items })).ok).toBe(false);
-    for (let i = 0; i < 4; i++) reserveAnalysis("owner")!();
+    for (let i = 0; i < 4; i++) await (await reserveAnalysis("owner"))!();
     expect((await post({ ...generate, version: 2 })).status).toBe(429);
     expect(send).toHaveBeenCalledOnce();
     vi.advanceTimersByTime(3600000);

@@ -18,117 +18,113 @@ import {
   type Result,
 } from "./model";
 
-export function loadKnowledge(
+export async function loadKnowledge(
   scope: Scope,
   user: string,
-): Knowledge | undefined {
-  return database((db) => {
+): Promise<Knowledge | undefined> {
+  return database(async (db) => {
     initInterviews(db);
-    db.exec("BEGIN");
-    try {
-      const limited = "interview" in scope;
-      const project = limited
-        ? db
-            .prepare(
-              `SELECT d.id,d.body,d.owner,i.snapshot FROM drafts d JOIN interviews i ON i.project=d.id
+
+    const limited = "interview" in scope;
+    const project = limited
+      ? await db
+          .prepare(
+            `SELECT d.id,d.body,d.owner,i.snapshot FROM drafts d JOIN interviews i ON i.project=d.id
  WHERE i.id=? AND (d.owner=? OR (i.guest=? AND i.expires>?))`,
-            )
-            .get(scope.interview, user, user, Date.now())
-        : db
-            .prepare("SELECT id,body,owner FROM drafts WHERE id=? AND owner=?")
-            .get(scope.project, user);
-      if (!project) return;
-      const { name, pin } = draft.parse(JSON.parse(String(project.body)));
-      if (!pin) return;
-      if (
-        limited &&
-        project.owner !== user &&
-        JSON.stringify(JSON.parse(String(project.snapshot)).pin) !==
-          JSON.stringify(pin)
+          )
+          .get(scope.interview, user, user, Date.now())
+      : await db
+          .prepare("SELECT id,body,owner FROM drafts WHERE id=? AND owner=?")
+          .get(scope.project, user);
+    if (!project) return;
+    const { name, pin } = draft.parse(JSON.parse(String(project.body)));
+    if (!pin) return;
+    if (
+      limited &&
+      project.owner !== user &&
+      JSON.stringify(JSON.parse(String(project.snapshot)).pin) !==
+        JSON.stringify(pin)
+    )
+      return;
+    const stored = await db
+      .prepare(
+        "SELECT observation FROM revision_checks WHERE project=? AND pin=?",
       )
-        return;
-      const stored = db
-        .prepare(
-          "SELECT observation FROM revision_checks WHERE project=? AND pin=?",
-        )
-        .get(project.id, JSON.stringify(pin));
-      const revision: Revision | undefined = stored
-        ? JSON.parse(String(stored.observation))
-        : undefined;
-      const rows = db
-        .prepare(
-          `SELECT p.key,p.body,a.body AS approval,r.key AS active
+      .get(project.id, JSON.stringify(pin));
+    const revision: Revision | undefined = stored
+      ? JSON.parse(String(stored.observation))
+      : undefined;
+    const rows = await db
+      .prepare(
+        `SELECT p.key,p.body,a.body AS approval,r.key AS active
  FROM kt_publications p JOIN interviews i ON p.interview=i.id AND p.project=i.project
  LEFT JOIN kt_approvals a ON a.key=p.key AND a.interview=p.interview
  LEFT JOIN kt_reviews r ON r.key=p.key AND r.interview=p.interview
- WHERE p.project=? AND (? IS NULL OR p.interview=?) ORDER BY p.rowid DESC`,
-        )
-        .all(
-          project.id,
-          limited ? scope.interview : null,
-          limited ? scope.interview : null,
-        );
-      const records: Entry[] = rows.map((row) => {
-        const pub: Publication = JSON.parse(String(row.body));
-        const { publishedAt, ...content } = pub;
-        if (
-          pub.status !== "published" ||
-          row.key !== pub.key ||
-          JSON.stringify({ ...content, status: "approved" }) !== row.approval
-        )
-          throw Error("Publication mismatch");
-        const { question, path, line, feature, quote } = pub.question;
-        const stale =
-          (revision && revision.status !== "matched") ||
-          pin.repo !== pub.pin.repo ||
-          pin.sha !== pub.pin.sha ||
-          pin.branch !== pub.pin.branch;
-        return {
-          key: pub.key,
-          fields: pub.fields,
-          original: pub.original,
-          pin: pub.pin,
-          publishedAt,
-          feature,
-          question,
-          path,
-          line,
-          quote,
-          source: sourceLink(pub.pin, path, line),
-          status: stale ? "stale" : row.active ? "current" : "historical",
-        };
-      });
-      const groups = new Map<string, Entry[]>();
-      for (const r of records)
-        if (r.status === "current") {
-          const key = r.question.toLowerCase().replace(/\s+/g, " ").trim();
-          const group = groups.get(key) ?? [];
-          group.push(r);
-          groups.set(key, group);
-        }
-      for (const group of groups.values())
-        if (
-          new Set(
-            group.map((r) =>
-              JSON.stringify([r.fields.decision, r.fields.exceptions]),
-            ),
-          ).size > 1
-        )
-          for (const r of group) r.status = "conflict";
-      const version = createHash("sha256")
-        .update(JSON.stringify({ name, pin, records, revision }))
-        .digest("hex");
+ WHERE p.project=? AND (${db.postgres ? "?::text" : "?"} IS NULL OR p.interview=?) ORDER BY p.rowid DESC`,
+      )
+      .all(
+        project.id,
+        limited ? scope.interview : null,
+        limited ? scope.interview : null,
+      );
+    const records: Entry[] = rows.map((row) => {
+      const pub: Publication = JSON.parse(String(row.body));
+      const { publishedAt, ...content } = pub;
+      if (
+        pub.status !== "published" ||
+        row.key !== pub.key ||
+        JSON.stringify({ ...content, status: "approved" }) !== row.approval
+      )
+        throw Error("Publication mismatch");
+      const { question, path, line, feature, quote } = pub.question;
+      const stale =
+        (revision && revision.status !== "matched") ||
+        pin.repo !== pub.pin.repo ||
+        pin.sha !== pub.pin.sha ||
+        pin.branch !== pub.pin.branch;
       return {
-        name,
-        pin,
-        version,
-        records,
-        revision,
-        projectId: project.owner === user ? String(project.id) : undefined,
+        key: pub.key,
+        fields: pub.fields,
+        original: pub.original,
+        pin: pub.pin,
+        publishedAt,
+        feature,
+        question,
+        path,
+        line,
+        quote,
+        source: sourceLink(pub.pin, path, line),
+        status: stale ? "stale" : row.active ? "current" : "historical",
       };
-    } finally {
-      db.exec("ROLLBACK");
-    }
+    });
+    const groups = new Map<string, Entry[]>();
+    for (const r of records)
+      if (r.status === "current") {
+        const key = r.question.toLowerCase().replace(/\s+/g, " ").trim();
+        const group = groups.get(key) ?? [];
+        group.push(r);
+        groups.set(key, group);
+      }
+    for (const group of groups.values())
+      if (
+        new Set(
+          group.map((r) =>
+            JSON.stringify([r.fields.decision, r.fields.exceptions]),
+          ),
+        ).size > 1
+      )
+        for (const r of group) r.status = "conflict";
+    const version = createHash("sha256")
+      .update(JSON.stringify({ name, pin, records, revision }))
+      .digest("hex");
+    return {
+      name,
+      pin,
+      version,
+      records,
+      revision,
+      projectId: project.owner === user ? String(project.id) : undefined,
+    };
   });
 }
 
@@ -223,7 +219,7 @@ export async function ask(
     sources.push(item);
   }
   if (!candidates.length) return 422;
-  const release = reserveAnalysis(user);
+  const release = await reserveAnalysis(user);
   if (!release) return 429;
   try {
     if (practice) {
@@ -263,6 +259,6 @@ export async function ask(
   } catch (e) {
     return e instanceof Error && e.message === "Groq limit" ? 429 : 502;
   } finally {
-    release();
+    await release();
   }
 }

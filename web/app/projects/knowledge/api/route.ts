@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     const target = scope.safeParse(raw),
       input = request.safeParse(raw);
     if (!target.success || !input.success) return error(400);
-    const kb = loadKnowledge(target.data, userId);
+    const kb = await loadKnowledge(target.data, userId);
     if (!kb) return error(403);
     const data = input.data;
     if (data.version && data.version !== kb.version) return error(409);
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
         data.action === "practice",
       );
       if (typeof result === "number") return error(result);
-      const latest = loadKnowledge(target.data, userId);
+      const latest = await loadKnowledge(target.data, userId);
       if (!latest) return error(403);
       if (latest.version !== kb.version) return error(409);
       return Response.json(result, { headers });

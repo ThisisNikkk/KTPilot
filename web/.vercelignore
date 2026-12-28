@@ -1,0 +1,9 @@
+private/
+.env*
+.next/
+test-results/
+playwright-report/
+node_modules/
+*.tsbuildinfo
+*.sqlite*
+*.log

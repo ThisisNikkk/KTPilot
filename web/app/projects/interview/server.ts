@@ -1,7 +1,7 @@
 import "server-only";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { createHash, randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "../database";
 import { z } from "zod";
 import {
   applyReview,
@@ -61,7 +61,8 @@ const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("read"), id }),
   z.object({ action: z.literal("revoke"), id }),
 ]);
-export function initInterviews(db: DatabaseSync) {
+export function initInterviews(db: Database) {
+  if (db.postgres) return;
   db.exec(`PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS interviews(
  id TEXT PRIMARY KEY,project TEXT NOT NULL,fingerprint TEXT NOT NULL,
@@ -93,21 +94,21 @@ function view(row: Row, user: string): Interview | undefined {
     owner,
     invitation:
       owner && active
-        ? { expires: row.expires, accepted: !!row.guest }
+        ? { expires: Number(row.expires), accepted: !!row.guest }
         : undefined,
   };
 }
 export async function listInterviews(): Promise<Summary[]> {
   const { userId } = await auth();
   if (!userId) return [];
-  return database((db) => {
+  return database(async (db) => {
     initInterviews(db);
-    const rows = db
+    const rows = (await db
       .prepare(
         select +
           " WHERE d.owner=? OR (i.guest=? AND i.expires>?) ORDER BY i.updated DESC",
       )
-      .all(userId, userId, Date.now()) as unknown as Row[];
+      .all(userId, userId, Date.now())) as unknown as Row[];
     return rows.flatMap((row) => {
       const value = view(row, userId);
       return value
@@ -134,13 +135,13 @@ export async function handleInterview(raw: unknown) {
   // No database lock is held while Groq responds. Recheck access and the answer version before storing.
   let generated: import("./model").ReviewDraft[] | undefined;
   if (data.action === "generate") {
-    const before = database((db) => {
+    const before = await database(async (db) => {
       initInterviews(db);
-      const row = db
+      const row = (await db
         .prepare(select + " WHERE i.id=?")
-        .get(data.id) as unknown as Row | undefined;
+        .get(data.id)) as unknown as Row | undefined;
       const state = row && view(row, userId);
-      return state && withReviews(db, state);
+      return state && (await withReviews(db, state));
     });
     if (!before) return 403;
     const output = await generate(before, userId, data.version);
@@ -148,129 +149,129 @@ export async function handleInterview(raw: unknown) {
     generated = output;
   }
   const account = data.action === "accept" ? await currentUser() : null;
-  return database((db) => {
+  return database(async (db) => {
     initInterviews(db);
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      let key: string;
-      if (data.action === "start") {
-        const project = db
-          .prepare("SELECT body FROM drafts WHERE id=? AND owner=?")
-          .get(data.project, userId);
-        if (
-          !project ||
-          JSON.stringify(draft.parse(JSON.parse(String(project.body))).pin) !==
-            JSON.stringify(data.pin)
-        )
-          return 403;
-        const fingerprint = digest(JSON.stringify(data));
-        const snapshot = {
-          pin: data.pin,
-          questions: data.questions,
-          index: 0,
-          version: 0,
-          answers: data.questions.map(() => ({ text: "", skipped: false })),
-        };
-        db.prepare(
+
+    let key: string;
+    if (data.action === "start") {
+      const project = await db
+        .prepare("SELECT body FROM drafts WHERE id=? AND owner=?")
+        .get(data.project, userId);
+      if (
+        !project ||
+        JSON.stringify(draft.parse(JSON.parse(String(project.body))).pin) !==
+          JSON.stringify(data.pin)
+      )
+        return 403;
+      const fingerprint = digest(JSON.stringify(data));
+      const snapshot = {
+        pin: data.pin,
+        questions: data.questions,
+        index: 0,
+        version: 0,
+        answers: data.questions.map(() => ({ text: "", skipped: false })),
+      };
+      await db
+        .prepare(
           "INSERT INTO interviews(id,project,fingerprint,snapshot,updated) VALUES(?,?,?,?,?) ON CONFLICT(project,fingerprint) DO NOTHING",
-        ).run(
+        )
+        .run(
           randomUUID(),
           data.project,
           fingerprint,
           JSON.stringify(snapshot),
           Date.now(),
         );
-        key = String(
-          db
-            .prepare(
-              "SELECT id FROM interviews WHERE project=? AND fingerprint=?",
-            )
-            .get(data.project, fingerprint)!.id,
-        );
-      } else key = data.id;
-      const row = db.prepare(select + " WHERE i.id=?").get(key) as unknown as
-        Row | undefined;
-      if (!row) return 403;
-      if (data.action === "accept") {
-        if (
-          !account ||
-          account.id !== userId ||
-          row.owner === userId ||
-          !row.expires ||
-          row.expires <= Date.now() ||
-          (row.guest && row.guest !== userId) ||
-          !account.emailAddresses.some(
-            (e) =>
-              e.verification?.status === "verified" &&
-              address(e.emailAddress) === row.recipient,
+      key = String(
+        (await db
+          .prepare(
+            "SELECT id FROM interviews WHERE project=? AND fingerprint=?",
           )
-        )
-          return 403;
-        row.guest = userId;
-      }
-      const state = view(row, userId);
-      if (!state) return 403;
-      if (data.action === "invite" || data.action === "revoke") {
-        if (!state.owner) return 403;
-        row.guest = null;
-        row.recipient = data.action === "invite" ? address(data.email) : null;
-        row.expires =
-          data.action === "invite" ? Date.now() + 7 * 86400000 : null;
-      }
+          .get(data.project, fingerprint))!.id,
+      );
+    } else key = data.id;
+    const row = (await db
+      .prepare(select + " WHERE i.id=?")
+      .get(key)) as unknown as Row | undefined;
+    if (!row) return 403;
+    if (data.action === "accept") {
       if (
-        data.action === "generate" ||
-        data.action === "edit" ||
-        data.action === "approve" ||
-        data.action === "publish"
-      ) {
-        const failure = applyReview(
-          db,
-          withReviews(db, state),
-          userId,
-          data,
-          generated,
-        );
-        if (failure) return failure;
-      }
-      if (data.action === "save") {
-        if (data.version !== state.version) return 409;
-        if (
-          data.index >= state.questions.length ||
-          data.answers.length !== state.questions.length
+        !account ||
+        account.id !== userId ||
+        row.owner === userId ||
+        !row.expires ||
+        row.expires <= Date.now() ||
+        (row.guest && row.guest !== userId) ||
+        !account.emailAddresses.some(
+          (e) =>
+            e.verification?.status === "verified" &&
+            address(e.emailAddress) === row.recipient,
         )
-          return 400;
-        const snapshot = {
-          developerAnswers: data.answers.map((a, i) => {
+      )
+        return 403;
+      row.guest = userId;
+    }
+    const state = view(row, userId);
+    if (!state) return 403;
+    if (data.action === "invite" || data.action === "revoke") {
+      if (!state.owner) return 403;
+      row.guest = null;
+      row.recipient = data.action === "invite" ? address(data.email) : null;
+      row.expires = data.action === "invite" ? Date.now() + 7 * 86400000 : null;
+    }
+    if (
+      data.action === "generate" ||
+      data.action === "edit" ||
+      data.action === "approve" ||
+      data.action === "publish"
+    ) {
+      const failure = await applyReview(
+        db,
+        await withReviews(db, state),
+        userId,
+        data,
+        generated,
+      );
+      if (failure) return failure;
+    }
+    if (data.action === "save") {
+      if (data.version !== state.version) return 409;
+      if (
+        data.index >= state.questions.length ||
+        data.answers.length !== state.questions.length
+      )
+        return 400;
+      const snapshot = {
+        developerAnswers: await Promise.all(
+          data.answers.map(async (a, i) => {
             const previous = state.answers[i];
             if (a.text === previous.text && a.skipped === previous.skipped)
               return !!state.developerAnswers?.[i];
-            invalidate(db, key, i);
+            await invalidate(db, key, i);
             return !state.owner && !!a.text.trim();
           }),
-          pin: state.pin,
-          questions: state.questions,
-          index: data.index,
-          answers: data.answers,
-          version: state.version + 1,
-        };
-        row.snapshot = JSON.stringify(snapshot);
-        db.prepare("UPDATE interviews SET snapshot=?,updated=? WHERE id=?").run(
-          row.snapshot,
-          Date.now(),
-          key,
-        );
-      }
-      if (["invite", "revoke", "accept"].includes(data.action))
-        db.prepare(
-          "UPDATE interviews SET recipient=?,guest=?,expires=? WHERE id=?",
-        ).run(row.recipient, row.guest, row.expires, key);
-      const result = view(row, userId);
-      if (!result) return 403;
-      const complete = withReviews(db, result);
-      db.exec("COMMIT");
-      return complete;
-    } finally {
-      if (db.isTransaction) db.exec("ROLLBACK");
+        ),
+        pin: state.pin,
+        questions: state.questions,
+        index: data.index,
+        answers: data.answers,
+        version: state.version + 1,
+      };
+      row.snapshot = JSON.stringify(snapshot);
+      await db
+        .prepare("UPDATE interviews SET snapshot=?,updated=? WHERE id=?")
+        .run(row.snapshot, Date.now(), key);
     }
+    if (["invite", "revoke", "accept"].includes(data.action))
+      await db
+        .prepare(
+          "UPDATE interviews SET recipient=?,guest=?,expires=? WHERE id=?",
+        )
+        .run(row.recipient, row.guest, row.expires, key);
+    const result = view(row, userId);
+    if (!result) return 403;
+    const complete = await withReviews(db, result);
+
+    return complete;
   });
 }

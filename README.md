@@ -6,6 +6,8 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 [Architecture and Codex MCP](ARCHITECTURE.md) · [Database](DATABASE.md) · [Four-week plan](ROADMAP.md) · [Current progress](memory/STATE.md) · [Development log](memory/LOG.md) · [Codex Evidence Pack](evidence/README.md)
 
+[Open the hosted demo](https://ktpilot.vercel.app) · [Hosting and checks](HOSTING.md). Use fictional data with the development sign-in.
+
 ## Explore a handover
 
 For a no-key presentation, follow the [90-second Orders walkthrough](DEMO.md). It covers interview recovery, approved evidence, export, Reverse KT and revision drift.

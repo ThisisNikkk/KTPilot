@@ -54,7 +54,7 @@ export async function understand(
   const payload = JSON.stringify(sources);
   if (!sources.length || Buffer.byteLength(payload) > 16000)
     throw Error("Invalid payload");
-  const release = reserveAnalysis(owner);
+  const release = await reserveAnalysis(owner);
   if (!release) return null;
   try {
     const answer = output.parse(await runGroq(payload));
@@ -70,7 +70,7 @@ export async function understand(
     });
     return { findings, gaps: answer.gaps, coverage: sources.length };
   } finally {
-    release();
+    await release();
   }
 }
 
@@ -142,7 +142,7 @@ export async function generateQuestions(
   }
   const payload = JSON.stringify({ overview, sources });
   if (Buffer.byteLength(payload) > 48000) return "invalid";
-  const release = reserveAnalysis(owner);
+  const release = await reserveAnalysis(owner);
   if (!release) return null;
   try {
     const result = batch.parse(await runGroq(payload, "questions"));
@@ -159,6 +159,6 @@ export async function generateQuestions(
     );
     return { questions };
   } finally {
-    release();
+    await release();
   }
 }

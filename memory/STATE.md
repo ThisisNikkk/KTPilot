@@ -72,3 +72,4 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 28 Dec 2026 · Phase 9 implemented locally. Reverse KT and manual GitHub checks are in Published knowledge. Phase 10 is end-to-end verification and demo preparation. Live provider and multi-account verification remain open. [Phase 9 verification](../evidence/2026-12-28-rehearsal.md).
 28 Dec 2026 · Phase 10 local demo verified. All ten transfer phases implemented locally. [Presenter guide](../DEMO.md) and [verification](../evidence/2026-12-28-demo.md). Live provider, multi-account and deployment checks remain outside this rehearsal.
 28 Dec 2026 · Local live routes passed with two temporary Clerk users. Hosted migration and rollout pending. [Connected checks](../evidence/2026-12-28-connected.md).
+28 Dec 2026 · [Hosted demo](https://ktpilot.vercel.app) running with private PostgreSQL storage and development Clerk. [Checks and limits](../evidence/2026-12-28-hosting.md).

@@ -38,7 +38,7 @@ test("workspace, export and Groq use the same current approved evidence with pro
     GROQ_API_KEY: "fixture",
   }))
     vi.stubEnv(k, v);
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["Date"] });
   try {
     login("owner");
     const data = {
@@ -55,7 +55,7 @@ test("workspace, export and Groq use the same current approved evidence with pro
       branch: "main",
       sha: "a".repeat(40),
     };
-    attachVerifiedPin("owner", project, pin);
+    await attachVerifiedPin("owner", project, pin);
     const scope = { project };
     const read = { ...scope, action: "read" };
     expect((await (await post(read)).json()).records).toEqual([]);
@@ -274,7 +274,7 @@ test("workspace, export and Groq use the same current approved evidence with pro
     };
     expect.soft((await post(practice)).status).toBe(429);
     expect(send).toHaveBeenCalledTimes(4);
-    vi.advanceTimersByTime(3600000);
+    vi.setSystemTime(Date.now() + 3600000);
     expect((await post({ ...practice, confirmed: false })).ok).toBe(false);
     const scenarios = [
       "A teammate asks to ship. What do you check?",
@@ -287,13 +287,11 @@ test("workspace, export and Groq use the same current approved evidence with pro
     }));
     send.mockResolvedValueOnce(reply({ scenarios }));
     const exercise = await (await post(practice)).json();
-    expect
-      .soft(exercise.scenarios?.[0])
-      .toMatchObject({
-        key: record.key,
-        prompt: scenarios[0].prompt,
-        focus: "decision",
-      });
+    expect.soft(exercise.scenarios?.[0]).toMatchObject({
+      key: record.key,
+      prompt: scenarios[0].prompt,
+      focus: "decision",
+    });
     const last = send.mock.calls.at(-1)!;
     expect
       .soft(JSON.parse(last[1].body).response_format.json_schema.name)
@@ -347,7 +345,7 @@ test("workspace, export and Groq use the same current approved evidence with pro
         .status,
     ).toBe("current");
     expect(restored.records).toHaveLength(2);
-    attachVerifiedPin("owner", project, { ...pin, sha: "b".repeat(40) });
+    await attachVerifiedPin("owner", project, { ...pin, sha: "b".repeat(40) });
     const stale = await (await post(read)).json();
     expect(
       stale.records.every((r: { status: string }) => r.status === "stale"),
@@ -356,10 +354,14 @@ test("workspace, export and Groq use the same current approved evidence with pro
       (await (await post({ ...ask, version: stale.version })).json()).status,
     ).toBe("stale");
     expect(send).toHaveBeenCalledTimes(3);
-    database((db) =>
-      db.exec(
-        "UPDATE kt_publications SET body=json_set(body,'$.fields.decision','forged')",
-      ),
+    await database((db) =>
+      db.postgres
+        ? db
+            .prepare("UPDATE kt_publications SET body=replace(body,?,?)")
+            .run("published", "tampered")
+        : db.exec(
+            "UPDATE kt_publications SET body=json_set(body,'$.fields.decision','forged')",
+          ),
     );
     expect((await post(read)).ok).toBe(false);
   } finally {
