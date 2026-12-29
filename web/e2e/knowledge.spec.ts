@@ -149,6 +149,8 @@ test("signed-in workspace tailors a local review and keeps responses off the net
     const data = route.request().postDataJSON();
     requests.push(JSON.stringify(data));
     expect(data).toEqual({ id: "fixture", checkRevision: true });
+    if (requests.filter((x) => x.includes("checkRevision")).length === 1)
+      return route.fulfill({ json: { authorize: true } });
     checked = true;
     return route.fulfill({ json: { revision: { status: "changed" } } });
   });
@@ -168,6 +170,10 @@ test("signed-in workspace tailors a local review and keeps responses off the net
   await expect(
     page.getByRole("region", { name: "Suggested review" }),
   ).toContainText("No exceptions are documented.");
+  await page.getByRole("button", { name: "Check GitHub revision" }).click();
+  await expect(
+    page.getByRole("link", { name: "Reconnect GitHub" }),
+  ).toHaveAttribute("href", "/projects/github?start=fixture");
   await page.getByRole("button", { name: "Check GitHub revision" }).click();
   await expect(page.getByText(/Branch has changed/)).toBeVisible();
   await expect(page.getByLabel("Your approach")).toHaveCount(0);

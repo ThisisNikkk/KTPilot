@@ -66,7 +66,12 @@ export async function GET(request: Request) {
     const state = random(),
       verifier = random();
     await saveGrant(user.key, {
-      pending: { state, verifier, id: start },
+      pending: {
+        state,
+        verifier,
+        id: start,
+        choose: query.get("choose") === "1",
+      },
       expires: Date.now() + 600000,
     });
     const params = new URLSearchParams({
@@ -104,17 +109,86 @@ export async function GET(request: Request) {
       }),
     });
     if (!res.ok) return back("failed");
-    const token = z
-      .string()
-      .min(1)
-      .parse((await res.json()).access_token);
-    await saveGrant(user.key, { token, expires: Date.now() + 1800000 });
-    return back(pending.id);
+    await saveGrant(user.key, credentials(await res.json()));
+    return back(
+      encodeURIComponent(pending.id) + (pending.choose ? "&choose=1" : ""),
+    );
   } catch {
     return back("failed");
   }
 }
 
+function credentials(value: unknown) {
+  const pair = z
+    .object({
+      access_token: z.string().min(1),
+      expires_in: z.number().positive().optional(),
+      refresh_token: z.string().min(1).optional(),
+      refresh_token_expires_in: z.number().positive().optional(),
+    })
+    .parse(value);
+  const now = Date.now();
+  const renewable =
+    pair.refresh_token && pair.refresh_token_expires_in && pair.expires_in;
+  const life = renewable
+    ? pair.expires_in!
+    : Math.min(1800, pair.expires_in ?? 1800);
+  return {
+    token: pair.access_token,
+    refresh: renewable ? pair.refresh_token : undefined,
+    accessUntil: now + life * 1000,
+    expires: now + 1000 * (renewable ? pair.refresh_token_expires_in! : life),
+  };
+}
+const renewing = new Map<string, Promise<string | undefined>>();
+async function access(
+  key: string,
+  app: NonNullable<ReturnType<typeof config>>,
+  rejected?: string,
+) {
+  const pending = renewing.get(key);
+  if (pending) return pending;
+  const result = (async () => {
+    const grant = await readGrant(key);
+    if (
+      !grant?.token ||
+      !grant.refresh ||
+      !grant.accessUntil ||
+      (grant.token !== rejected && grant.accessUntil > Date.now() + 15000)
+    )
+      return grant?.token;
+    const res = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(12000),
+      headers: { Accept: "application/json" },
+      body: new URLSearchParams({
+        client_id: app.client_id,
+        client_secret: app.client_secret,
+        grant_type: "refresh_token",
+        refresh_token: grant.refresh,
+      }),
+    });
+    const body = await res.json();
+    const latest = await readGrant(key);
+    if (latest?.refresh !== grant.refresh) return latest?.token;
+    if (body.error === "bad_refresh_token" || body.error === "invalid_grant")
+      return undefined;
+    if (!res.ok || body.error) throw Error("GitHub renewal unavailable");
+    const next = credentials(body);
+    await saveGrant(key, next);
+    return next.token;
+  })();
+  renewing.set(key, result);
+  try {
+    return await result;
+  } finally {
+    renewing.delete(key);
+  }
+}
+
+class GitHubUnauthorized extends Error {}
 async function pages<T>(
   path: string,
   token: string,
@@ -135,6 +209,7 @@ async function pages<T>(
         signal: AbortSignal.timeout(12000),
       },
     );
+    if (res.status === 401) throw new GitHubUnauthorized();
     if (!res.ok) throw Error("GitHub unavailable");
     const body = await res.json();
     rows.push(...schema.array().parse(key ? body[key] : body));
@@ -156,6 +231,27 @@ const branch = z.object({
   name: z.string(),
   commit: z.object({ sha: pin.shape.sha }),
 });
+async function repositories(token: string) {
+  const installations = await pages(
+    "/user/installations",
+    token,
+    installation,
+    "installations",
+  );
+  const repos: z.infer<typeof repository>[] = [];
+  for (const entry of installations) {
+    if (entry.permissions.contents !== "read") continue;
+    repos.push(
+      ...(await pages(
+        "/user/installations/" + entry.id + "/repositories",
+        token,
+        repository,
+        "repositories",
+      )),
+    );
+  }
+  return repos;
+}
 export async function POST(request: Request) {
   const app = config(),
     user = await session();
@@ -248,7 +344,18 @@ export async function POST(request: Request) {
     }
   }
   const anonymous = input.publicPreview === true && input.tree === true;
-  const token = anonymous ? undefined : user.grant?.token;
+  let token: string | undefined;
+  try {
+    if (!anonymous && app) token = await access(user.key, app);
+  } catch {
+    return json(
+      {
+        error:
+          "GitHub could not renew access. Retry shortly. Your saved revision is unchanged.",
+      },
+      502,
+    );
+  }
   const headers: Record<string, string> = token
     ? { Authorization: "Bearer " + token }
     : {};
@@ -265,23 +372,17 @@ export async function POST(request: Request) {
         encodeURIComponent(app.slug) +
         "/installations/new";
       if (!token) return json({ authorize: true, install });
-      const installations = await pages(
-        "/user/installations",
-        token,
-        installation,
-        "installations",
-      );
-      const repos: z.infer<typeof repository>[] = [];
-      for (const entry of installations) {
-        if (entry.permissions.contents !== "read") continue;
-        repos.push(
-          ...(await pages(
-            "/user/installations/" + entry.id + "/repositories",
-            token,
-            repository,
-            "repositories",
-          )),
-        );
+      let repos;
+      try {
+        repos = await repositories(token);
+      } catch (error) {
+        if (!(error instanceof GitHubUnauthorized)) throw error;
+        const renewed = await access(user.key, app, token);
+        if (!renewed || renewed === token)
+          return json({ authorize: true, install });
+        token = renewed;
+        headers.Authorization = "Bearer " + token;
+        repos = await repositories(token);
       }
       if (!input.repo) return json({ repos, install });
       const found = repos.find((r) => r.full_name === input.repo);
@@ -489,7 +590,8 @@ export async function POST(request: Request) {
       );
     await attachVerifiedPin(user.userId, input.id, value);
     return json({ pin: value });
-  } catch {
+  } catch (error) {
+    if (error instanceof GitHubUnauthorized) return json({ authorize: true });
     return json(
       { error: "Could not verify GitHub access. Retry or reconnect." },
       502,

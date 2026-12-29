@@ -10,9 +10,9 @@ export const metadata = {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; version?: string }>;
+  searchParams: Promise<{ id?: string; version?: string; view?: string }>;
 }) {
-  const { id, version } = await searchParams;
+  const { id, version, view } = await searchParams;
   const modern = version !== "1";
   if (
     process.env.CLERK_SECRET_KEY &&
@@ -23,10 +23,22 @@ export default async function Page({
     return (
       <ClerkProvider dynamic>
         <Session owner={userId}>
-          <Explorer modern={modern} key={id} id={id ?? ""} />
+          <Explorer
+            questionsOnly={view === "questions"}
+            modern={modern}
+            key={id + ":" + view}
+            id={id ?? ""}
+          />
         </Session>
       </ClerkProvider>
     );
   }
-  return <Explorer modern={modern} key={id} id={id ?? ""} />;
+  return (
+    <Explorer
+      questionsOnly={view === "questions"}
+      modern={modern}
+      key={id + ":" + view}
+      id={id ?? ""}
+    />
+  );
 }

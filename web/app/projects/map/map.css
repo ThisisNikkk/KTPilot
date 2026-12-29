@@ -353,3 +353,130 @@
     display: none;
   }
 }
+
+.repoMap > [role="alert"] {
+  color: #fff;
+}
+.repoMap .mapRecovery {
+  min-height: calc(100dvh - 76px);
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: radial-gradient(#282828 1px, transparent 1px) center / 20px 20px;
+}
+.repoMap .mapRecovery section {
+  width: min(100%, 520px);
+  min-width: 0;
+  padding: clamp(24px, 5vw, 44px);
+  border-radius: 18px;
+  border: 1px solid #393939;
+  background: #191919;
+  color: #fff;
+  box-shadow: 0 20px 60px #0005;
+  text-align: center;
+}
+.recoveryMark {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  color: #ff803e;
+  background: #332116;
+  border: 1px solid #63351c;
+}
+.repoMap .mapRecovery small {
+  color: #ff965f;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.mapRecovery h1 {
+  margin: 6px 0 12px;
+  font-size: clamp(25px, 4vw, 34px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.mapRecovery p {
+  color: #d4d4d4;
+  line-height: 1.6;
+  margin: 0;
+}
+.mapRecovery code {
+  display: block;
+  color: #bbb;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.recoveryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.repoMap .recoveryActions :is(a, button) {
+  border: 1px solid #565656;
+  padding: 12px 18px;
+  font-weight: 600;
+  color: white;
+}
+.repoMap .recoveryActions :first-child:is(a, button) {
+  background: var(--orange);
+  color: #111;
+  border-color: transparent;
+}
+.repoMap .recoveryActions :is(a, button):hover {
+  filter: brightness(1.15);
+  text-decoration: underline;
+}
+@media (max-width: 480px) {
+  .recoveryActions > * {
+    width: 100%;
+  }
+}
+
+.projectQuestions {
+  width: min(800px, 92vw);
+  margin: 0 auto;
+  padding: 7vh 0;
+}
+.projectQuestions h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+.projectQuestions code,
+.projectQuestions p {
+  color: #ccc;
+}
+.projectQuestions ol {
+  padding: 0;
+  list-style: none;
+}
+.projectQuestions :is(article, li) {
+  margin: 24px 0;
+  padding: 26px;
+  border: 1px solid #393939;
+  border-radius: 14px;
+  background: #191919;
+}
+.projectQuestions h2 {
+  margin: 10px 0;
+  font-size: 22px;
+  font-weight: 550;
+}
+.repoMap .projectQuestions :is(svg, small, li a) {
+  color: #ff965f;
+}
+.repoMap .projectQuestions .questionAction {
+  background: var(--orange);
+  color: #111;
+  font-weight: 600;
+  padding: 13px 18px;
+}
+.questionAction svg {
+  stroke: #111;
+}

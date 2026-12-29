@@ -19,7 +19,9 @@ test("connected project map traces impact, filters priorities and links evidence
     let value = "";
     Object.defineProperty(navigator, "clipboard", {
       value: {
-        writeText: async (text: string) => { value = text; },
+        writeText: async (text: string) => {
+          value = text;
+        },
         readText: async () => value,
       },
     });
@@ -45,21 +47,19 @@ test("connected project map traces impact, filters priorities and links evidence
           ],
         },
         knowledge: {
-          records: statuses.map(
-            (status) => ({
-              key: status,
-              status,
-              pin,
-              path: "Cost.ts",
-              source: "approved-source",
-              fields: {
-                decision: status + " policy",
-                rationale: "Avoid drift",
-                exceptions: "Trials",
-                unknowns: "Renewals",
-              },
-            }),
-          ),
+          records: statuses.map((status) => ({
+            key: status,
+            status,
+            pin,
+            path: "Cost.ts",
+            source: "approved-source",
+            fields: {
+              decision: status + " policy",
+              rationale: "Avoid drift",
+              exceptions: "Trials",
+              unknowns: "Renewals",
+            },
+          })),
         },
         graph: {
           nodes: [
@@ -99,8 +99,12 @@ test("connected project map traces impact, filters priorities and links evidence
   await expect(nav).toBeVisible();
   await expect.soft(page.getByText("80%", { exact: true })).toBeVisible();
   await expect.soft(page.getByText("Version 1")).toHaveCount(0);
-  await expect.soft(nav.getByRole("link", { name: "Handover" })).toHaveAttribute("href", "/projects/knowledge?project=" + project);
-  await expect.soft(nav.getByRole("link", { name: "Questions" })).toHaveAttribute("href", "/projects?review=" + project);
+  await expect
+    .soft(nav.getByRole("link", { name: "Handover" }))
+    .toHaveAttribute("href", "/projects/knowledge?project=" + project);
+  await expect
+    .soft(nav.getByRole("link", { name: "Questions" }))
+    .toHaveAttribute("href", "/projects/map?id=" + project + "&view=questions");
   await expect(btn("Cart.ts")).toBeInViewport({ ratio: 0.95 });
   await page.goto("/projects/map?id=" + project + "&file=Cost.ts");
   await page.reload();
@@ -113,6 +117,15 @@ test("connected project map traces impact, filters priorities and links evidence
     await page.getByRole("button", { name: "Copy context" }).click();
     return page.evaluate(() => navigator.clipboard.readText());
   };
+  await nav.getByRole("link", { name: "Questions" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Project questions" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Who approves discounts?", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Feature map", exact: true }).click();
+  await expect(btn("Cart.ts")).toBeVisible();
   const cart = await copy();
   expect(cart).toContain("# Cart");
   for (const text of [
@@ -186,4 +199,69 @@ test("connected project map traces impact, filters priorities and links evidence
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("map recovery distinguishes GitHub, empty selection and temporary failure", async ({
+  page,
+}) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const project = {
+    id,
+    name: "Shop",
+    review: {},
+    used: 0,
+    pin: { repo: "demo/shop", branch: "main", sha: "a".repeat(40) },
+  };
+  let empty = false;
+  await page.route("**/projects/map/api", (r) =>
+    r.fulfill({
+      json: { ...project, graph: empty ? { nodes: [] } : undefined },
+    }),
+  );
+  let attempts = 0;
+  await page.route("**/projects/github", (r) => {
+    attempts++;
+    if (attempts === 3) empty = true;
+    return r.fulfill({
+      status: empty ? 200 : 403,
+      json:
+        attempts === 1
+          ? { authorize: true }
+          : empty
+            ? {}
+            : { error: "Service unavailable" },
+    });
+  });
+  await page.goto("/projects/map?id=" + id);
+  const panel = page.getByRole("alert");
+  await expect(
+    panel.getByRole("heading", { name: "Reconnect GitHub" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("link", { name: "View connection" }),
+  ).toHaveAttribute("href", "/projects?github=" + id);
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 780 });
+    await expect(panel.getByRole("button", { name: "Retry" })).toBeInViewport();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({ path: "test-results/recovery-" + width + ".png" });
+  }
+  await panel.getByRole("button", { name: "Retry" }).click();
+  await expect(
+    panel.getByRole("heading", { name: "Feature map unavailable" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("link", { name: "View connection" }),
+  ).toHaveCount(0);
+  await panel.getByRole("button", { name: "Retry" }).click();
+  await expect(
+    page.getByRole("heading", { name: "No files to map" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Review files" }),
+  ).toHaveAttribute("href", "/projects?review=" + id);
 });

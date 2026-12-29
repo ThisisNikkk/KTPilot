@@ -22,11 +22,13 @@ const examples = ["example/orders", "example/reports"].map((full_name) => ({
   private: false,
 }));
 export function Picker({
+  chooseRepository = false,
   item,
   live,
   close,
   save,
 }: {
+  chooseRepository?: boolean;
   item: Draft;
   live: boolean;
   close: () => void;
@@ -72,9 +74,14 @@ export function Picker({
   const [privateRepo, setPrivateRepo] = useState(false);
   const [consent, setConsent] = useState(false);
   const [automatic, setAutomatic] = useState<{ allowPrivate: boolean }>();
-  const [review, setReview] = useState(!!item.pin);
+  const [review, setReview] = useState(!!item.pin && !chooseRepository);
   const current = result.branches?.find((b) => b.name === branch);
-  async function load(selected?: Repo, pin?: Pin, auto = false) {
+  async function load(
+    selected?: Repo,
+    pin?: Pin,
+    auto = false,
+    changing = false,
+  ) {
     if (!pin) {
       setPrivateRepo(!!selected?.private);
       setConsent(false);
@@ -110,6 +117,10 @@ export function Picker({
                 })),
               }
             : { repos: examples };
+      if (changing && data.authorize) {
+        location.assign(start);
+        return;
+      }
       if (data.pin) {
         setAutomatic(
           auto ? { allowPrivate: privateRepo && consent } : undefined,
@@ -133,7 +144,7 @@ export function Picker({
     }
   }
   useEffect(() => {
-    if (!item.pin) void load();
+    if (!item.pin || chooseRepository) void load();
   }, []);
   const query = search
     .trim()
@@ -145,7 +156,8 @@ export function Picker({
   const matches = result.repos?.filter((r) =>
     r.full_name.toLowerCase().includes(query),
   );
-  const start = "/projects/github?start=" + item.id;
+  const start =
+    "/projects/github?start=" + encodeURIComponent(item.id) + "&choose=1";
   return (
     <Dialog.Root
       open
@@ -173,7 +185,9 @@ export function Picker({
               ? "Prepare analysis"
               : result.branches
                 ? "Select revision"
-                : "Connect repository"}
+                : item.pin && result.repos
+                  ? "Choose repository"
+                  : "Connect repository"}
           </Dialog.Title>
           <Dialog.Description>
             {item.name} ·{" "}
@@ -198,7 +212,8 @@ export function Picker({
                 <button
                   onClick={() => {
                     setReview(false);
-                    void load();
+                    setSearch("");
+                    void load(undefined, undefined, false, true);
                   }}
                 >
                   Change connection

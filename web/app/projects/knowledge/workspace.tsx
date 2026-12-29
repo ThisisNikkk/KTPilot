@@ -98,8 +98,10 @@ export default function Workspace({ scope }: { scope?: Scope }) {
   const [question, type] = useState("");
   const [result, answer] = useState<Result>();
   const [busy, work] = useState("Opening published knowledge…");
+  const [reconnect, setReconnect] = useState(false);
   const [error, fail] = useState("");
   async function run(label: string, action: () => Promise<void>) {
+    setReconnect(false);
     work(label);
     fail("");
     try {
@@ -155,10 +157,16 @@ export default function Workspace({ scope }: { scope?: Scope }) {
       cache: "no-store",
     });
     const result = await response.json();
+    if (result.authorize) {
+      setReconnect(true);
+      throw Error(
+        "GitHub access is required to check this branch. Your saved knowledge is still available.",
+      );
+    }
     if (!response.ok || !result.revision)
       throw Error(
         result.error ||
-          "Could not check the branch. Reconnect GitHub and retry. Showing the last saved state.",
+          "Could not check the branch. Try again later. Showing the last saved state.",
       );
     set(undefined);
     set(await (await request(scope, { action: "read" })).json());
@@ -268,7 +276,20 @@ export default function Workspace({ scope }: { scope?: Scope }) {
           </p>
         )}
         <div role="status">{busy}</div>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <p role="alert">
+            {error}{" "}
+            {reconnect && kb?.projectId && (
+              <a
+                href={
+                  "/projects/github?start=" + encodeURIComponent(kb.projectId)
+                }
+              >
+                <u>Reconnect GitHub</u>
+              </a>
+            )}
+          </p>
+        )}
         {kb && (
           <>
             <section className="branchCheck" aria-label="Revision check">

@@ -94,6 +94,7 @@ async function local<T>(run: Operation<T>): Promise<T> {
   const db = new DatabaseSync(path);
   try {
     db.exec(`PRAGMA busy_timeout=3000;
+ CREATE TABLE IF NOT EXISTS github_grants (key TEXT PRIMARY KEY, body TEXT NOT NULL, expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, owner TEXT NOT NULL, body TEXT NOT NULL, updated INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS revision_checks (project TEXT PRIMARY KEY, pin TEXT NOT NULL, observation TEXT NOT NULL);
  BEGIN IMMEDIATE`);

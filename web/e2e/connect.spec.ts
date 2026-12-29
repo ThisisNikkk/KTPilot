@@ -23,8 +23,9 @@ test("connect once, approve privately, reuse questions and recover from a public
  import {useState} from "react";
  import {Picker} from "./app/projects/picker";
  function Demo(){
- const [pin,save]=useState();
- return <Picker item={{id:"fixture",name:"Orders",pin}} save={save} live close={()=>{}}/>
+ const resume=location.search.includes("choose=1");
+ const [pin,save]=useState(resume?{repo:"example/orders",branch:"main",sha:"a".repeat(40)}:undefined);
+ return <Picker chooseRepository={resume} item={{id:"fixture",name:"Orders",pin}} save={save} live close={()=>{}}/>
  }
  createRoot(document.body).render(<Demo/>);
  `;
@@ -34,7 +35,7 @@ test("connect once, approve privately, reuse questions and recover from a public
     build: { write: false, lib: { entry, name: "Fixture", formats: ["iife"] } },
   });
   if (!Array.isArray(output)) throw Error("Expected fixture bundle");
-  await page.route("http://fixture.test/", (route) =>
+  await page.route("http://fixture.test/**", (route) =>
     route.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   let calls = 0;
@@ -178,5 +179,24 @@ test("connect once, approve privately, reuse questions and recover from a public
   await expect(
     page.getByText("Overview approved", { exact: true }),
   ).toBeVisible();
+  expect(calls).toBe(4);
+  await page.route(
+    "**/projects/github",
+    (r) => r.fulfill({ json: { authorize: true } }),
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: "Change connection" }).click();
+  await expect(page).toHaveURL(
+    "http://fixture.test/projects/github?start=fixture&choose=1",
+  );
+  await page.goto("http://fixture.test/?choose=1");
+  await page.addScriptTag({ content: output[0].output[0].code });
+  await expect(page.getByLabel("Search authorized repositories")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /example\/orders/ }),
+  ).toBeVisible();
+  await expect(page.getByText("Connect GitHub", { exact: true })).toHaveCount(
+    0,
+  );
   expect(calls).toBe(4);
 });

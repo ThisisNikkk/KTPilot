@@ -80,6 +80,7 @@ export default function Dashboard({
   account,
 }: Props) {
   const [items, setItems] = useState(initial);
+  const [chooseRepository, setChooseRepository] = useState(false);
   const [connection, setConnection] = useState<Draft>();
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
@@ -96,8 +97,13 @@ export default function Dashboard({
           new URLSearchParams(location.search).get("review");
         if (id) {
           const found = initial.find((i) => i.id === id);
-          if (found) setConnection(found);
-          else setError("GitHub authorization failed. Try connecting again.");
+          if (found) {
+            const params = new URLSearchParams(location.search);
+            setChooseRepository(
+              params.get("github") === id && params.get("choose") === "1",
+            );
+            setConnection(found);
+          } else setError("GitHub authorization failed. Try connecting again.");
           history.replaceState(history.state, "", "/projects");
         }
       }
@@ -319,9 +325,11 @@ export default function Dashboard({
       </main>
       {connection && (
         <Picker
+          chooseRepository={chooseRepository}
           item={connection}
           live={!!owner}
           close={() => {
+            setChooseRepository(false);
             setConnection(undefined);
             opener.current?.focus();
           }}

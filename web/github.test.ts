@@ -131,7 +131,7 @@ test("GitHub authorization is session-bound, checks installation access and pins
     model.mockReset();
     fetcher.mockClear();
     vi.stubEnv("GITHUB_APP_CLIENT_SECRET", "fixture-secret");
-    const start = await get("start=" + draft.id);
+    const start = await get("start=" + draft.id + "&choose=1");
     expect(start.status).toBe(302);
     const redirect = new URL(start.headers.get("location")!);
     expect(redirect.hostname).toBe("github.com");
@@ -142,9 +142,16 @@ test("GitHub authorization is session-bound, checks installation access and pins
     await get(query);
     expect(fetcher).not.toHaveBeenCalled();
     fetcher.mockResolvedValueOnce(
-      Response.json({ access_token: "test-token" }),
+      Response.json({
+        access_token: "test-token",
+        expires_in: 60,
+        refresh_token: "fixture-refresh",
+        refresh_token_expires_in: 3600,
+      }),
     );
-    await get(query);
+    expect
+      .soft((await get(query)).headers.get("location"))
+      .toBe(origin + "/projects?github=" + draft.id + "&choose=1");
     await get(query);
     expect(fetcher).toHaveBeenCalledTimes(1);
     const repo = {
@@ -184,6 +191,30 @@ test("GitHub authorization is session-bound, checks installation access and pins
     expect((await post({ ...pin, sha: "b".repeat(40) })).ok).toBe(false);
     branches();
     expect((await post(pin)).ok).toBe(true);
+    fetcher
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(
+        Response.json({
+          access_token: "recovered",
+          expires_in: 60,
+          refresh_token: "rotated-refresh",
+          refresh_token_expires_in: 3600,
+        }),
+      );
+    access();
+    expect((await (await post()).json()).repos).toEqual([repo]);
+    expect(fetcher.mock.calls.at(-1)?.[1].headers.Authorization).toBe(
+      "Bearer recovered",
+    );
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 61000);
+    fetcher.mockResolvedValueOnce(
+      Response.json({
+        access_token: "rotated",
+        expires_in: 3600,
+        refresh_token: "next",
+        refresh_token_expires_in: 7200,
+      }),
+    );
     access();
     const changed = "b".repeat(40);
     fetcher.mockResolvedValueOnce(
@@ -195,6 +226,17 @@ test("GitHub authorization is session-bound, checks installation access and pins
       branch: "fake",
       sha: changed,
     });
+    clock.mockRestore();
+    expect(fetcher.mock.calls.at(-1)?.[1].headers.Authorization).toBe(
+      "Bearer rotated",
+    );
+    expect(
+      fetcher.mock.calls.some(
+        ([url, opts]) =>
+          String(url).endsWith("/access_token") &&
+          opts.body.get("refresh_token") === "fixture-refresh",
+      ),
+    ).toBe(true);
     expect
       .soft(await check.json())
       .toMatchObject({ revision: { head: changed, status: "changed" } });
@@ -430,6 +472,31 @@ test("standalone Groq tokens never reach the shared provider", async () => {
       "alice",
     );
     expect(model.mock.calls.at(-1)?.[0]).not.toContain(token);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("configured local grants survive module restart encrypted and session scoped", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-grant-"));
+  try {
+    vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "local.sqlite"));
+    vi.stubEnv("KTPILOT_GRANT_KEY", "a".repeat(64));
+    const grants = await import("./app/projects/github/grants");
+    await grants.saveGrant("restart", {
+      token: "fixture-token",
+      expires: Date.now() + 60000,
+    });
+    vi.resetModules();
+    const fresh = await import("./app/projects/github/grants");
+    expect((await fresh.readGrant("restart"))?.token).toBe("fixture-token");
+    expect(await fresh.readGrant("other")).toBeUndefined();
+    expect(
+      (await import("node:fs"))
+        .readFileSync(join(dir, "local.sqlite"))
+        .includes("fixture-token"),
+    ).toBe(false);
   } finally {
     vi.unstubAllEnvs();
     rmSync(dir, { recursive: true, force: true });

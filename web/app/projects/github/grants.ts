@@ -9,7 +9,9 @@ import { database, hosted } from "../database";
 type Grant = {
   expires: number;
   token?: string;
-  pending?: { state: string; verifier: string; id: string };
+  refresh?: string;
+  accessUntil?: number;
+  pending?: { state: string; verifier: string; id: string; choose?: boolean };
 };
 const local = new Map<string, Grant>();
 const digest = (session: string) =>
@@ -21,7 +23,7 @@ function secret() {
   return Buffer.from(key, "hex");
 }
 export async function saveGrant(session: string, grant: Grant) {
-  if (!hosted()) {
+  if (!hosted() && !process.env.KTPILOT_GRANT_KEY) {
     local.set(session, grant);
     return;
   }
@@ -47,7 +49,7 @@ export async function saveGrant(session: string, grant: Grant) {
   });
 }
 export async function readGrant(session: string): Promise<Grant | undefined> {
-  if (!hosted()) {
+  if (!hosted() && !process.env.KTPILOT_GRANT_KEY) {
     for (const [k, g] of local) if (g.expires <= Date.now()) local.delete(k);
     return local.get(session);
   }
@@ -75,7 +77,7 @@ export async function readGrant(session: string): Promise<Grant | undefined> {
   return grant.expires > Date.now() ? grant : undefined;
 }
 export async function clearGrant(session: string) {
-  if (!hosted()) {
+  if (!hosted() && !process.env.KTPILOT_GRANT_KEY) {
     local.delete(session);
     return;
   }

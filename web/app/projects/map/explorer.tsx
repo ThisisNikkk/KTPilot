@@ -8,6 +8,8 @@ import {
   Search,
   Copy,
   ChevronLeft,
+  Unplug,
+  RefreshCw,
   ZoomIn,
   ZoomOut,
   Maximize2,
@@ -50,6 +52,7 @@ type Data = {
     questions: Question[];
   }[];
 };
+class ConnectionRequired extends Error {}
 async function post(url: string, data: object) {
   const res = await fetch(url, {
     method: "POST",
@@ -58,22 +61,26 @@ async function post(url: string, data: object) {
   });
   const result = await res.json();
   if (result.authorize)
-    throw Error("Reconnect GitHub from View connection, then return here.");
+    throw new ConnectionRequired("Reconnect GitHub to load this map.");
   if (!res.ok) throw Error(result.error || "Could not load this map.");
   return result;
 }
 export default function Explorer({
+  questionsOnly,
   id,
   modern,
 }: {
+  questionsOnly: boolean;
   id: string;
   modern: boolean;
 }) {
   const [data, set] = useState<Data>(),
     [error, fail] = useState(""),
     [busy, work] = useState("Opening project…");
+  const [reconnect, setReconnect] = useState(false);
   const started = useRef(false);
   async function load(rebuild = false) {
+    setReconnect(false);
     fail("");
     work("Opening project…");
     try {
@@ -92,7 +99,7 @@ export default function Explorer({
         }
       }
       set(current);
-      if (!current.graph || rebuild) {
+      if (!questionsOnly && (!current.graph || rebuild)) {
         work("Tracing imports, routes and calls at the saved commit…");
         await post("/projects/github", {
           id,
@@ -106,6 +113,7 @@ export default function Explorer({
         set(current);
       }
     } catch (e) {
+      setReconnect(e instanceof ConnectionRequired);
       fail(e instanceof Error ? e.message : "Could not open this project.");
     } finally {
       work("");
@@ -117,6 +125,76 @@ export default function Explorer({
       void load();
     }
   }, []);
+  if (questionsOnly) {
+    const questions = data?.review?.questions?.length
+      ? data.review.questions
+      : (data?.interviews[0]?.questions ?? []);
+    return (
+      <div className="repoMap studio">
+        <header>
+          <a href={"/projects/map?id=" + encodeURIComponent(id)}>
+            <ChevronLeft size={16} />
+            Feature map
+          </a>
+          <b>{data?.name}</b>
+          <a href="/projects">My Projects</a>
+        </header>
+        <section className="projectQuestions">
+          <h1>Project questions</h1>
+          {busy ? (
+            <p role="status">Loading questions…</p>
+          ) : error || !data ? (
+            <div role="alert">
+              Couldn’t load questions.{" "}
+              <button onClick={() => load()}>Retry</button>
+            </div>
+          ) : (
+            <>
+              <code>
+                {data.pin.repo} · {data.pin.branch} · {data.pin.sha.slice(0, 8)}
+              </code>
+              {questions.length ? (
+                <ol>
+                  {questions.map((q, i) => (
+                    <li key={i}>
+                      <small>
+                        {q.priority} priority · {q.feature}
+                      </small>
+                      <h2>{q.question}</h2>
+                      <p>{q.reason}</p>
+                      <a href={sourceLink(data.pin, q.path, q.line)}>
+                        {q.path}:{q.line} <ArrowUpRight size={15} />
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <article>
+                  <MessagesSquare size={34} />
+                  <h2>No questions yet</h2>
+                  <p>
+                    Review the selected files and generate questions for this
+                    revision. You can edit them before starting the interview.
+                  </p>
+                </article>
+              )}
+              {data.interviews.map((item) => (
+                <a key={item.id} href={"/projects/interview?id=" + item.id}>
+                  Open interview · {item.answered}/{item.total} answered
+                </a>
+              ))}
+              <a
+                className="questionAction"
+                href={"/projects?review=" + encodeURIComponent(id)}
+              >
+                Review files and questions <ArrowUpRight size={16} />
+              </a>
+            </>
+          )}
+        </section>
+      </div>
+    );
+  }
   const g = data?.graph;
   return (
     <div className={modern ? "repoMap studio" : "repoMap"}>
@@ -137,29 +215,82 @@ export default function Explorer({
           )}
         </header>
       )}
-      {busy && <p role="status">{busy}</p>}
-      {error && (
-        <p role="alert">
-          {error} <button onClick={() => load(true)}>Retry</button>
-        </p>
+      {!g?.nodes.length ? (
+        <div className="mapRecovery">
+          <section role={error ? "alert" : "status"}>
+            <div className="recoveryMark" aria-hidden="true">
+              {reconnect ? <Unplug size={30} /> : <Network size={30} />}
+            </div>
+            <small>Feature map</small>
+            <h1>
+              {busy
+                ? "Opening feature map"
+                : reconnect
+                  ? "Reconnect GitHub"
+                  : error
+                    ? "Feature map unavailable"
+                    : "No files to map"}
+            </h1>
+            <p>
+              {busy ||
+                (reconnect
+                  ? "KTPilot needs GitHub access to read this repository. Open the connection settings, reconnect GitHub, then return to the map."
+                  : error
+                    ? "We couldn’t load the map. Try again, or return to My Projects to check the repository connection."
+                    : "The current selection has no supported files. Choose source files in project review to build a map.")}
+            </p>
+            {data && (
+              <code>
+                {data.pin.repo} · {data.pin.branch} · {data.pin.sha.slice(0, 8)}
+              </code>
+            )}
+            {!busy && (
+              <div className="recoveryActions">
+                {reconnect && (
+                  <a href={"/projects?github=" + encodeURIComponent(id)}>
+                    View connection <ArrowUpRight size={17} />
+                  </a>
+                )}
+                {error ? (
+                  <button onClick={() => load(true)}>
+                    <RefreshCw size={16} /> Retry
+                  </button>
+                ) : (
+                  <a href={"/projects?review=" + encodeURIComponent(id)}>
+                    Review files <ArrowUpRight size={17} />
+                  </a>
+                )}
+                {error && !reconnect && <a href="/projects">My Projects</a>}
+              </div>
+            )}
+          </section>
+        </div>
+      ) : (
+        data && (
+          <>
+            {busy && <p role="status">{busy}</p>}
+            {error && (
+              <div role="alert">
+                {error}{" "}
+                {reconnect && (
+                  <a href={"/projects?github=" + encodeURIComponent(id)}>
+                    View connection
+                  </a>
+                )}{" "}
+                <button onClick={() => load(true)}>Retry</button>
+              </div>
+            )}
+            <Board
+              key={data.pin.sha}
+              modern={modern}
+              data={data}
+              g={g}
+              refresh={() => load(true)}
+              busy={!!busy}
+            />
+          </>
+        )
       )}
-      {data &&
-        g &&
-        (g.nodes.length ? (
-          <Board
-            key={data.pin.sha}
-            modern={modern}
-            data={data}
-            g={g}
-            refresh={() => load(true)}
-            busy={!!busy}
-          />
-        ) : (
-          <p>
-            No safe supported files in this selection. Change files from Review
-            & interview.
-          </p>
-        ))}
     </div>
   );
 }
@@ -429,7 +560,7 @@ function Board({
               <BookOpen size={16} />
               Handover
             </a>
-            <a href={"/projects?review=" + data.id}>
+            <a href={"/projects/map?id=" + data.id + "&view=questions"}>
               <MessagesSquare size={16} />
               Questions
             </a>
@@ -875,7 +1006,9 @@ function Board({
             <button
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(mapBrief(pin, node, g, knowledge, questions));
+                  await navigator.clipboard.writeText(
+                    mapBrief(pin, node, g, knowledge, questions),
+                  );
                   notify("Copied Markdown brief");
                 } catch {
                   notify("Clipboard unavailable");
