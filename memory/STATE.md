@@ -1,4 +1,8 @@
-# Current state · 24 December 2026
+# Current state · 29 December 2026
+
+The [hosted app](../HOSTING.md) is live at code revision d3ac834. The [challenge checkpoint](../evidence/2026-12-29-challenge.md) records current proof and gaps. Next verify an approved decision through Codex and a tested change. No final submission.
+
+## Historical milestones · starting 24 December 2026
 
 **Active project: KTPilot AI.** The builder selected [guided KT through Codex MCP](../MVP.md) for the solo Build with Codex challenge. [Day 1](../evidence/2026-12-22.md) has a runnable Python exercise with seven passing tests. Week 1 is in progress. Live Codex retrieved synthetic context. A read-only sample explorer is available. No user study, release or submission yet.
 
@@ -73,3 +77,35 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 28 Dec 2026 · Phase 10 local demo verified. All ten transfer phases implemented locally. [Presenter guide](../DEMO.md) and [verification](../evidence/2026-12-28-demo.md). Live provider, multi-account and deployment checks remain outside this rehearsal.
 28 Dec 2026 · Local live routes passed with two temporary Clerk users. Hosted migration and rollout pending. [Connected checks](../evidence/2026-12-28-connected.md).
 28 Dec 2026 · [Hosted demo](https://ktpilot.vercel.app) running with private PostgreSQL storage and development Clerk. [Checks and limits](../evidence/2026-12-28-hosting.md).
+28 Dec 2026 · Live GitHub private branch picker verified through Vercel and Clerk development. Release 86f50bd CI succeeded. [Evidence](../evidence/2026-12-28-hosting.md).
+28 Dec 2026 · Use Clerk account controls and My Projects across Home and Security, retaining guest and keyless navigation. Verified locally, deployment deferred. [Checks](../evidence/2026-12-28-navigation.md).
+28 Dec 2026 · [Connected maps](../evidence/2026-12-28-map.md) and simplified draft controls are local only. The existing portfolio draft has a verified map and unapproved Groq overview. No project questions or publications yet. Hosted rollout awaits review and the additional web/map.sql tables.
+28 Dec 2026 · Local desktop draft rows have more space for repository actions.
+28 Dec 2026 · Signed-in local dashboard shows the account menu without Onboarding.
+28 Dec 2026 · Local dashboard hides both interview sample shortcuts for signed-in users.
+28 Dec 2026 · Sample projects are guest-only on the local dashboard.
+28 Dec 2026 · Local My Projects excludes the private demo assignments.
+28 Dec 2026 · Local draft cards explain map, repository and edit actions.
+28 Dec 2026 · Connected feature map version 2 available locally via version=2. Original remains default.
+
+29 Dec 2026 · V2 is now the local Feature Map default. Hosted rollout remains pending.
+
+29 Dec 2026 · Feature Map copies a structured Markdown brief locally. The saved excerpt remains limited to eight lines. [Checks](../evidence/2026-12-29-context.md).
+
+29 Dec 2026 · [Production](https://ktpilot.vercel.app/projects) now includes connected maps, Markdown briefs and 80% zoom. Supabase migration applied. Signed-out checks passed. Signed-in production map verification and GitHub CI outstanding.
+
+29 Dec 2026 · Local unavailable map UI verified with synthetic browser responses. Production remains f2c1922.
+
+29 Dec 2026 · Local 3218 now has direct Questions and encrypted grant renewal. Existing missing grants need reconnection. Live token rotation unverified.
+
+29 Dec 2026 · Local 3218 includes repository picker resume and one renewal attempt on early 401. Live in-app session needs authorization.
+
+29 Dec 2026 · GitHub returned automatically in the in-app session. Verified searchable repository list locally. No pin changed.
+
+29 Dec 2026 · Production fbc8786 verified twice with the signed-in repository picker. GitHub push and Actions not run.
+
+29 Dec 2026 · Production 2d52d50 recovers GitHub access for Feature Map. Signed-in rebuild and signed-out denial verified. [Release checks](../evidence/2026-12-29-map-renewal.md). No GitHub push or Actions run.
+
+29 Dec 2026 · Handover renewal b6f2b12 is live and verified on Vercel. [Checks](../evidence/2026-12-29-handover-refresh.md).
+
+29 Dec 2026 · Shared GitHub read recovery d3ac834 live on Vercel. [Checks](../evidence/2026-12-29-shared-refresh.md).

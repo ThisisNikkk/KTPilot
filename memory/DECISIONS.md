@@ -121,3 +121,33 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 28 Dec 2026 · Use fictional Orders for the public rehearsal. Distinguish private dispatch practice from prepared pricing publications. Use the scripted comparison and historical local replay to respect the no-Codex requirement. [Demo](../DEMO.md).
 28 Dec 2026 · Builder chose Vercel and separate Supabase storage for the full app. Keep workstation data local. [Connected checks](../evidence/2026-12-28-connected.md).
 28 Dec 2026 · Use restricted Supabase pooler credentials, encrypted session grants and database-backed account reservations across instances. Retain SQLite locally. Manual Vercel deployments from clean web trees. [Hosting](../HOSTING.md).
+28 Dec 2026 · Keep both exact callback URLs. Validate private GitHub access through metadata only. [Evidence](../evidence/2026-12-28-hosting.md).
+28 Dec 2026 · Use Clerk account controls and My Projects across Home and Security, retaining guest and keyless navigation. Verified locally, deployment deferred. [Checks](../evidence/2026-12-28-navigation.md).
+28 Dec 2026 · Connected drafts lead to a revision-pinned static file map. Keep publication tools inside the workspace. Keep review and graph storage owner-scoped, avoid syncing uploads or added context, and require opt-in for expiring read-only context grants. Reuse unchanged blob evidence only for identical file selections.
+28 Dec 2026 · Size desktop draft actions to their contents and preserve the mobile stack.
+28 Dec 2026 · Show the dashboard Onboarding shortcut only to guests.
+28 Dec 2026 · Hide the empty KT interviews heading for signed-in users until an interview is available.
+28 Dec 2026 · Keep demo projects separate from signed-in project assignments.
+28 Dec 2026 · Keep private workspace test grants independent of the project dashboard.
+28 Dec 2026 · Give the map visual priority for connected owners and group editing with the project name.
+28 Dec 2026 · Share the saved graph across map designs and preserve the selected file on version switches.
+
+29 Dec 2026 · Builder selected V2. Only version=1 opts into the original layout.
+
+29 Dec 2026 · Format mapped evidence locally without a model call. Keep suggested checks separate from observed code and approved decisions. Do not infer business purpose from a component name.
+
+29 Dec 2026 · Default graph zoom 80%. Remove V1 from the toolbar. Keep explicit legacy links compatible. Use project knowledge for Handover and project review for Questions.
+
+29 Dec 2026 · Direct GitHub authorization failures to the existing project connection dialog. Keep a loaded graph visible during rebuild failures.
+
+29 Dec 2026 · Renew GitHub credentials on demand for the same Clerk session. Preserve saved revision. Local encrypted persistence requires a private grant key.
+
+29 Dec 2026 · Preserve explicit repository change intent through GitHub authorization. Do not reuse grants from other sessions or silently change the pin.
+
+29 Dec 2026 · Share one renewal across rejected map reads, isolate OAuth attempts by session and state, and resume the map once. Keep authorization failures distinct from permission or network failures. Never change the pin to recover access.
+
+29 Dec 2026 · Handover checks share one renewal across repository and branch reads. Resume once on the same project after GitHub authorization. Leave the saved revision unchanged and stop on cancellation or repeated rejection.
+
+29 Dec 2026 · Centralize recovery at authenticated GitHub reads. Share one renewal across concurrent reads in a request. Keep anonymous requests separate. Never retry writes, approvals or AI calls as part of credential recovery.
+
+29 Dec 2026 · Preserve the original architecture and targets alongside actual deployment and evidence. Distinguish sample Codex retrieval, hosted access and a verified code change. Human review caught an incorrect generated filename before approval.

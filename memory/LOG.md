@@ -84,3 +84,37 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 28 Dec 2026 · Reconciled Phase 9 results. Added a linked offline Orders tour and rehearsed it in Chrome against development and production servers. [Phase 10 results](../evidence/2026-12-28-demo.md).
 28 Dec 2026 · Verified public GitHub, development Clerk sessions and limited live Groq with synthetic data. [Connected checks](../evidence/2026-12-28-connected.md).
 28 Dec 2026 · Deployed the reviewed web tree and validated synthetic accounts, public GitHub, shared Groq and draft isolation on Vercel. [Release](../evidence/2026-12-28-hosting.md).
+28 Dec 2026 · Reconciled previous authorization handoff. Verified the private GitHub callback and cleaned up the empty test draft. [Follow-up](../evidence/2026-12-28-hosting.md).
+28 Dec 2026 · Use Clerk account controls and My Projects across Home and Security, retaining guest and keyless navigation. Verified locally, deployment deferred. [Checks](../evidence/2026-12-28-navigation.md).
+28 Dec 2026 · Verified the prior local navigation work, mapped the existing connected draft, prepared an unapproved overview via the quota-limited Groq route logic, and removed the draft-row publication shortcut on request. [Local checks](../evidence/2026-12-28-map.md).
+28 Dec 2026 · Rebalanced the local desktop draft row. Chrome layout check and build passed.
+28 Dec 2026 · Hid dashboard Onboarding for signed-in accounts locally. All 41 web tests passed.
+28 Dec 2026 · Guest-only interview samples verified with 42 web tests and local build.
+28 Dec 2026 · Hid signed-in Sample projects locally. 43 web tests and build passed.
+28 Dec 2026 · Removed demo assignments from My Projects locally. 44 tests and build passed.
+28 Dec 2026 · Redesigned draft actions locally. 44 web tests, responsive Chrome check and build passed.
+28 Dec 2026 · Built and verified alternate map navigation and inspector for comparison. Local only.
+
+29 Dec 2026 · Made V2 the default in both map rendering paths and checked file selection across layout switches. [Evidence](../evidence/2026-12-29-map.md).
+
+29 Dec 2026 · Replaced raw clipboard text with a per-file Markdown brief, checked the portfolio example and refreshed the read-only preview. [Evidence](../evidence/2026-12-29-context.md).
+
+29 Dec 2026 · Deployed f2c1922 to Vercel, confirmed alias and signed-out map protection. [Release checks](../evidence/2026-12-29-release.md).
+
+29 Dec 2026 · [Local map recovery](../evidence/2026-12-29-recovery.md) distinguishes GitHub access from empty selections and load failures.
+
+29 Dec 2026 · [Local Questions and GitHub renewal](../evidence/2026-12-29-renew.md) tested with fixtures. Signed-in empty state verified.
+
+29 Dec 2026 · [Repository picker](../evidence/2026-12-29-picker.md) retry and authorization return tested locally.
+
+29 Dec 2026 · Verified live local GitHub callback to Choose repository with the existing repository listed.
+
+29 Dec 2026 · [Vercel release](../evidence/2026-12-29-picker-release.md) includes recovery, questions and GitHub renewal. Live picker verified twice.
+
+29 Dec 2026 · [Feature Map automatic access recovery](../evidence/2026-12-29-map-renewal.md) deployed to Vercel. Rebuilt the signed-in map at the saved commit without a reconnect prompt. Simulated invalid tokens and cancellation in regression tests.
+
+29 Dec 2026 · [Handover renewal](../evidence/2026-12-29-handover-refresh.md) passed isolated checks and live comparison. No live grant revoked.
+
+29 Dec 2026 · [Shared refresh](../evidence/2026-12-29-shared-refresh.md) deployed. Verified live file list, picker, branches, map and Handover. No production AI calls.
+
+29 Dec 2026 · Builder authorized the filename correction and overview approval. Six draft questions verified on the separate page. [Challenge checkpoint](../evidence/2026-12-29-challenge.md) reconciles earlier release notes and outstanding proof.

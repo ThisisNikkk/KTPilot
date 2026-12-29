@@ -1,5 +1,20 @@
 # KTPilot system design
 
+## Deployed system · 29 December 2026
+
+The [hosted application](HOSTING.md) runs Next.js on Vercel. Its server routes use Clerk identity and project ownership or scoped invitations to access Supabase Postgres. The Python service below runs separately for the controlled samples. The diagram under Boundaries records the original proposal.
+
+| Path | What crosses the boundary | Failure behavior |
+|---|---|---|
+| GitHub App → Next.js | The owner selects a repository, branch and commit. Encrypted grants belong to one signed-in session. | Rejected authenticated reads share one renewal per request. A retry cannot move the saved pin or repeat an AI call. Public previews omit credentials. |
+| Selected files → review | Static links and excerpts carry a revision. Confirmed AI analysis uses server-side Groq. | The owner can correct the overview. Approval enables draft questions. It grants no authority to publish answers. |
+| Interview → Handover | Reviewed, published answers become project knowledge. Branch comparisons record drift separately. | Stale answers stay out of current guidance. A failed check preserves the last observation. |
+| Published knowledge → client | The optional [map context endpoint](web/app/projects/map/context/route.ts) checks a revocable grant for a project and revision. | A mismatched grant is denied. The client must be configured separately. |
+
+The [local MCP comparison](evidence/2026-12-23.md#phase-3--live-codex-comparison) used synthetic checkouts. The [challenge checkpoint](evidence/2026-12-29-challenge.md) lists the remaining proof for the connected path.
+
+## Original design · 23 December
+
 23 December 2026 · Proposed implementation of the [hackathon MVP](MVP.md) · [Database design](DATABASE.md)
 
 **Outcome.** A checkout maintainer can trace a proposed change back to a specific handover answer. KTPilot reads and explains. Codex can edit the separate sample checkout only under the developer's control. The [current database-backed prototype](BACKEND.md) implements a subset. The protocol examples below are illustrative.

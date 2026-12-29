@@ -1,0 +1,11 @@
+# 29 Dec 2026 · Feature Map access recovery
+
+Previous response verified the live saved map after the picker worked. Builder requested automatic recovery for connected maps. Acceptance — renew rejected tree and parallel file reads once, preserve the saved pin, return to the same map after session authorization and stop on denial. No credential use for public reads.
+Red — web vitest run map-auth.test.ts failed four tests. Tree returned Cannot read this revision, file reads failed, repeated 401 lacked an authorization signal and starting OAuth removed active access. npm run e2e -- map.spec.ts -g "missing map session" timed out waiting for Shop on the reconnect screen.
+
+Green — vitest run map-auth.test.ts github.test.ts passed 8. Automatic approval review initially blocked Chrome due to usage limits. After the builder requested continuation, npm run e2e -- map.spec.ts passed all 3, including mocked session recovery, selected file and rebuild. Approval succeeded on the new run.
+
+Release checks — scoped Vitest rerun passed all 8 including two pending authorization attempts. Clean npm ci, 49 web unit tests, production build with TypeScript and 38 Chrome cases passed including cancellation. pip check, Ruff, mypy, pytest 96 plus 13 subtests, unittest 10, CLI 1 then 0, backend.integration and backend.web_integration passed. Reviewed five staged files. Diff checks passed. All 109 source files matched the index after line ending normalization. Release 2d52d50 matched the clean test archive byte for byte. No GitHub push or Actions run.
+Used PowerShell, Git, Vitest, Playwright, Vercel CLI and disposable PostgreSQL. GPT-6 Codex, effort and token count unavailable. No live project model calls. The repeated 401 and canceled OAuth paths used simulated responses.
+
+Vercel CLI deployed 2d52d50 to https://ktpilot.vercel.app. In the signed-in production browser the map loaded, then Rebuild map progressed from opening the project through tracing imports to a graph at 80% zoom with unchanged counts and saved revision. No reconnect prompt appeared. No live token expiry was forced and no grant was revoked. Node requests without cookies returned 200 for /demo and /sign-in and 403 for /projects/map/api with a fictional project ID. Signed-in synthetic tests ran in isolation. No synthetic production login was used.

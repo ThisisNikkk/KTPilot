@@ -1,0 +1,6 @@
+29 Dec 2026 — Renew a rejected branch read once, resume the same handover after authorization and stop on denial.
+Red — npx --offline vitest run map-auth.test.ts failed both new branch and callback assertions. npm run e2e -- knowledge.spec.ts failed waiting for automatic handover authorization, two passed.
+
+Green — same commands passed 6 unit cases and 3 browser cases. The signed-in fixture follows a simulated return, a second rejection stops and manual retry succeeds. Prior live check matched the saved branch but did not test expiry. Builder requested parity with the map and production verification. GPT-6 Codex, effort and token usage unavailable. PowerShell, Git, Vitest, Playwright, Python and Vercel CLI. No live model calls. Git index required elevated access. Reviewed five staged files and diff check passed. Committed b6f2b12 locally. Clean npm ci and 51 tests passed. pip check, Ruff, mypy, pytest, 10 unittest cases and CLI exits 1 then 0 passed.
+
+Build with TypeScript, 38 Chrome cases, backend.integration and backend.web_integration passed. Vercel CLI confirmed production alias ktpilot.vercel.app. Public demo and sign-in returned 200, signed-out revision POST returned 401. In-app browser comparison advanced from 19:53 to 20:06 and matched the saved commit without prompting. Expiry simulated only. No push or GitHub Actions run.

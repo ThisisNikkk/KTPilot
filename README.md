@@ -1,5 +1,7 @@
 # KTPilot AI
 
+[Challenge progress](evidence/2026-12-29-challenge.md) · [Deployed system](ARCHITECTURE.md) · [Remaining milestones](ROADMAP.md)
+
 **Bring handover decisions into Codex when a developer needs them.**
 
 The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through guided KT and a feature map to a cited MCP response. The MCP demo uses real Codex sessions and synthetic evidence. The original SQLite CLI remains an independent rehearsal.
@@ -167,3 +169,19 @@ This version supports the pinned flat Python bundle, direct or aliased imports, 
 Use the [database-backed MCP setup](BACKEND.md) and ask get_task_context for `Change coupon_discount` or `Change cart_items`. A grounded Orders reply includes `feature_flow`. Its revision identifies the static five-file demo. The separate knowledge_revision identifies the granted single-file checkout. Both use the same pinned pricing content. Treat the wider graph as inferred.
 
 The impact object traces incoming calls and separates direct, indirect and conditional callers. A live route takes precedence over a guarded one. Exact symbols drive selection, with pricing-topic fallbacks. Node knowledge lists reference approved source IDs in the parent result. Links use reviewed pricing line anchors and the original synthetic hold. Unmapped evidence stays at feature level. Reports, blocked requests and the offline MCP rehearsal have no overlay.
+
+## Connected feature maps
+
+From My Projects, open **Feature map** on a pinned draft. The graph centers on one file. Select a direct neighbor or use List and search to move elsewhere. Impact follows static links in either direction. Inspect Relationship evidence to check the original line at the pinned commit.
+
+The map covers up to 120 eligible files. JavaScript and TypeScript use syntax trees. Python and Java import hints are approximate. SQL and documentation excerpts do not establish runtime behavior. Rebuilding the same selection can reuse identical Git blobs. Files removed from the selection can also appear in the change list. KT priorities use the number of potential dependents. This measure alone cannot establish business importance.
+
+The owner can create or revoke a 30-minute read-only bearer token in Progress. The JSON-RPC endpoint at /projects/map/context supports initialize, notifications/initialized, tools/list and tools/call. Its get_task_context tool accepts project, revision and task. It returns up to five current published records with sources and potential dependent paths. Keep the token private. Creating a new token invalidates the old one. No client is connected automatically.
+
+SQLite creates local tables on demand. Hosted installations require [the additional tables](web/map.sql) after the base schema and before deploying the routes. No hosted change is needed for local review.
+
+Feature Map opens at 80% zoom. Handover opens the published knowledge page for the project. Questions opens saved project questions without fetching repository files. Review and interview setup are separate actions. File-specific questions remain in the inspector.
+
+**Copy context** copies a local Markdown brief for the selected file. It includes pinned excerpts, static usage, simple defaults visible in function parameters, up to 20 paths in each direction, linked questions, and suggested checks. Only current approved notes for that file and repository revision are eligible. A changed or missing branch suppresses those notes. Review code and decisions before sharing the clipboard with any external tool.
+
+If a map needs GitHub access, KTPilot tries to restore it and returns to the same project and file. GitHub may ask you to sign in or approve access. A failed rebuild leaves the saved graph available. See [GitHub access](INGESTION.md).

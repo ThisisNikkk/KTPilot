@@ -1,5 +1,14 @@
 # KTPilot AI · Four-week build plan
 
+## Challenge checkpoint · 29 December 2026
+
+The schedule below is the original target. See [current architecture](ARCHITECTURE.md) and the [evidence and gaps](evidence/2026-12-29-challenge.md). The team has reached parts of Week 3 early. The highest priority is closing the loop from one approved decision to a verified Codex change.
+
+1. **Demonstrate evidence retrieval.** Use the fictional Orders checkout. Capture the same approved source ID in the web view and a fresh Codex tool call. Preserve both plans with identical task, revision and settings. Include a denied or stale case. Keep the earlier [comparison](evidence/2026-12-23.md) as the baseline.
+2. **Prove the change.** Resolve the half-cent rule with the owner before implementing rounding. Review the proposed diff, get approval, and record the fixed checks for rounding, existing totals and disabled coupons. Keep Reports isolated.
+3. **Rehearse by 10 January.** Time the 90-second story, verify clean reset and keyboard navigation, and distinguish live steps from the [offline tour](DEMO.md). Test hosted client access separately before claiming parity with the sample.
+4. **Prepare the 17 January candidate.** Record a named code review, CI run, clean installation and versioned fallback. Assemble the eight-stage evidence file, confirm the organiser deadline and upload rules, then leave submission to the builder.
+
 **Goal for 17 January 2027:** show a 90-second [handover-to-Codex demo](MVP.md) with a real MCP call and a verified change.
 
 Dates are in India time. Work starts 22 December 2026. The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) allows one month from the 20 December workshop. Treat 20 January as an estimate until the organiser confirms the cutoff. Aim to finish on 17 January and keep 18–19 January available for recovery. Dates below are targets. Actual results belong in the [log](memory/LOG.md).

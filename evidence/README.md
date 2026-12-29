@@ -1,5 +1,7 @@
 # KTPilot AI · Codex Evidence Pack
 
+[29 December challenge checkpoint and release history](2026-12-29-challenge.md)
+
 [MVP decision](2026-12-23.md) · [Day 1 record](2026-12-22.md) · [Decisions](../memory/DECISIONS.md) · [Commit history](https://github.com/ThisisNikkk/ktpilot/commits/main/)
 
 The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) and [submission form](https://docs.google.com/forms/d/e/1FAIpQLScmhNGybHj5MBDIqfYy_u_bZWBR7xec9_VbiInaSVbRYESVjg/viewform) guide the eight stages. The form check on 22 December indicated a single file up to 10 MB. Recheck before packaging. Keep account details and raw sessions private.
@@ -12,8 +14,8 @@ The [challenge](https://www.geeksforgeeks.org/build-with-codex-access-code) and 
 | Test | Started | [Evaluation scenarios](2026-12-23-evaluation.md) · [Hosted publisher](2026-12-23-live-publisher.md) · [Three MCP checks](../tests/test_mcp_server.py), [seven baseline tests](../tests/test_ktpilot.py) and [run results](2026-12-22.md) |
 | Review | Pending | Named diff, reproduced findings, decisions and retest |
 | Document | Started | [Quick start](../README.md) and [contributor guide](../AGENTS.md) |
-| Ship | Pending | Tested release, setup and public link |
-| Automate | Python CI verified | [First passing run](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) · [CI test-first record and verification](2026-12-23-ci.md) |
+| Ship | Web app deployed | [Hosted demo](https://ktpilot.vercel.app/demo) · [Setup](../HOSTING.md) · Final candidate pending |
+| Automate | Python and web CI verified at 86f50bd | [Hosted release checks](2026-12-28-hosting.md) · [First passing run](https://github.com/ThisisNikkk/KTPilot/actions/runs/51288285020) · [CI test-first record and verification](2026-12-23-ci.md) |
 
 Record every material change with its date, short prompt excerpt, response summary, observed model and usage, decision, source change, expected and actual results, limitations and next action. Preserve actual failures. A deliberately wrong answer in a rehearsal is a test case, not a development bug.
 [Multilingual and hosted evaluation](2026-12-23-language.md)
@@ -61,3 +63,25 @@ Record every material change with its date, short prompt excerpt, response summa
 [28 Dec · Phase 10 demo and validation](2026-12-28-demo.md)
 [28 Dec · Connected validation](2026-12-28-connected.md)
 [28 Dec · Vercel and Supabase](2026-12-28-hosting.md)
+[28 Dec · Local account navigation](2026-12-28-navigation.md)
+[28 Dec · Connected feature maps and project navigation](2026-12-28-map.md)
+
+[29 Dec · Feature Map default](2026-12-29-map.md)
+
+[29 Dec · Feature Map clipboard brief](2026-12-29-context.md)
+
+[29 Dec · Feature Map release](2026-12-29-release.md)
+
+[29 Dec · Local map recovery](2026-12-29-recovery.md)
+
+[29 Dec · Questions and GitHub renewal](2026-12-29-renew.md)
+
+[29 Dec · Repository picker](2026-12-29-picker.md)
+
+[29 Dec · Vercel picker release](2026-12-29-picker-release.md)
+
+[29 Dec · Automatic Feature Map access](2026-12-29-map-renewal.md)
+
+[29 Dec · Handover GitHub refresh](2026-12-29-handover-refresh.md)
+
+[29 Dec · Shared GitHub refresh](2026-12-29-shared-refresh.md)
