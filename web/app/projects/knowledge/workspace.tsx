@@ -129,7 +129,25 @@ export default function Workspace({ scope }: { scope?: Scope }) {
   useEffect(() => {
     void load();
   }, []);
-  async function checkBranch() {
+  useEffect(() => {
+    if (!kb?.projectId || !scope) return;
+    const url = new URL(location.href);
+    const result = url.searchParams.get("handoverAuth");
+    if (!result || url.searchParams.get("project") !== kb.projectId) return;
+    url.searchParams.delete("handoverAuth");
+    history.replaceState(history.state, "", url);
+    if (result === "return")
+      void run("Checking the saved GitHub branch…", () => checkBranch(true));
+    else {
+      setReconnect(true);
+      fail(
+        "GitHub authorization was cancelled or failed. Your saved knowledge is still available.",
+      );
+    }
+  }, [kb?.projectId]);
+  const authorize = (id: string) =>
+    "/projects/github?start=" + encodeURIComponent(id) + "&handover=1";
+  async function checkBranch(resumed = false) {
     if (!kb) return;
     answer(undefined);
     if (!scope) {
@@ -158,6 +176,10 @@ export default function Workspace({ scope }: { scope?: Scope }) {
     });
     const result = await response.json();
     if (result.authorize) {
+      if (!resumed) {
+        location.replace(authorize(kb.projectId));
+        return;
+      }
       setReconnect(true);
       throw Error(
         "GitHub access is required to check this branch. Your saved knowledge is still available.",
@@ -280,11 +302,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
           <p role="alert">
             {error}{" "}
             {reconnect && kb?.projectId && (
-              <a
-                href={
-                  "/projects/github?start=" + encodeURIComponent(kb.projectId)
-                }
-              >
+              <a href={authorize(kb.projectId)}>
                 <u>Reconnect GitHub</u>
               </a>
             )}

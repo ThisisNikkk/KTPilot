@@ -149,12 +149,15 @@ test("signed-in workspace tailors a local review and keeps responses off the net
     const data = route.request().postDataJSON();
     requests.push(JSON.stringify(data));
     expect(data).toEqual({ id: "fixture", checkRevision: true });
-    if (requests.filter((x) => x.includes("checkRevision")).length === 1)
+    if (requests.filter((x) => x.includes("checkRevision")).length <= 2)
       return route.fulfill({ json: { authorize: true } });
     checked = true;
     return route.fulfill({ json: { revision: { status: "changed" } } });
   });
   test.setTimeout(60000);
+  await page.route("**/projects/github?start=fixture&handover=1", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<body>GitHub</body>" }),
+  );
   await page.goto("http://fixture.test/");
   await page.addScriptTag({ content: bundle[0].output[0].code });
   await page.getByText("Optional Groq scenarios").click({ timeout: 5000 });
@@ -171,9 +174,15 @@ test("signed-in workspace tailors a local review and keeps responses off the net
     page.getByRole("region", { name: "Suggested review" }),
   ).toContainText("No exceptions are documented.");
   await page.getByRole("button", { name: "Check GitHub revision" }).click();
+  await expect(page).toHaveURL(/handover=1/);
+  await page.goto("http://fixture.test/");
+  await page.evaluate(() =>
+    history.replaceState(null, "", "/?handoverAuth=return&project=fixture"),
+  );
+  await page.addScriptTag({ content: bundle[0].output[0].code });
   await expect(
     page.getByRole("link", { name: "Reconnect GitHub" }),
-  ).toHaveAttribute("href", "/projects/github?start=fixture");
+  ).toHaveAttribute("href", "/projects/github?start=fixture&handover=1");
   await page.getByRole("button", { name: "Check GitHub revision" }).click();
   await expect(page.getByText(/Branch has changed/)).toBeVisible();
   await expect(page.getByLabel("Your approach")).toHaveCount(0);

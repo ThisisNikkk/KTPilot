@@ -16,6 +16,7 @@ type Grant = {
     verifier: string;
     id: string;
     choose?: boolean;
+    handover?: boolean;
     map?: { file?: string; legacy: boolean; rebuild: boolean };
   };
 };

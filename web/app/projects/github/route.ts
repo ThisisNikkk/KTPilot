@@ -72,6 +72,7 @@ export async function GET(request: Request) {
         state,
         verifier,
         id: start,
+        handover: query.get("handover") === "1",
         choose: query.get("choose") === "1",
         map:
           query.get("map") === "1"
@@ -105,6 +106,16 @@ export async function GET(request: Request) {
   if (!pending || pending.state !== state) return back("failed");
   await clearGrant(exchange);
   const finish = (ok: boolean) => {
+    if (pending.handover)
+      return Response.redirect(
+        app.origin +
+          "/projects/knowledge?" +
+          new URLSearchParams({
+            project: pending.id,
+            handoverAuth: ok ? "return" : "failed",
+          }),
+        302,
+      );
     if (!pending.map)
       return back(
         ok
@@ -597,11 +608,15 @@ export async function POST(request: Request) {
       return json({ files });
     }
     if (!token) return json({ authorize: true });
-    const branches = await pages(
-      "/repos/" + selected.full_name + "/branches",
-      token,
-      branch,
-    );
+    const listBranches = (credential: string) =>
+      pages("/repos/" + selected.full_name + "/branches", credential, branch);
+    const used = token;
+    const branches = await listBranches(used).catch(async (error) => {
+      if (!checking || !(error instanceof GitHubUnauthorized)) throw error;
+      const next = await renew(used);
+      if (!next || next === used) throw error;
+      return listBranches(next);
+    });
     if (savedPin)
       return json({
         revision: await saveObservation(

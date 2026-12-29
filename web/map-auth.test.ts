@@ -76,7 +76,7 @@ function map(publicPreview = false) {
     }),
   );
 }
-function fixture(fail: "tree" | "files" | "always" | "public") {
+function fixture(fail: "branch" | "tree" | "files" | "always" | "public") {
   let rotations = 0;
   vi.stubGlobal("fetch", async (target: string, init: RequestInit) => {
     if (target.endsWith("/access_token")) {
@@ -96,6 +96,10 @@ function fixture(fail: "tree" | "files" | "always" | "public") {
           { id: 1, full_name: pin.repo, default_branch: "main", private: true },
         ],
       });
+    if (fail === "branch" && target.includes("/branches?"))
+      return auth === "Bearer old"
+        ? new Response(null, { status: 401 })
+        : Response.json([{ name: "main", commit: { sha: pin.sha } }]);
     expect(target).toContain(pin.sha);
     const tree = target.includes("/git/trees/");
     if (
@@ -176,4 +180,28 @@ test("map callback restores the file, keeps access during authorization and retu
     file: "src/a.ts",
   });
   expect((await readGrant(key))?.token).toBe("fresh");
+});
+test("handover retries rejected branch access once", async () => {
+  const rotations = fixture("branch");
+  const result = await POST(
+    new Request(url, {
+      method: "POST",
+      headers: { origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ id, checkRevision: true }),
+    }),
+  );
+  expect((await result.json()).revision?.head).toBe(pin.sha);
+  expect(rotations()).toBe(1);
+});
+test("handover returns on denied authorization", async () => {
+  const start = await GET(new Request(url + "?start=" + id + "&handover=1"));
+  const state = new URL(start.headers.get("location")!).searchParams.get(
+    "state",
+  );
+  const denied = await GET(
+    new Request(url + "?state=" + state + "&error=access_denied"),
+  );
+  expect(denied.headers.get("location")).toBe(
+    origin + "/projects/knowledge?project=" + id + "&handoverAuth=failed",
+  );
 });
