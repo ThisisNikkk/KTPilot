@@ -43,7 +43,7 @@ async function session() {
   const { userId, sessionId } = await auth();
   if (!userId || !sessionId) return;
   const key = JSON.stringify([userId, sessionId]);
-  return { key, userId, grant: await readGrant(key) };
+  return { key, userId };
 }
 async function owns(user: string, id: string) {
   const data = await loadProjects();
@@ -65,12 +65,22 @@ export async function GET(request: Request) {
   if (start && (await owns(user.userId, start))) {
     const state = random(),
       verifier = random();
-    await saveGrant(user.key, {
+    // A pending exchange must not replace working access in another tab.
+    const file = query.get("file");
+    await saveGrant(user.key + ":oauth:" + state, {
       pending: {
         state,
         verifier,
         id: start,
         choose: query.get("choose") === "1",
+        map:
+          query.get("map") === "1"
+            ? {
+                file: file && file.length <= 1024 ? file : undefined,
+                legacy: query.get("version") === "1",
+                rebuild: query.get("rebuild") === "1",
+              }
+            : undefined,
       },
       expires: Date.now() + 600000,
     });
@@ -86,13 +96,32 @@ export async function GET(request: Request) {
       302,
     );
   }
-  const pending = user.grant?.pending;
   const back = (result: string) =>
     Response.redirect(app.origin + "/projects?github=" + result, 302);
-  if (!pending || pending.state !== query.get("state")) return back("failed");
-  await clearGrant(user.key);
+  const state = query.get("state");
+  if (!state || !/^[a-zA-Z0-9_-]{43}$/.test(state)) return back("failed");
+  const exchange = user.key + ":oauth:" + state;
+  const pending = (await readGrant(exchange))?.pending;
+  if (!pending || pending.state !== state) return back("failed");
+  await clearGrant(exchange);
+  const finish = (ok: boolean) => {
+    if (!pending.map)
+      return back(
+        ok
+          ? encodeURIComponent(pending.id) + (pending.choose ? "&choose=1" : "")
+          : "failed",
+      );
+    const { file, legacy, rebuild } = pending.map;
+    const params = new URLSearchParams({
+      id: pending.id,
+      mapAuth: ok ? (rebuild ? "rebuild" : "return") : "failed",
+    });
+    if (legacy) params.set("version", "1");
+    if (file) params.set("file", file);
+    return Response.redirect(app.origin + "/projects/map?" + params, 302);
+  };
   const code = query.get("code");
-  if (!code) return back("failed");
+  if (!code) return finish(false);
   try {
     const res = await fetch("https://github.com/login/oauth/access_token", {
       method: "POST",
@@ -108,13 +137,11 @@ export async function GET(request: Request) {
         code_verifier: pending.verifier,
       }),
     });
-    if (!res.ok) return back("failed");
+    if (!res.ok) return finish(false);
     await saveGrant(user.key, credentials(await res.json()));
-    return back(
-      encodeURIComponent(pending.id) + (pending.choose ? "&choose=1" : ""),
-    );
+    return finish(true);
   } catch {
-    return back("failed");
+    return finish(false);
   }
 }
 
@@ -356,9 +383,34 @@ export async function POST(request: Request) {
       502,
     );
   }
-  const headers: Record<string, string> = token
-    ? { Authorization: "Bearer " + token }
-    : {};
+  // One renewal budget for the entire request, including concurrent file reads.
+  let renewal: Promise<string | undefined> | undefined;
+  const renew = (rejected: string) => {
+    if (!app || anonymous) throw new GitHubUnauthorized();
+    return (renewal ??= access(user.key, app, rejected));
+  };
+  const readSource = async (url: string, raw = false) => {
+    const read = (credential?: string) => {
+      const headers: Record<string, string> = {};
+      if (credential) headers.Authorization = "Bearer " + credential;
+      if (raw) headers.Accept = "application/vnd.github.raw+json";
+      return fetch(url, {
+        headers,
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
+      });
+    };
+    const used = token;
+    const result = await read(used);
+    if (result.status !== 401 || !used || input.map !== true) return result;
+    const next = await renew(used);
+    if (!next || next === used) throw new GitHubUnauthorized();
+    token = next;
+    const retry = await read(next);
+    if (retry.status === 401) throw new GitHubUnauthorized();
+    return retry;
+  };
   try {
     let selected: Pick<z.infer<typeof repository>, "full_name" | "private">;
     if (anonymous) {
@@ -377,11 +429,10 @@ export async function POST(request: Request) {
         repos = await repositories(token);
       } catch (error) {
         if (!(error instanceof GitHubUnauthorized)) throw error;
-        const renewed = await access(user.key, app, token);
+        const renewed = await renew(token);
         if (!renewed || renewed === token)
           return json({ authorize: true, install });
         token = renewed;
-        headers.Authorization = "Bearer " + token;
         repos = await repositories(token);
       }
       if (!input.repo) return json({ repos, install });
@@ -408,18 +459,12 @@ export async function POST(request: Request) {
         saved.branch !== input.branch
       )
         return json({ error: "Reload the saved connection." }, 403);
-      const response = await fetch(
+      const response = await readSource(
         "https://api.github.com/repos/" +
           saved.repo +
           "/git/trees/" +
           saved.sha +
           "?recursive=1",
-        {
-          headers,
-          redirect: "error",
-          cache: "no-store",
-          signal: AbortSignal.timeout(15000),
-        },
       );
       if (!response.ok)
         return json({ error: "Cannot read this revision." }, 502);
@@ -479,15 +524,7 @@ export async function POST(request: Request) {
                 path.split("/").map(encodeURIComponent).join("/") +
                 "?ref=" +
                 saved.sha;
-              const raw = await fetch(url, {
-                headers: {
-                  ...headers,
-                  Accept: "application/vnd.github.raw+json",
-                },
-                cache: "no-store",
-                redirect: "error",
-                signal: AbortSignal.timeout(15000),
-              });
+              const raw = await readSource(url, true);
               if (!raw.ok) throw Error("Read failed");
               const text = await raw.text();
               if (text.length > 512000) throw Error("Oversized");

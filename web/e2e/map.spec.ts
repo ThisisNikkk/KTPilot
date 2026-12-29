@@ -232,7 +232,8 @@ test("map recovery distinguishes GitHub, empty selection and temporary failure",
             : { error: "Service unavailable" },
     });
   });
-  await page.goto("/projects/map?id=" + id);
+  // A second authorization request on callback must stop here instead of looping.
+  await page.goto("/projects/map?id=" + id + "&mapAuth=return");
   const panel = page.getByRole("alert");
   await expect(
     panel.getByRole("heading", { name: "Reconnect GitHub" }),
@@ -264,4 +265,114 @@ test("map recovery distinguishes GitHub, empty selection and temporary failure",
   await expect(
     page.getByRole("link", { name: "Review files" }),
   ).toHaveAttribute("href", "/projects?review=" + id);
+});
+test("a missing map session resumes once through GitHub and loads the same file", async ({
+  page,
+}) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const pin = { repo: "demo/shop", sha: "a".repeat(40), branch: "main" };
+  const path = "src/a.ts";
+  const route = "/projects/map?id=" + id + "&file=src%2Fa.ts";
+  let connected = false,
+    builds = 0,
+    redirects = 0;
+  await page.route("**/projects/map/api", (r) =>
+    r.fulfill({
+      json: {
+        id,
+        pin,
+        name: "Shop",
+        review: { questions: [] },
+        knowledge: { records: [] },
+        interviews: [],
+        used: 0,
+        graph: builds
+          ? {
+              nodes: [
+                {
+                  path,
+                  title: "File",
+                  line: 1,
+                  code: "export const x=1;",
+                  symbols: [],
+                  kind: "Module",
+                  hash: "a",
+                  operations: [],
+                  external: [],
+                },
+              ],
+              edges: [],
+              skipped: 0,
+              unresolved: 0,
+            }
+          : undefined,
+      },
+    }),
+  );
+  await page.route("**/projects/github", (r) => {
+    expect(r.request().postDataJSON()).toMatchObject({
+      id,
+      ...pin,
+      tree: true,
+      map: true,
+    });
+    if (!connected) return r.fulfill({ json: { authorize: true } });
+    builds++;
+    return r.fulfill({ json: { mapped: 1 } });
+  });
+  await page.route("**/projects/github?**", (r) => {
+    const params = new URL(r.request().url()).searchParams;
+    expect(params.get("start")).toBe(id);
+    expect(params.get("map")).toBe("1");
+    expect(params.get("file")).toBe(path);
+    redirects++;
+    connected = true;
+    return r.fulfill({
+      status: 302,
+      headers: {
+        location: route + "&mapAuth=" + (builds ? "rebuild" : "return"),
+      },
+    });
+  });
+  await page.goto(route);
+  await expect(page.getByRole("heading", { name: "Shop" })).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.getByRole("button", { name: path })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Shop" })).toBeVisible();
+  expect(builds).toBe(1);
+  expect(redirects).toBe(1);
+  connected = false;
+  await page.getByLabel("Project options").click();
+  await page.getByRole("button", { name: "Rebuild map" }).click();
+  await expect.poll(() => builds).toBe(2);
+  await expect(page.getByRole("heading", { name: "Shop" })).toBeVisible();
+  expect(redirects).toBe(2);
+});
+
+test("a cancelled map authorization pauses without restarting GitHub", async ({
+  page,
+}) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const pin = { repo: "demo/shop", sha: "a".repeat(40), branch: "main" };
+  let requests = 0;
+  await page.route("**/projects/map/api", (r) =>
+    r.fulfill({
+      json: { id, pin, name: "Shop", review: { questions: [] }, used: 0 },
+    }),
+  );
+  await page.route("**/projects/github*", (r) => {
+    requests++;
+    return r.fulfill({ json: { authorize: true } });
+  });
+  await page.goto("/projects/map?id=" + id + "&mapAuth=failed");
+  await expect(
+    page.getByRole("button", { name: "Reconnect GitHub" }),
+  ).toBeVisible();
+  expect(requests).toBe(0);
+  await expect(page).not.toHaveURL(/mapAuth/);
 });

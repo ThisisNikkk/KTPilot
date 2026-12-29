@@ -79,7 +79,16 @@ export default function Explorer({
     [busy, work] = useState("Opening project…");
   const [reconnect, setReconnect] = useState(false);
   const started = useRef(false);
-  async function load(rebuild = false) {
+  function authorizeMap(rebuild: boolean) {
+    const params = new URLSearchParams({ start: id, map: "1" });
+    const file = new URLSearchParams(location.search).get("file");
+    if (file) params.set("file", file);
+    if (!modern) params.set("version", "1");
+    if (rebuild) params.set("rebuild", "1");
+    location.replace("/projects/github?" + params);
+  }
+  async function load(rebuild = false, authResult: string | null = null) {
+    let redirecting = false;
     setReconnect(false);
     fail("");
     work("Opening project…");
@@ -99,15 +108,30 @@ export default function Explorer({
         }
       }
       set(current);
+      if (authResult === "failed")
+        throw new ConnectionRequired("GitHub authorization was not completed.");
       if (!questionsOnly && (!current.graph || rebuild)) {
         work("Tracing imports, routes and calls at the saved commit…");
-        await post("/projects/github", {
-          id,
-          ...current.pin,
-          tree: true,
-          map: true,
-          paths: current.paths?.length ? current.paths : undefined,
-        });
+        try {
+          await post("/projects/github", {
+            id,
+            ...current.pin,
+            tree: true,
+            map: true,
+            paths: current.paths?.length ? current.paths : undefined,
+          });
+        } catch (error) {
+          if (
+            !(error instanceof ConnectionRequired) ||
+            authResult ||
+            current.pin.publicPreview
+          )
+            throw error;
+          work("Restoring GitHub access…");
+          authorizeMap(rebuild);
+          redirecting = true;
+          return;
+        }
         const next = await read();
         current = { ...next, review: next.review ?? current.review };
         set(current);
@@ -116,13 +140,19 @@ export default function Explorer({
       setReconnect(e instanceof ConnectionRequired);
       fail(e instanceof Error ? e.message : "Could not open this project.");
     } finally {
-      work("");
+      if (!redirecting) work("");
     }
   }
   useEffect(() => {
     if (!started.current) {
       started.current = true;
-      void load();
+      const url = new URL(location.href);
+      const result = url.searchParams.get("mapAuth");
+      if (result) {
+        url.searchParams.delete("mapAuth");
+        history.replaceState(history.state, "", url);
+      }
+      void load(result === "rebuild", result);
     }
   }, []);
   if (questionsOnly) {
@@ -234,7 +264,7 @@ export default function Explorer({
             <p>
               {busy ||
                 (reconnect
-                  ? "KTPilot needs GitHub access to read this repository. Open the connection settings, reconnect GitHub, then return to the map."
+                  ? "GitHub access couldn’t be restored automatically. Retry to authorize this repository and return here, or check the saved connection."
                   : error
                     ? "We couldn’t load the map. Try again, or return to My Projects to check the repository connection."
                     : "The current selection has no supported files. Choose source files in project review to build a map.")}
@@ -247,9 +277,9 @@ export default function Explorer({
             {!busy && (
               <div className="recoveryActions">
                 {reconnect && (
-                  <a href={"/projects?github=" + encodeURIComponent(id)}>
-                    View connection <ArrowUpRight size={17} />
-                  </a>
+                  <button onClick={() => authorizeMap(false)}>
+                    Reconnect GitHub <ArrowUpRight size={17} />
+                  </button>
                 )}
                 {error ? (
                   <button onClick={() => load(true)}>
@@ -258,6 +288,11 @@ export default function Explorer({
                 ) : (
                   <a href={"/projects?review=" + encodeURIComponent(id)}>
                     Review files <ArrowUpRight size={17} />
+                  </a>
+                )}
+                {reconnect && (
+                  <a href={"/projects?github=" + encodeURIComponent(id)}>
+                    View connection
                   </a>
                 )}
                 {error && !reconnect && <a href="/projects">My Projects</a>}
@@ -273,9 +308,9 @@ export default function Explorer({
               <div role="alert">
                 {error}{" "}
                 {reconnect && (
-                  <a href={"/projects?github=" + encodeURIComponent(id)}>
-                    View connection
-                  </a>
+                  <button onClick={() => authorizeMap(true)}>
+                    Reconnect GitHub
+                  </button>
                 )}{" "}
                 <button onClick={() => load(true)}>Retry</button>
               </div>

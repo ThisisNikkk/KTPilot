@@ -11,7 +11,13 @@ type Grant = {
   token?: string;
   refresh?: string;
   accessUntil?: number;
-  pending?: { state: string; verifier: string; id: string; choose?: boolean };
+  pending?: {
+    state: string;
+    verifier: string;
+    id: string;
+    choose?: boolean;
+    map?: { file?: string; legacy: boolean; rebuild: boolean };
+  };
 };
 const local = new Map<string, Grant>();
 const digest = (session: string) =>
