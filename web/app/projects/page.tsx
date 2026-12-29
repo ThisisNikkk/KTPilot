@@ -23,7 +23,6 @@ export default async function Projects() {
               owner={data.owner}
               initial={data.drafts}
               interviews={await listInterviews()}
-              projects={data.projects}
               account={<UserButton />}
             />
           </Session>

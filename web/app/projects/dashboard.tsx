@@ -7,6 +7,10 @@ import {
   Box,
   FileText,
   Pencil,
+  Folder,
+  GitBranch,
+  Network,
+  Settings2,
   Plus,
   X,
   Check,
@@ -87,7 +91,9 @@ export default function Dashboard({
     try {
       if (!owner) setItems(readPreview());
       else {
-        const id = new URLSearchParams(location.search).get("github");
+        const id =
+          new URLSearchParams(location.search).get("github") ||
+          new URLSearchParams(location.search).get("review");
         if (id) {
           const found = initial.find((i) => i.id === id);
           if (found) setConnection(found);
@@ -134,7 +140,7 @@ export default function Dashboard({
       <SkipLink />
       <div className="projectsHead">
         <Brand className="wordmark" />
-        <a href="/onboarding?choose=1">Onboarding</a>
+        {!owner && <a href="/onboarding?choose=1">Onboarding</a>}
         {account ?? (
           <a href="/sign-in">
             Sign in <ArrowUpRight size={16} />
@@ -164,7 +170,7 @@ export default function Dashboard({
         <div className="projectsList">
           {error && <p role="alert">{error}</p>}
           <div role="status">{message}</div>
-          <h2>KT interviews</h2>
+          {(!owner || interviews.length > 0) && <h2>KT interviews</h2>}
           {interviews.map((i) => (
             <div className="projectRow" key={i.id}>
               <FileText />
@@ -184,14 +190,16 @@ export default function Dashboard({
               </a>
             </div>
           ))}
-          <div className="sampleLinks">
-            <a href="/projects/interview?sample=orders">
-              <u>Try a sample interview</u>
-            </a>
-            <a href="/projects/knowledge?sample=orders">
-              <u>Explore published sample</u>
-            </a>
-          </div>
+          {!owner && (
+            <div className="sampleLinks">
+              <a href="/projects/interview?sample=orders">
+                <u>Try a sample interview</u>
+              </a>
+              <a href="/projects/knowledge?sample=orders">
+                <u>Explore published sample</u>
+              </a>
+            </div>
+          )}
           <h2>Project drafts</h2>
           {ready && !items.length && (
             <p className="emptyDraft">
@@ -200,42 +208,71 @@ export default function Dashboard({
             </p>
           )}
           {items.map((item) => (
-            <div className="projectRow" key={item.id}>
-              <FileText />
-              <div>
-                <strong>{item.name}</strong>
-                <small>{roles[item.role]}</small>
+            <article className="draftCard" key={item.id}>
+              <div className="draftHeading">
+                <div className="draftIdentity">
+                  <span>
+                    <Folder size={22} />
+                  </span>
+                  <div>
+                    <h3>{item.name}</h3>
+                    <small>{roles[item.role]}</small>
+                  </div>
+                </div>
+                {item.pin ? (
+                  <div className="draftRepo">
+                    <strong>{item.pin.repo}</strong>
+                    <small>
+                      <GitBranch size={15} /> {item.pin.branch}
+                    </small>
+                  </div>
+                ) : (
+                  <small className="draftRepo">No repository connected</small>
+                )}
+                <button
+                  className="draftEdit"
+                  onClick={(e) => open(e.currentTarget, item)}
+                >
+                  <Pencil size={15} aria-hidden="true" />
+                  Edit draft
+                </button>
               </div>
-              <div>
-                {item.pin?.repo ?? "Draft"}
-                <small>{item.pin?.branch ?? "Repository pending"}</small>
+              <div className="draftChoices">
                 {owner && item.pin && (
-                  <a href={"/projects/knowledge?project=" + item.id}>
-                    <u>Published knowledge</u>
+                  <a className="newDraft" href={"/projects/map?id=" + item.id}>
+                    <Network size={22} />
+                    <span>
+                      Feature map
+                      <small>Explore files, dependencies and impact</small>
+                    </span>
+                    <ArrowRight size={20} />
                   </a>
                 )}
-              </div>
-              <div className="repoActions">
                 <button
-                  className="newDraft"
+                  className={item.pin ? "draftSettings" : "newDraft"}
+                  aria-label={
+                    item.pin ? "View connection" : "Connect repository"
+                  }
+                  aria-describedby={"repo-help-" + item.id}
                   onClick={(e) => {
                     opener.current = e.currentTarget;
                     setMessage("");
                     setConnection(item);
                   }}
                 >
-                  {item.pin ? "View connection" : "Connect repository"}
-                </button>
-                <button
-                  className="editProject"
-                  aria-label="Edit draft"
-                  title="Edit draft"
-                  onClick={(e) => open(e.currentTarget, item)}
-                >
-                  <Pencil size={18} aria-hidden="true" />
+                  <Settings2 size={22} />
+                  <span>
+                    {item.pin ? "View connection" : "Connect repository"}
+                    <small id={"repo-help-" + item.id}>
+                      {item.pin
+                        ? "Review files or change the repository"
+                        : "Choose a GitHub repository and branch"}
+                    </small>
+                  </span>
+                  <ArrowRight size={20} />
                 </button>
               </div>
-            </div>
+            </article>
           ))}
           {projects.length > 0 && (
             <>
@@ -256,20 +293,28 @@ export default function Dashboard({
               ))}
             </>
           )}
-          <h2>Sample projects</h2>
-          {["orders", "reports"].map((name, i) => (
-            <a className="projectRow" key={name} href={"/demo?project=" + name}>
-              <Box />
-              <div>
-                <strong>{i ? "Reports" : "Orders"}</strong>
-                <small>{i ? "CSV export flow" : "Checkout flow"}</small>
-              </div>
-              <span>Fictional sample</span>
-              <span>
-                Explore <ArrowUpRight size={17} />
-              </span>
-            </a>
-          ))}
+          {!owner && (
+            <>
+              <h2>Sample projects</h2>
+              {["orders", "reports"].map((name, i) => (
+                <a
+                  className="projectRow"
+                  key={name}
+                  href={"/demo?project=" + name}
+                >
+                  <Box />
+                  <div>
+                    <strong>{i ? "Reports" : "Orders"}</strong>
+                    <small>{i ? "CSV export flow" : "Checkout flow"}</small>
+                  </div>
+                  <span>Fictional sample</span>
+                  <span>
+                    Explore <ArrowUpRight size={17} />
+                  </span>
+                </a>
+              ))}
+            </>
+          )}
         </div>
       </main>
       {connection && (

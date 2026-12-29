@@ -1,3 +1,4 @@
+import { feedback } from "../map/model";
 import { useState } from "react";
 import { labels, type Knowledge, type Scenario, type Entry } from "./model";
 
@@ -190,6 +191,12 @@ export function Practice({
             >
               <h3>Suggested review</h3>
               <p>{review[focus]}</p>
+              <p>
+                Terms to compare with your response (word match only) ·{" "}
+                {feedback(texts[index] ?? "", record.fields[focus]).join(
+                  ", ",
+                ) || "No additional terms"}
+              </p>
               <strong>{labels[focus]}</strong>
               <p>{record.fields[focus]}</p>
               {focus !== "decision" && (

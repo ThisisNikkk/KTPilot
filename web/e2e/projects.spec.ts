@@ -64,3 +64,38 @@ test("phone dashboard links to both samples and restores keyboard focus", async 
     page.getByRole("heading", { name: "CSV export flow" }),
   ).toBeVisible();
 });
+
+test("draft repository stays near the row center with room for actions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.setContent(
+    `<article class="draftCard" style="max-width:1140px">
+    <div class="draftHeading"><div class="draftIdentity">Portfolio</div>
+    <div class="draftRepo"><strong id="repo">example/portfolio-main</strong><small>main</small></div>
+    <button class="draftEdit">Edit draft</button></div>
+    <div class="draftChoices"><a class="newDraft">Feature map<small>Explore files, dependencies and impact</small></a>
+    <button class="draftSettings">View connection<small>Review files or change the repository</small></button></div></article>`,
+  );
+  await page.addStyleTag({ path: "app/projects/projects.css" });
+  const offset = await page.locator("#repo").evaluate((el) => {
+    const row = el.closest(".draftCard")!.getBoundingClientRect();
+    const repo = el.getBoundingClientRect();
+    return Math.abs((repo.left + repo.right - row.left - row.right) / 2);
+  });
+  expect(offset).toBeLessThan(60);
+  const positions = () =>
+    page
+      .locator(".draftChoices > *")
+      .evaluateAll((items) =>
+        items.map((el) => el.getBoundingClientRect().top),
+      );
+  const desktop = await positions();
+  expect(desktop[0]).toBe(desktop[1]);
+  await page.setViewportSize({ width: 320, height: 700 });
+  const phone = await positions();
+  expect(phone[1]).toBeGreaterThan(phone[0]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});

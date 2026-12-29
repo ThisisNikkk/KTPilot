@@ -56,7 +56,7 @@ async function discover(
     );
   return tree.parse(data).tree.filter((e) => e.type !== "tree");
 }
-function storage(key: string, value?: Snapshot) {
+export function storage(key: string, value?: Snapshot) {
   return new Promise<Snapshot | undefined>((resolve, reject) => {
     const open = indexedDB.open("ktpilot-inputs", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("inputs");
@@ -210,6 +210,23 @@ export function Inputs({
     await persistSnapshot({ ...selection, report: next });
   }
   async function persistSnapshot(snapshot: Snapshot) {
+    if (live && !snapshot.docs.length && !snapshot.context.trim()) {
+      const { previous, ...review } = snapshot.report ?? {
+        previous: undefined,
+      };
+      const response = await fetch("/projects/map/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          pin,
+          paths: snapshot.paths,
+          review: snapshot.report ? review : null,
+        }),
+      }).catch(() => null);
+      if (!response?.ok)
+        message("Saved in this browser only. Server sync unavailable.");
+    }
     await storage(key, snapshot);
     set(snapshot);
     showReview();
@@ -251,7 +268,23 @@ export function Inputs({
       path: e.path,
       reason: classify(e),
     }));
-    const saved = await storage(key);
+    let saved = await storage(key);
+    if (live && !saved && !auto) {
+      const remote = await fetch("/projects/map/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      if (remote?.review && remote.pin.sha === pin.sha)
+        saved = {
+          paths: remote.paths,
+          report: remote.review,
+          context: "",
+          docs: [],
+        };
+    }
     const available = new Set(
       files.filter((f) => allowed.includes(f.reason)).map((f) => f.path),
     );
@@ -466,6 +499,11 @@ export function Inputs({
               <h3 ref={result} tabIndex={-1}>
                 Review project understanding
               </h3>
+              {live && (
+                <a href={"/projects/map?id=" + id}>
+                  <u>Open feature map</u>
+                </a>
+              )}
               <p>
                 {!live && !pin.publicPreview
                   ? "Offline example"
@@ -799,6 +837,18 @@ export function Inputs({
                         .map((q) => (
                           <div key={q.question} className="sources">
                             <small>{q.priority} priority</small>
+                            {live && (
+                              <a
+                                href={
+                                  "/projects/map?id=" +
+                                  id +
+                                  "&file=" +
+                                  encodeURIComponent(q.path)
+                                }
+                              >
+                                View impact on feature map
+                              </a>
+                            )}
                             <strong>{q.question}</strong>
                             <p>{q.reason}</p>
                             <a

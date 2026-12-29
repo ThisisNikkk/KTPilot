@@ -18,6 +18,7 @@ def main() -> None:
         url = os.environ["KTPILOT_MIGRATION_URL"]
         with psycopg.connect(url) as conn:
             conn.execute(Path("web/hosted.sql").read_text(encoding="utf-8"))
+            conn.execute(Path("web/map.sql").read_text(encoding="utf-8"))
         # The integrity test deliberately tampers with a disposable publication.
         # Never use the production login or database for this test.
         subprocess.run(

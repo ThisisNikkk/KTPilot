@@ -1,6 +1,5 @@
-import { ClerkProvider } from "@clerk/nextjs";
-import Link from "next/link";
-import { Navigation } from "./site";
+import { AccountLinks } from "./account-links";
+import { Navigation, withSiteAccount } from "./site";
 import { Story } from "./story";
 import { orders } from "../sample.json";
 
@@ -103,20 +102,11 @@ export default function Home() {
       <section className="pair">
         <h2>Keep the next developer in the loop.</h2>
         <div>
-          <Link prefetch={true} className="action signal" href="/sign-up">
-            Get started
-          </Link>
+          <AccountLinks variant="footer" />
         </div>
       </section>
     </Story>
   );
 
-  return process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
-    process.env.CLERK_SECRET_KEY ? (
-    <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up">
-      {story}
-    </ClerkProvider>
-  ) : (
-    story
-  );
+  return withSiteAccount(story);
 }

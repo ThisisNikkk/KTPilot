@@ -1,4 +1,4 @@
-import { Navigation } from "../site";
+import { Navigation, withSiteAccount } from "../site";
 
 export const metadata = {
   title: "Security · KTPilot",
@@ -6,7 +6,7 @@ export const metadata = {
 };
 
 export default function Security() {
-  return (
+  return withSiteAccount(
     <div className="site">
       <div className="frame">
         <Navigation />
@@ -51,6 +51,6 @@ export default function Security() {
           </a>
         </main>
       </div>
-    </div>
+    </div>,
   );
 }

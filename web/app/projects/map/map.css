@@ -1,0 +1,355 @@
+.repoMap {
+  --orange: #ff600d;
+  background: #101011;
+  color: #fff;
+  font:
+    15px/1.45 "Geist Variable",
+    Arial,
+    sans-serif;
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+.repoMap * {
+  box-sizing: border-box;
+}
+.repoMap :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 9px;
+  text-align: left;
+}
+.repoMap :is(button, a):hover {
+  background: #8882;
+}
+.repoMap :focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+.repoMap header,
+.mapTools,
+.mapTitle,
+.mapBottom,
+.mapTabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.repoMap header {
+  border-bottom: 1px solid #333;
+  padding: 12px 2vw;
+}
+.repoMap header b {
+  margin-right: auto;
+  color: #ff995c;
+}
+.repoMap small {
+  font-size: 12px;
+  color: #aaa;
+}
+.repoMap main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 31vw, 560px);
+}
+.repoMap aside,
+.mapCanvas {
+  height: calc(100dvh - 68px);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mapCanvas {
+  background: radial-gradient(#ffffff22 1px, transparent 1px) 0 0/20px 20px;
+}
+.mapTitle,
+.mapTools,
+.mapBottom {
+  padding: 12px 22px;
+  background: #111e;
+  justify-content: space-between;
+}
+.mapTitle h1,
+.repoMap h2 {
+  margin: 4px 0;
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+.mapTitle button[aria-pressed="true"] {
+  background: white;
+  color: #111;
+}
+.mapTools label {
+  display: flex;
+  align-items: center;
+  border: 1px solid #444;
+  padding: 8px 12px;
+  border-radius: 7px;
+  gap: 8px;
+  max-width: 100%;
+}
+.mapTools input {
+  background: none;
+  border: 0;
+  color: white;
+  min-width: 0;
+  width: 210px;
+}
+.mapScroll,
+.mapDetails {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.mapScroll {
+  cursor: grab;
+}
+.mapTree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  padding: 30px 16px;
+  gap: 0;
+}
+.mapTree small {
+  margin: 12px;
+}
+.mapGroup {
+  display: flex;
+  position: relative;
+  width: 100%;
+  justify-content: space-around;
+}
+.mapColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  position: relative;
+}
+.mapColumn:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 42px 1px;
+  border-left: 1px solid #b86133;
+}
+.mapColumn button {
+  position: relative;
+}
+.mapColumn button:before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  width: 9px;
+  top: 50%;
+  border-top: 1px solid #b86133;
+}
+.mapColumn:after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 50%;
+  top: 0;
+  border-top: 1px solid #b86133;
+}
+.ancestors .mapColumn:before {
+  top: 42px;
+  bottom: 0;
+}
+.ancestors .mapColumn:after {
+  top: auto;
+  bottom: 0;
+}
+.mapColumn:has(button:only-child):before,
+.mapColumn:has(button:only-child):after,
+.mapColumn button:only-child:before {
+  display: none;
+}
+.ancestors .mapColumn {
+  justify-content: flex-end;
+}
+.mapGroup > svg {
+  position: absolute;
+  height: 55px;
+  width: 100%;
+  left: 0;
+  color: #b86133;
+}
+.ancestors {
+  padding-bottom: 55px;
+}
+.ancestors > svg {
+  bottom: 0;
+}
+.descendants {
+  padding-top: 55px;
+}
+.descendants > svg {
+  top: 0;
+}
+.repoMap .mapCard {
+  width: 202px;
+  min-height: 84px;
+  margin: 0 9px;
+  padding: 12px;
+  background: #232324;
+  border: 1px solid #505053;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.repoMap .mapCard:hover {
+  background: #323234;
+  border-color: var(--orange);
+}
+.mapCard span {
+  min-width: 0;
+}
+.mapCard :is(b, code, small) {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
+}
+.mapCard code {
+  font-size: 12px;
+}
+.mapCard svg {
+  color: #ff995c;
+  flex: none;
+}
+.repoMap .mapCard[aria-pressed="true"],
+.repoMap .mapFoot button {
+  background: var(--orange);
+  color: #141414;
+  border-color: var(--orange);
+}
+.mapCard[aria-pressed="true"] :is(svg, small) {
+  color: inherit;
+}
+.mapList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
+  gap: 14px;
+  padding: 22px;
+}
+.mapBottom {
+  justify-content: start;
+}
+.mapBottom small {
+  margin-left: auto;
+}
+.repoMap aside {
+  background: #fff;
+  color: #181818;
+  padding: 22px 18px 0;
+}
+.repoMap aside small {
+  color: #666;
+}
+.mapTabs {
+  margin: 14px 0 10px;
+  gap: 3px;
+  border-bottom: 1px solid #ddd;
+  font-size: 13px;
+}
+.mapTabs button {
+  border-radius: 0;
+  padding: 8px 6px;
+}
+.mapTabs button[aria-pressed="true"] {
+  box-shadow: inset 0 -3px var(--orange);
+}
+.mapDetails {
+  padding-right: 7px;
+}
+.mapDetails a {
+  color: #994009;
+  padding: 4px 0;
+  text-decoration: underline;
+}
+.mapDetails button {
+  display: flex;
+  justify-content: start;
+  width: 100%;
+}
+.mapDetails pre {
+  background: #181819;
+  color: #fff;
+  border-radius: 9px;
+  padding: 14px;
+  overflow: auto;
+  font: 13px/1.7 monospace;
+}
+.mapDetails article,
+.mapDetails details {
+  padding: 10px 0;
+  border-top: 1px solid #ddd;
+}
+.mapDetails summary {
+  cursor: pointer;
+}
+.mapDetails h3 {
+  font-size: 16px;
+  margin: 18px 0 6px;
+}
+.mapFoot {
+  border-top: 1px solid #ddd;
+  padding: 10px 0 16px;
+}
+.mapFoot button {
+  display: flex;
+  width: 100%;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.repoMap .mapFoot button:hover {
+  background: #ff8645;
+}
+.repoMap [role="alert"] {
+  padding: 10px;
+  background: #552c13;
+}
+@media (max-width: 860px) {
+  .repoMap main {
+    display: block;
+  }
+  .mapCanvas {
+    height: 68dvh;
+    min-height: 490px;
+  }
+  .repoMap aside {
+    height: auto;
+    min-height: 440px;
+  }
+  .mapTools,
+  .mapTitle,
+  .mapBottom {
+    padding: 8px 12px;
+  }
+  .mapDetails {
+    overflow: visible;
+  }
+  .mapTools label {
+    width: 100%;
+  }
+  .repoMap header {
+    font-size: 13px;
+  }
+  .repoMap .mapTabs button {
+    min-height: 42px;
+  }
+  .mapBottom small {
+    display: none;
+  }
+}

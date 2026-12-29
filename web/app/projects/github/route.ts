@@ -323,6 +323,15 @@ export async function POST(request: Request) {
       if (!response.ok)
         return json({ error: "Cannot read this revision." }, 502);
       const listing = await response.json();
+      if (input.map === true && input.paths === undefined) {
+        input.paths = tree
+          .parse(listing)
+          .tree.filter((e) =>
+            ["Source", "Dependencies", "Documentation"].includes(classify(e)),
+          )
+          .slice(0, 120)
+          .map((e) => e.path);
+      }
       if (input.paths === undefined)
         return json(
           input.visibility === true
@@ -332,7 +341,7 @@ export async function POST(request: Request) {
       const paths = z
         .array(z.string())
         .min(1)
-        .max(input.ai === true ? 120 : 40)
+        .max(input.ai === true || input.map === true ? 120 : 40)
         .parse(input.paths);
       const safe = new Set(
         tree
@@ -345,11 +354,23 @@ export async function POST(request: Request) {
         new Set(paths).size !== paths.length
       )
         return json({ error: "Review file selection." }, 400);
+      const { snapshot } = await import("../map/storage");
+      const previous =
+        input.map === true
+          ? await snapshot(user.userId, input.id, saved)
+          : null;
+      const { read, cached, edges } = previous
+        ? (await import("../map/extract")).plan(
+            previous.graph ?? previous.previous,
+            paths,
+            listing.tree,
+          )
+        : { read: paths, cached: [], edges: [] };
       const files = [];
-      for (let i = 0; i < paths.length; i += 5) {
+      for (let i = 0; i < read.length; i += 5) {
         files.push(
           ...(await Promise.all(
-            paths.slice(i, i + 5).map(async (path) => {
+            read.slice(i, i + 5).map(async (path) => {
               const url =
                 "https://api.github.com/repos/" +
                 saved.repo +
@@ -374,6 +395,13 @@ export async function POST(request: Request) {
           )),
         );
       }
+      if (input.map === true || (input.ai === true && input.kt === undefined)) {
+        const { extract } = await import("../map/extract");
+        const graph = extract(files, cached, edges);
+        if (!(await snapshot(user.userId, input.id, saved, { graph })))
+          return json({ error: "Revision changed." }, 409);
+        if (input.map === true) return json({ mapped: graph.nodes.length });
+      }
       if (input.ai === true) {
         try {
           const report =
@@ -396,6 +424,17 @@ export async function POST(request: Request) {
               },
               429,
             );
+          if ("questions" in report) {
+            const graph = (await snapshot(user.userId, input.id, saved))?.graph;
+            if (graph)
+              return json({
+                ...report,
+                questions: (await import("../map/model")).prioritize(
+                  report.questions,
+                  graph,
+                ),
+              });
+          }
           return json(report);
         } catch (error) {
           if (error instanceof Error && error.message === "Groq limit")

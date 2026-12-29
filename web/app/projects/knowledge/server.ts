@@ -185,25 +185,18 @@ export async function ask(
   }
   if (process.env.CI === "true" || !process.env.GROQ_API_KEY?.trim())
     return 503;
-  const terms = [
-    ...new Set(question.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []),
-  ];
-  const ranked = current
-    .map((record) => {
-      const text = [
-        record.feature,
-        record.question,
-        ...Object.values(record.fields),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return { record, score: terms.filter((t) => text.includes(t)).length };
-    })
-    .sort((a, b) => b.score - a.score);
+  const graph = kb.projectId
+    ? (
+        await (
+          await import("../map/storage")
+        ).snapshot(user, kb.projectId, kb.pin)
+      )?.graph
+    : undefined;
+  const ranked = (await import("../map/model")).rank(current, question, graph);
   const sources = [];
   const candidates: Entry[] = [];
   let size = 0;
-  for (const { record } of ranked) {
+  for (const record of ranked) {
     const { feature, question, fields } = record;
     if (
       [feature, question, ...Object.values(fields)].some((s) =>

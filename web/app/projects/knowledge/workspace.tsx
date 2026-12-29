@@ -259,10 +259,12 @@ export default function Workspace({ scope }: { scope?: Scope }) {
         </div>
         {!scope && (
           <p>
-            Ask “Can I enable coupons?” and compare the answer with your plan
-            in Reverse KT. Simulate a branch change to see when to recheck
-            the evidence.{" "}
-            <a href="/demo"><u>Inspect the checkout flow</u></a>
+            Ask “Can I enable coupons?” and compare the answer with your plan in
+            Reverse KT. Simulate a branch change to see when to recheck the
+            evidence.{" "}
+            <a href="/demo">
+              <u>Inspect the checkout flow</u>
+            </a>
           </p>
         )}
         <div role="status">{busy}</div>
@@ -489,6 +491,18 @@ export default function Workspace({ scope }: { scope?: Scope }) {
                       <pre>{r.quote}</pre>
                     </details>
                     <Source record={r} />
+                    {kb.projectId && r.pin.sha === kb.pin.sha && (
+                      <a
+                        href={
+                          "/projects/map?id=" +
+                          kb.projectId +
+                          "&file=" +
+                          encodeURIComponent(r.path)
+                        }
+                      >
+                        View impact on feature map
+                      </a>
+                    )}
                   </article>
                 ))}
               </>

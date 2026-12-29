@@ -1,0 +1,234 @@
+import "server-only";
+import ts from "typescript";
+import { posix } from "node:path";
+import { createHash } from "node:crypto";
+import { sensitive } from "../analysis";
+import type { Graph, Edge, Unit } from "./model";
+
+export function extract(
+  files: { path: string; text: string }[],
+  cached: Unit[] = [],
+  retained: Edge[] = [],
+): Graph {
+  const nodes = cached.slice(),
+    edges = retained.slice();
+  const valid = files.filter(
+    (f) =>
+      f.text.trim() &&
+      !sensitive.test(f.text) &&
+      !sensitive.test(f.path) &&
+      !/[\0\uFFFD]/.test(f.text) &&
+      /\.(?:[cm]?[jt]sx?|py|java|sql|html|css|json|md)$/i.test(f.path),
+  );
+  const paths = new Set([...valid, ...cached].map((f) => f.path));
+  let unresolved = cached.reduce((sum, n) => sum + (n.unresolved ?? 0), 0);
+  for (const { path, text } of valid) {
+    const before = unresolved;
+    const lines = text.split(/\r?\n/);
+    const symbols = new Map<string, number>(),
+      external = new Set<string>(),
+      links = new Map<string, string>(),
+      operations: Unit["operations"] = [];
+    const base = posix.dirname(path);
+    function link(
+      spec: string,
+      line: number,
+      names: string[],
+      kind = "imports",
+    ) {
+      const roots = spec.startsWith(".")
+        ? [posix.join(base, spec)]
+        : spec.startsWith("@/")
+          ? ["src/" + spec.slice(2), spec.slice(2)]
+          : [spec];
+      for (const root of roots) {
+        const stem = root.replace(/\.js$/, "");
+        const target = [
+          root,
+          ...[
+            ".tsx",
+            ".ts",
+            ".jsx",
+            ".js",
+            ".mjs",
+            ".py",
+            ".java",
+            "/index.ts",
+            "/index.tsx",
+            "/index.js",
+            "/__init__.py",
+          ].map((ext) => stem + ext),
+        ].find((p) => paths.has(p));
+        if (target && target !== path) {
+          edges.push({
+            from: path,
+            to: target,
+            line,
+            kind,
+            quote: lines[line - 1].slice(0, 240),
+          });
+          for (const n of names) links.set(n, target);
+          return;
+        }
+      }
+      if (/^(?:\.|@\/)/.test(spec)) unresolved++;
+      else external.add(spec);
+    }
+    if (/\.[cm]?[jt]sx?$/.test(path)) {
+      const file = ts.createSourceFile(
+        path,
+        text,
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const at = (node: ts.Node) =>
+        file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+      for (const s of file.statements) {
+        if (
+          ts.isImportDeclaration(s) &&
+          ts.isStringLiteral(s.moduleSpecifier)
+        ) {
+          const c = s.importClause,
+            b = c?.namedBindings;
+          const names = c?.name ? [c.name.text] : [];
+          if (b)
+            names.push(
+              ...(ts.isNamedImports(b)
+                ? b.elements.map((e) => e.name.text)
+                : [b.name.text]),
+            );
+          link(s.moduleSpecifier.text, at(s), names);
+        }
+        if (
+          ts.isExportDeclaration(s) &&
+          s.moduleSpecifier &&
+          ts.isStringLiteral(s.moduleSpecifier)
+        )
+          link(s.moduleSpecifier.text, at(s), [], "re-exports");
+        if ((ts.isFunctionDeclaration(s) || ts.isClassDeclaration(s)) && s.name)
+          symbols.set(s.name.text, at(s));
+        if (ts.isVariableStatement(s))
+          for (const d of s.declarationList.declarations)
+            if (ts.isIdentifier(d.name)) symbols.set(d.name.text, at(d));
+      }
+      function visit(n: ts.Node) {
+        const call = ts.isCallExpression(n),
+          jsx = ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n);
+        if (call || jsx) {
+          const expr = call ? n.expression : n.tagName,
+            name = expr.getText(file),
+            line = at(n),
+            target = links.get(name.split(".")[0]);
+          if (
+            call &&
+            ["require", "import"].includes(name) &&
+            n.arguments[0] &&
+            ts.isStringLiteral(n.arguments[0])
+          )
+            link(n.arguments[0].text, line, [], "loads");
+          if (
+            target &&
+            !edges.some(
+              (e) =>
+                e.from === path &&
+                e.to === target &&
+                e.kind === (call ? "calls" : "renders"),
+            )
+          )
+            edges.push({
+              from: path,
+              to: target,
+              line,
+              kind: call ? "calls" : "renders",
+              quote: lines[line - 1].slice(0, 240),
+            });
+          if (
+            call &&
+            /^(fetch|axios\.|db\.|prisma\.|supabase\.)/.test(name) &&
+            operations.length < 12
+          )
+            operations.push({
+              line,
+              text: lines[line - 1].trim().slice(0, 160),
+            });
+        }
+        ts.forEachChild(n, visit);
+      }
+      visit(file);
+    } else if (/\.(java|py)$/.test(path)) {
+      lines.forEach((s, i) => {
+        const m = s.match(/^\s*(?:async\s+)?(?:def|(?:public )?class)\s+(\w+)/);
+        if (m) symbols.set(m[1], i + 1);
+        const dep = s.match(/^\s*(?:from|import)\s+([\w.]+)/);
+        if (dep)
+          link(
+            dep[1].replace(/^\./, "./").replace(/(\w)\./g, "$1/"),
+            i + 1,
+            [],
+            "possible import",
+          );
+      });
+    }
+    const [first, line] = [...symbols].find(([name]) => /^[A-Z]/.test(name)) ??
+      [...symbols][0] ?? ["", 1];
+    const title = /\/page\.[jt]sx?$/.test(path)
+      ? "/" + base.replace(/^(src\/)?app\/?/, "")
+      : first || posix.basename(path);
+    const kind = /\/route\./.test(path)
+      ? "API route"
+      : /\/page\./.test(path)
+        ? "Page"
+        : /\/layout\./.test(path)
+          ? "Layout"
+          : /\/components\//.test(path)
+            ? "Component"
+            : /\/data\/|\.sql$/.test(path)
+              ? "Data"
+              : "Module";
+    nodes.push({
+      path,
+      title,
+      kind,
+      line,
+      code: lines
+        .slice(line - 1, line + 7)
+        .map((s) => s.slice(0, 180))
+        .join("\n"),
+      symbols: [...symbols.keys()].slice(0, 40),
+      external: [...external].slice(0, 30),
+      operations,
+      unresolved: unresolved - before,
+      hash: createHash("sha1")
+        .update("blob " + Buffer.byteLength(text) + "\0")
+        .update(text)
+        .digest("hex"),
+    });
+  }
+  return {
+    nodes,
+    edges: edges.filter((e) => paths.has(e.to)),
+    skipped: files.length - valid.length,
+    unresolved,
+  };
+}
+export function plan(
+  graph: Graph | undefined,
+  paths: string[],
+  listing: { path: string; sha?: string }[],
+) {
+  const empty = { read: paths, cached: [] as Unit[], edges: [] as Edge[] };
+  if (
+    !graph ||
+    graph.nodes.length !== paths.length ||
+    graph.nodes.some((n) => !paths.includes(n.path))
+  )
+    return empty;
+  const hashes = new Map(listing.map((x) => [x.path, x.sha]));
+  const cached = graph.nodes.filter((n) => hashes.get(n.path) === n.hash);
+  const kept = new Set(cached.map((n) => n.path));
+  return {
+    read: paths.filter((p) => !kept.has(p)),
+    cached,
+    edges: graph.edges.filter((e) => kept.has(e.from)),
+  };
+}
