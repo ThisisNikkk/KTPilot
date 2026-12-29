@@ -205,3 +205,57 @@ test("handover returns on denied authorization", async () => {
     origin + "/projects/knowledge?project=" + id + "&handoverAuth=failed",
   );
 });
+
+vi.mock("./app/projects/ai", () => ({
+  understand: vi.fn(async () => ({ findings: [] })),
+  generateQuestions: vi.fn(async () => ({ questions: [] })),
+}));
+test.each(["branch", "save", "review", "sources", "overview", "questions"])(
+  "shared recovery completes %s",
+  async (flow) => {
+    const { understand, generateQuestions } = await import("./app/projects/ai");
+    vi.clearAllMocks();
+    vi.stubEnv("CI", "false");
+    vi.stubEnv("GROQ_API_KEY", "fixture");
+    const branch = flow === "branch" || flow === "save";
+    const count = fixture(
+      branch ? "branch" : flow === "review" ? "tree" : "files",
+    );
+    const input = branch
+      ? flow === "save"
+        ? pin
+        : { repo: pin.repo }
+      : {
+          ...pin,
+          tree: true,
+          visibility: true,
+          paths: flow === "review" ? undefined : ["a.ts", "b.ts"],
+          ai: flow === "overview" || flow === "questions",
+          confirmed: true,
+          allowPrivate: true,
+          kt: flow === "questions" ? { approved: true } : undefined,
+        };
+    const result = await POST(
+      new Request(url, {
+        method: "POST",
+        headers: { origin, "Content-Type": "application/json" },
+        body: JSON.stringify({ id, ...input }),
+      }),
+    );
+    const data = await result.json();
+    const field = {
+      branch: "branches",
+      save: "pin",
+      review: "tree",
+      sources: "files",
+      overview: "findings",
+      questions: "questions",
+    }[flow]!;
+    expect(data).toHaveProperty(field);
+    expect(count()).toBe(1);
+    expect(understand).toHaveBeenCalledTimes(flow === "overview" ? 1 : 0);
+    expect(generateQuestions).toHaveBeenCalledTimes(
+      flow === "questions" ? 1 : 0,
+    );
+  },
+);

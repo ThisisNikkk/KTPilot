@@ -396,10 +396,22 @@ export async function POST(request: Request) {
   }
   // One renewal budget for the entire request, including concurrent file reads.
   let renewal: Promise<string | undefined> | undefined;
-  const renew = (rejected: string) => {
-    if (!app || anonymous) throw new GitHubUnauthorized();
-    return (renewal ??= access(user.key, app, rejected));
-  };
+  // Retry only authenticated GitHub reads. Writes and model calls stay outside.
+  async function authenticated<T>(
+    read: (credential: string) => Promise<T>,
+  ): Promise<T> {
+    const used = token;
+    if (!used || !app || anonymous || !user) throw new GitHubUnauthorized();
+    try {
+      return await read(used);
+    } catch (error) {
+      if (!(error instanceof GitHubUnauthorized)) throw error;
+      const next = await (renewal ??= access(user.key, app, used));
+      if (!next || next === used) throw error;
+      token = next;
+      return read(next);
+    }
+  }
   const readSource = async (url: string, raw = false) => {
     const read = (credential?: string) => {
       const headers: Record<string, string> = {};
@@ -412,15 +424,12 @@ export async function POST(request: Request) {
         signal: AbortSignal.timeout(15000),
       });
     };
-    const used = token;
-    const result = await read(used);
-    if (result.status !== 401 || !used || input.map !== true) return result;
-    const next = await renew(used);
-    if (!next || next === used) throw new GitHubUnauthorized();
-    token = next;
-    const retry = await read(next);
-    if (retry.status === 401) throw new GitHubUnauthorized();
-    return retry;
+    if (anonymous) return read();
+    return authenticated(async (credential) => {
+      const response = await read(credential);
+      if (response.status === 401) throw new GitHubUnauthorized();
+      return response;
+    });
   };
   try {
     let selected: Pick<z.infer<typeof repository>, "full_name" | "private">;
@@ -435,17 +444,7 @@ export async function POST(request: Request) {
         encodeURIComponent(app.slug) +
         "/installations/new";
       if (!token) return json({ authorize: true, install });
-      let repos;
-      try {
-        repos = await repositories(token);
-      } catch (error) {
-        if (!(error instanceof GitHubUnauthorized)) throw error;
-        const renewed = await renew(token);
-        if (!renewed || renewed === token)
-          return json({ authorize: true, install });
-        token = renewed;
-        repos = await repositories(token);
-      }
+      const repos = await authenticated(repositories);
       if (!input.repo) return json({ repos, install });
       const found = repos.find((r) => r.full_name === input.repo);
       if (!found) return json({ error: "Repository access unavailable." }, 403);
@@ -610,13 +609,7 @@ export async function POST(request: Request) {
     if (!token) return json({ authorize: true });
     const listBranches = (credential: string) =>
       pages("/repos/" + selected.full_name + "/branches", credential, branch);
-    const used = token;
-    const branches = await listBranches(used).catch(async (error) => {
-      if (!checking || !(error instanceof GitHubUnauthorized)) throw error;
-      const next = await renew(used);
-      if (!next || next === used) throw error;
-      return listBranches(next);
-    });
+    const branches = await authenticated(listBranches);
     if (savedPin)
       return json({
         revision: await saveObservation(
