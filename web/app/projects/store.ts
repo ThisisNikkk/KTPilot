@@ -103,9 +103,11 @@ export function saveObservation(
   id: string,
   pin: Pin,
   branches: { name: string; sha: string }[],
+  unchangedPaths?: string[],
 ) {
   const head = branches.find((b) => b.name === pin.branch)?.sha ?? null;
   const observation = {
+    unchangedPaths,
     head,
     checkedAt: Date.now(),
     status:

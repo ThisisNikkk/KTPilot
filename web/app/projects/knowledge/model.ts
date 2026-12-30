@@ -18,9 +18,18 @@ export type Entry = {
 export type Scenario = { key: string; prompt: string; focus: keyof Fields };
 export type Revision = {
   head: string | null;
+  unchangedPaths?: string[];
   checkedAt: number;
   status: "matched" | "changed" | "missing";
 };
+export function needsReview(revision: Revision | undefined, path: string) {
+  if (!revision || revision.status === "matched") return false;
+  return (
+    revision.status !== "changed" ||
+    !revision.head ||
+    !revision.unchangedPaths?.includes(path)
+  );
+}
 export type Knowledge = {
   projectId?: string;
   revision?: Revision;

@@ -85,3 +85,5 @@ Record every material change with its date, short prompt excerpt, response summa
 [29 Dec · Handover GitHub refresh](2026-12-29-handover-refresh.md)
 
 [29 Dec · Shared GitHub refresh](2026-12-29-shared-refresh.md)
+
+[30 Dec · Reset, interview navigation and revision checks](2026-12-30-fixes.md)

@@ -2,8 +2,8 @@
 import { useState, useRef, useEffect } from "react";
 import ReviewPanel from "./review-panel";
 import { progress, requestInterview, type Interview } from "./model";
+import { sampleInterviewKey as key } from "./sample-key";
 
-const key = "ktpilot.interview.sample.orders.v1";
 function example(): Interview {
   const questions = [
     [

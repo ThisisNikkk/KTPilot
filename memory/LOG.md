@@ -118,3 +118,5 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 29 Dec 2026 · [Shared refresh](../evidence/2026-12-29-shared-refresh.md) deployed. Verified live file list, picker, branches, map and Handover. No production AI calls.
 
 29 Dec 2026 · Builder authorized the filename correction and overview approval. Six draft questions verified on the separate page. [Challenge checkpoint](../evidence/2026-12-29-challenge.md) reconciles earlier release notes and outstanding proof.
+
+30 Dec 2026 · Builder requested fixes and a production release with a main push. [Regression record](../evidence/2026-12-30-fixes.md) covers browser reset, direct interview access and per-file freshness. Confirm deployment and CI independently.

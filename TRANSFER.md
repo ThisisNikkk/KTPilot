@@ -125,7 +125,11 @@ For signed-in practice, **Optional Groq scenarios** offers three to five hypothe
 
 **Check GitHub revision** is a manual owner action. The server looks up the saved repository and branch, rechecks GitHub App access for installed repositories or uses anonymous access for public URL connections. It saves the observed head and check time against that exact pin. Guests can see the last result within their authorized interview. **Refresh** reloads stored state without contacting GitHub.
 
-A matching head is an observation at check time. A changed or missing branch marks the knowledge potentially stale, includes the warning in Markdown and excludes affected publications from Ask and Reverse KT. A network or authorization failure leaves the last successful observation intact. The comparison is branch-wide. It does not establish which files changed or whether the business decision changed. Review the changes with the developer. If appropriate, reconnect to the intended revision and repeat the review and approval workflow. The check never moves the saved pin, edits an approval or runs repository code.
+A matching head is an observation at check time. If the branch moves, KTPilot compares complete Git trees at the saved commit and the observed head. A publication can stay current only when its cited path is a regular file with the same Git blob and mode at both commits. Changed, renamed, missing or unverified files are stale. A missing branch or incomplete tree comparison leaves no confirmed paths. A failed branch lookup preserves the last successful observation. Earlier branch-wide warnings need another check to establish file matches.
+
+Ask, Reverse KT and MCP use only current publications. A file match cannot establish whether dependencies or business policy changed. Review those separately. Citations remain pinned to the original commit. Checking never moves the pin, edits an approval or executes repository code.
+
+In the feature map, **Continue interview** opens the latest unfinished interview shown for this pin when it has unanswered questions and no pending reviews. **Project progress** lists the interviews for the saved pin.
 
 ## Phase 10 local demonstration
 

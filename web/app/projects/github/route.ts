@@ -2,7 +2,8 @@ import { auth } from "@clerk/nextjs/server";
 import { randomBytes, createHash } from "node:crypto";
 import { z } from "zod";
 import { attachVerifiedPin, loadProjects, saveObservation } from "../store";
-import { pin } from "../data";
+import { loadKnowledge } from "../knowledge/server";
+import { pin, type Pin } from "../data";
 import { publicRevision } from "../publicRepo";
 import { understand, generateQuestions } from "../ai";
 import { tree, classify, allowed } from "../policy";
@@ -290,6 +291,60 @@ async function repositories(token: string) {
   }
   return repos;
 }
+// Compare regular files at immutable commits, never branch names or a partial diff.
+async function observe(
+  owner: string,
+  id: string,
+  saved: Pin,
+  branches: { name: string; sha: string }[],
+  read: (url: string) => Promise<Response>,
+) {
+  const head = branches.find((b) => b.name === saved.branch)?.sha;
+  if (!head || head === saved.sha)
+    return saveObservation(owner, id, saved, branches);
+  const kb = await loadKnowledge({ project: id }, owner);
+  const paths = new Set(
+    kb?.records.filter((r) => r.pin.sha === saved.sha).map((r) => r.path),
+  );
+  if (!paths.size) return saveObservation(owner, id, saved, branches);
+  async function blobs(sha: string) {
+    const reply = await read(
+      "https://api.github.com/repos/" +
+        saved.repo +
+        "/git/trees/" +
+        sha +
+        "?recursive=1",
+    );
+    if (!reply.ok) throw Error("Tree unavailable");
+    const data = await reply.json();
+    if (data.truncated !== false || !Array.isArray(data.tree))
+      throw Error("Incomplete tree");
+    const files = new Map<string, string>();
+    for (const file of data.tree) {
+      if (!paths.has(file.path)) continue;
+      if (files.has(file.path)) throw Error("Duplicate path");
+      if (
+        file.type === "blob" &&
+        ["100644", "100755"].includes(file.mode) &&
+        typeof file.sha === "string" &&
+        /^[a-f0-9]{40}$/.test(file.sha)
+      )
+        files.set(file.path, file.mode + ":" + file.sha);
+    }
+    return files;
+  }
+  let unchanged: string[] = [];
+  try {
+    const [before, after] = await Promise.all([blobs(saved.sha), blobs(head)]);
+    unchanged = [...paths].filter(
+      (path) => before.has(path) && before.get(path) === after.get(path),
+    );
+  } catch {
+    // A known branch change must invalidate evidence even if tree lookup fails.
+  }
+  return saveObservation(owner, id, saved, branches, unchanged);
+}
+
 export async function POST(request: Request) {
   const app = config(),
     user = await session();
@@ -312,11 +367,18 @@ export async function POST(request: Request) {
     try {
       const found = await publicRevision(savedPin.repo);
       return json({
-        revision: await saveObservation(
+        revision: await observe(
           user.userId,
           raw.id,
           savedPin,
           found.branches,
+          (url) =>
+            fetch(url, {
+              credentials: "omit",
+              redirect: "error",
+              cache: "no-store",
+              signal: AbortSignal.timeout(12000),
+            }),
         ),
       });
     } catch {
@@ -612,11 +674,12 @@ export async function POST(request: Request) {
     const branches = await authenticated(listBranches);
     if (savedPin)
       return json({
-        revision: await saveObservation(
+        revision: await observe(
           user.userId,
           input.id,
           savedPin,
           branches.map((b) => ({ name: b.name, sha: b.commit.sha })),
+          readSource,
         ),
       });
     if (input.branch === undefined)

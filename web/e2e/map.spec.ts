@@ -34,7 +34,15 @@ test("connected project map traces impact, filters priorities and links evidence
         name: "Shop",
         pin,
         used: 2,
-        interviews: [],
+        interviews: [
+          {
+            id: "active-room",
+            answered: 1,
+            total: 5,
+            pending: 0,
+            questions: [],
+          },
+        ],
         review: {
           questions: [
             {
@@ -97,6 +105,9 @@ test("connected project map traces impact, filters priorities and links evidence
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   const nav = page.getByRole("navigation", { name: "Project views" });
   await expect(nav).toBeVisible();
+  await expect
+    .soft(page.getByRole("link", { name: "Continue interview" }))
+    .toHaveAttribute("href", "/projects/interview?id=active-room");
   await expect.soft(page.getByText("80%", { exact: true })).toBeVisible();
   await expect.soft(page.getByText("Version 1")).toHaveCount(0);
   await expect
@@ -115,6 +126,9 @@ test("connected project map traces impact, filters priorities and links evidence
   await expect(btn("Cost.ts")).toBeVisible();
   const copy = async () => {
     await page.getByRole("button", { name: "Copy context" }).click();
+    await expect(
+      page.getByRole("link", { name: "Continue interview" }),
+    ).toBeVisible();
     return page.evaluate(() => navigator.clipboard.readText());
   };
   await nav.getByRole("link", { name: "Questions" }).click();

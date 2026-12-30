@@ -320,6 +320,41 @@ test("workspace, export and Groq use the same current approved evidence with pro
           Response.json([{ name: pin.branch, commit: { sha } }]),
         );
     const moved = "c".repeat(40);
+    const treeReply = (blob: string, truncated = false) =>
+      Response.json({
+        truncated,
+        tree: [
+          {
+            path: record.path,
+            type: "blob",
+            mode: "100644",
+            sha: blob.repeat(40),
+          },
+          {
+            path: "elsewhere.ts",
+            type: "blob",
+            mode: "100644",
+            sha: "d".repeat(40),
+          },
+        ],
+      });
+    for (const [blob, truncated, expected] of [
+      ["a", false, "current"],
+      ["b", false, "stale"],
+      ["a", true, "stale"],
+    ] as const) {
+      branch(moved);
+      send
+        .mockResolvedValueOnce(treeReply("a"))
+        .mockResolvedValueOnce(treeReply(blob, truncated));
+      expect((await post(check, github)).ok).toBe(true);
+      const updated = await (await post(read)).json();
+      expect(
+        updated.records.find((r: { key: string }) => r.key === record.key)
+          .status,
+      ).toBe(expected);
+      expect(updated.pin.sha).toBe(pin.sha);
+    }
     branch(moved);
     expect
       .soft(await (await post(check, github)).json())

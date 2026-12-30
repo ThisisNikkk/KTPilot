@@ -2,9 +2,11 @@
 import { useState, useEffect } from "react";
 import { Download, ArrowUpRight, Search, RefreshCw } from "lucide-react";
 import { Brand, SkipLink } from "../../brand";
+import { sampleInterviewKey } from "../interview/sample-key";
 import { Practice } from "./practice";
 import { sample, offlineAnswer } from "./sample";
 import {
+  needsReview,
   labels,
   names,
   statuses,
@@ -99,6 +101,8 @@ export default function Workspace({ scope }: { scope?: Scope }) {
   const [result, answer] = useState<Result>();
   const [busy, work] = useState("Opening published knowledge…");
   const [reconnect, setReconnect] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [session, restart] = useState(0);
   const [error, fail] = useState("");
   async function run(label: string, action: () => Promise<void>) {
     setReconnect(false);
@@ -147,24 +151,41 @@ export default function Workspace({ scope }: { scope?: Scope }) {
   }, [kb?.projectId]);
   const authorize = (id: string) =>
     "/projects/github?start=" + encodeURIComponent(id) + "&handover=1";
+  function resetSample() {
+    type("");
+    search("");
+    choose("");
+    answer(undefined);
+    fail("");
+    setConfirmReset(false);
+    restart((value) => value + 1);
+    set(sample);
+  }
+  function simulate(unrelated: boolean) {
+    const revision = {
+      checkedAt: Date.now(),
+      status: "changed" as const,
+      head: (unrelated ? "c" : "b").repeat(40),
+      unchangedPaths: unrelated
+        ? [...new Set(sample.records.map((r) => r.path))]
+        : [],
+    };
+    answer(undefined);
+    set({
+      ...sample,
+      version: "simulation",
+      revision,
+      records: sample.records.map((r) =>
+        needsReview(revision, r.path) ? { ...r, status: "stale" } : r,
+      ),
+    });
+  }
   async function checkBranch(resumed = false) {
     if (!kb) return;
     answer(undefined);
     if (!scope) {
-      set(
-        kb.revision
-          ? sample
-          : {
-              ...sample,
-              version: "simulation",
-              revision: {
-                checkedAt: Date.now(),
-                status: "changed",
-                head: "b".repeat(40),
-              },
-              records: sample.records.map((r) => ({ ...r, status: "stale" })),
-            },
-      );
+      if (kb.revision) resetSample();
+      else simulate(false);
       return;
     }
     if (!kb.projectId) return;
@@ -220,7 +241,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
                 confirmed: true,
               })
             ).json()
-          : kb.revision
+          : !kb.records.some((r) => r.status === "current")
             ? { status: "stale", citations: [] }
             : offlineAnswer(question),
       );
@@ -250,7 +271,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
         <Brand className="wordmark" />
         <a href="/projects">Your projects</a>
       </header>
-      <main className="knowledge" id="content" tabIndex={-1}>
+      <main key={session} className="knowledge" id="content" tabIndex={-1}>
         <div className="kbBar">
           <div>
             <small>
@@ -269,6 +290,31 @@ export default function Workspace({ scope }: { scope?: Scope }) {
             )}
           </div>
           <div className="kbTools">
+            {!scope && !confirmReset && (
+              <button disabled={!!busy} onClick={() => setConfirmReset(true)}>
+                Reset demo
+              </button>
+            )}
+            {!scope && confirmReset && (
+              <div className="kbTools" role="group" aria-label="Reset demo">
+                <p>
+                  Clear the Orders sample interview saved on this device,
+                  filters, question and practice? Connected projects stay
+                  unchanged.
+                </p>
+                <button onClick={() => setConfirmReset(false)}>Cancel</button>
+                <button
+                  onClick={() =>
+                    void run("Resetting demo…", async () => {
+                      localStorage.removeItem(sampleInterviewKey);
+                      resetSample();
+                    })
+                  }
+                >
+                  Clear sample draft and reset
+                </button>
+              </div>
+            )}
             {scope && (
               <button disabled={!!busy} onClick={load}>
                 <RefreshCw size={16} />
@@ -342,11 +388,18 @@ export default function Workspace({ scope }: { scope?: Scope }) {
                 )}
                 {kb.revision && kb.revision.status !== "matched" && (
                   <p>
-                    Review the branch with the developer. Reconnect and review a
-                    new revision if appropriate. Prior approvals are preserved.
+                    {kb.revision.unchangedPaths?.length
+                      ? "Unchanged cited files remain eligible. Review changed or unverified files."
+                      : "Review the branch with the developer. No cited files were confirmed unchanged."}{" "}
+                    Prior approvals are preserved.
                   </p>
                 )}
               </div>
+              {!scope && !kb.revision && (
+                <button disabled={!!busy} onClick={() => simulate(true)}>
+                  Simulate unrelated change
+                </button>
+              )}
               {(!scope || kb.projectId) && (
                 <button
                   disabled={!!busy}

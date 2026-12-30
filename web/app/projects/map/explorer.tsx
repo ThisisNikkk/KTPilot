@@ -543,10 +543,12 @@ function Board({
       <p>None traced in these files.</p>
     );
   }
+  const resume =
+    current && !current.pending && current.answered < current.total;
   const step = current
     ? current.pending
       ? "Review drafts"
-      : current.answered < current.total
+      : resume
         ? "Continue interview"
         : knowledge.records.length
           ? "Published"
@@ -1037,7 +1039,25 @@ function Board({
             )}
           </div>
           <div className="mapFoot">
-            <small>{notice || step}</small>
+            <small>
+              {resume ? (
+                <a
+                  href={
+                    "/projects/interview?id=" + encodeURIComponent(current.id)
+                  }
+                >
+                  <u>{step}</u>
+                </a>
+              ) : (
+                !notice && step
+              )}
+              {notice && (
+                <span role="status">
+                  {resume && " · "}
+                  {notice}
+                </span>
+              )}
+            </small>
             <button
               onClick={async () => {
                 try {

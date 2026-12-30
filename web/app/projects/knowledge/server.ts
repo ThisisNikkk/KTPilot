@@ -9,6 +9,7 @@ import { sensitive } from "../analysis";
 import { runGroq } from "../groq";
 import {
   citation,
+  needsReview,
   sourceLink,
   type Entry,
   type Scope,
@@ -78,7 +79,7 @@ export async function loadKnowledge(
         throw Error("Publication mismatch");
       const { question, path, line, feature, quote } = pub.question;
       const stale =
-        (revision && revision.status !== "matched") ||
+        needsReview(revision, path) ||
         pin.repo !== pub.pin.repo ||
         pin.sha !== pub.pin.sha ||
         pin.branch !== pub.pin.branch;
@@ -97,6 +98,12 @@ export async function loadKnowledge(
         status: stale ? "stale" : row.active ? "current" : "historical",
       };
     });
+    if (limited && revision?.unchangedPaths) {
+      const visible = new Set(records.map((r) => r.path));
+      revision.unchangedPaths = revision.unchangedPaths.filter((path) =>
+        visible.has(path),
+      );
+    }
     const groups = new Map<string, Entry[]>();
     for (const r of records)
       if (r.status === "current") {

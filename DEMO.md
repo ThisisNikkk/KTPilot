@@ -26,6 +26,10 @@ Use only fictional text. The walkthrough runs against local fixtures. GitHub lin
 
 ## Recovery and scope
 
+On the sample knowledge page, **Simulate unrelated change** keeps both pricing publications available. **Simulate branch change** marks both stale because they cite the same affected file. Use **Reset simulation** between cases. It clears the question, answer, search, feature filter and practice while keeping the interview draft.
+
+For a fresh rehearsal choose **Reset demo** and then **Clear sample draft and reset**. This also removes the Orders sample interview saved in this browser. Cancel keeps your work. The reset leaves connected projects and their publications alone.
+
 If the interview cannot save, check browser storage or go directly to [published knowledge](http://localhost:3000/projects/knowledge?sample=orders). Refresh to clear practice and simulated drift. The [checkout explorer](http://localhost:3000/demo) also works independently. Switch to Reports for a second project.
 
 The sample Ask feature matches preset questions. The sample skips real connections, model generation, invitations and approval. In the [connected workflow](TRANSFER.md), developers must approve exact text before owner publication. Shared Groq calls allow one active request and five starts per rolling hour per user across features. No Codex call is needed. Keep real accounts and private repositories out of the public presentation.
