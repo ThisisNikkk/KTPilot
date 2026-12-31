@@ -76,7 +76,7 @@ export default function Explorer({
 }) {
   const [data, set] = useState<Data>(),
     [error, fail] = useState(""),
-    [busy, work] = useState("Opening project…");
+    [busy, work] = useState("Loading saved files and dependencies…");
   const [reconnect, setReconnect] = useState(false);
   const started = useRef(false);
   function authorizeMap(rebuild: boolean) {
@@ -91,7 +91,7 @@ export default function Explorer({
     let redirecting = false;
     setReconnect(false);
     fail("");
-    work("Opening project…");
+    work("Loading saved files and dependencies…");
     try {
       const read = () => post("/projects/map/api", { id }) as Promise<Data>;
       let current = await read();
@@ -204,13 +204,13 @@ export default function Explorer({
                   <h2>No questions yet</h2>
                   <p>
                     Review the selected files and generate questions for this
-                    revision. You can edit them before starting the interview.
+                    revision. You can edit them before answering.
                   </p>
                 </article>
               )}
               {data.interviews.map((item) => (
                 <a key={item.id} href={"/projects/interview?id=" + item.id}>
-                  Open interview · {item.answered}/{item.total} answered
+                  View answers · {item.answered}/{item.total} answered
                 </a>
               ))}
               <a
@@ -236,7 +236,7 @@ export default function Explorer({
           <b>{data?.name}</b>
           {data && (
             <>
-              <a href={"/projects?review=" + id}>Review & interview</a>
+              <a href={"/projects?review=" + id}>Review & answer</a>
               <a href={"/projects/knowledge?project=" + id}>
                 Ask · Reverse KT · Export
               </a>
@@ -246,35 +246,57 @@ export default function Explorer({
         </header>
       )}
       {!g?.nodes.length ? (
-        <div className="mapRecovery">
-          <section role={error ? "alert" : "status"}>
-            <div className="recoveryMark" aria-hidden="true">
-              {reconnect ? <Unplug size={30} /> : <Network size={30} />}
+        busy ? (
+          <div className="mapLoading" role="status">
+            <div>
+              <p>{busy}</p>
+              {data && (
+                <code>
+                  {data.pin.repo} · {data.pin.sha.slice(0, 8)}
+                </code>
+              )}
+              <svg aria-hidden="true" viewBox="0 0 500 160">
+                <path d="M250 46V110 M80 110V78H420V110" />
+                {[250, 80, 250, 420].map((x, i) => (
+                  <rect
+                    key={i}
+                    x={x - 65}
+                    y={i ? 110 : 4}
+                    width="130"
+                    height="42"
+                    rx="6"
+                  />
+                ))}
+              </svg>
             </div>
-            <small>Feature map</small>
-            <h1>
-              {busy
-                ? "Opening feature map"
-                : reconnect
+          </div>
+        ) : (
+          <div className="mapRecovery">
+            <section role={error ? "alert" : "status"}>
+              <div className="recoveryMark" aria-hidden="true">
+                {reconnect ? <Unplug size={30} /> : <Network size={30} />}
+              </div>
+              <small>Feature map</small>
+              <h1>
+                {reconnect
                   ? "Reconnect GitHub"
                   : error
                     ? "Feature map unavailable"
                     : "No files to map"}
-            </h1>
-            <p>
-              {busy ||
-                (reconnect
+              </h1>
+              <p>
+                {reconnect
                   ? "GitHub access couldn’t be restored automatically. Retry to authorize this repository and return here, or check the saved connection."
                   : error
                     ? "We couldn’t load the map. Try again, or return to My Projects to check the repository connection."
-                    : "The current selection has no supported files. Choose source files in project review to build a map.")}
-            </p>
-            {data && (
-              <code>
-                {data.pin.repo} · {data.pin.branch} · {data.pin.sha.slice(0, 8)}
-              </code>
-            )}
-            {!busy && (
+                    : "The current selection has no supported files. Choose source files in project review to build a map."}
+              </p>
+              {data && (
+                <code>
+                  {data.pin.repo} · {data.pin.branch} ·{" "}
+                  {data.pin.sha.slice(0, 8)}
+                </code>
+              )}
               <div className="recoveryActions">
                 {reconnect && (
                   <button onClick={() => authorizeMap(false)}>
@@ -297,9 +319,9 @@ export default function Explorer({
                 )}
                 {error && !reconnect && <a href="/projects">My Projects</a>}
               </div>
-            )}
-          </section>
-        </div>
+            </section>
+          </div>
+        )
       ) : (
         data && (
           <>
@@ -358,8 +380,7 @@ function Board({
     [notice, notify] = useState("");
   const search = useRef<HTMLInputElement>(null),
     canvas = useRef<HTMLDivElement>(null);
-  const [columns, resize] = useState(1),
-    [token, showToken] = useState("");
+  const [columns, resize] = useState(1);
   useEffect(() => {
     const target = canvas.current!;
     const observer = new ResizeObserver(() =>
@@ -384,20 +405,6 @@ function Board({
       }
     }
   }, [columns, scale, list, q, path]);
-  async function permission(action: "issue" | "revoke") {
-    try {
-      const res = await post("/projects/map/api", {
-        id: data.id,
-        revision: pin.sha,
-        action,
-        confirmed: true,
-      });
-      showToken(res.token);
-      notify(res.token ? "Grant created" : "Grant revoked");
-    } catch {
-      notify("Could not change access");
-    }
-  }
   const drag = useRef<number[]>([]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
@@ -549,12 +556,12 @@ function Board({
     ? current.pending
       ? "Review drafts"
       : resume
-        ? "Continue interview"
+        ? "Continue answering"
         : knowledge.records.length
           ? "Published"
           : "Review answers"
     : questions.length
-      ? "Start interview"
+      ? "Answer questions"
       : review?.approved
         ? "Generate questions"
         : "Review overview";
@@ -602,12 +609,18 @@ function Board({
               Questions
             </a>
           </nav>
+          <McpSetup
+            key={pin.sha}
+            project={data.id}
+            revision={pin.sha}
+            name={data.name}
+          />
           <details ref={tools}>
             <summary aria-label="Project options">
               <MoreHorizontal />
             </summary>
             <div>
-              <a href={"/projects?review=" + data.id}>Review & interview</a>
+              <a href={"/projects?review=" + data.id}>Review & answer</a>
               <a href={"/projects/knowledge?project=" + data.id}>
                 Ask · Reverse KT · Export
               </a>
@@ -675,6 +688,14 @@ function Board({
             >
               KT priorities {modern && <ArrowUpRight size={14} />}
             </button>
+            {!modern && (
+              <McpSetup
+                key={pin.sha}
+                project={data.id}
+                revision={pin.sha}
+                name={data.name}
+              />
+            )}
             {!modern && <a href={switchUrl}>Try version 2</a>}
             {!modern && (
               <button disabled={busy} onClick={refresh}>
@@ -991,46 +1012,14 @@ function Board({
                 {interviews.map((i) => (
                   <p key={i.id}>
                     <a href={"/projects/interview?id=" + i.id}>
-                      Interview · {i.answered}/{i.total} answered (
+                      Questions · {i.answered}/{i.total} answered (
                       {Math.round((100 * i.answered) / i.total)}%) · {i.pending}{" "}
                       pending
                     </a>
                   </p>
                 ))}
                 <p>{review?.edited}</p>
-                <details>
-                  <summary>Read-only MCP access</summary>
-                  <p>
-                    Allow an MCP client to read published knowledge and
-                    dependency paths for this revision for 30 minutes. Creating
-                    a grant replaces the previous one.
-                  </p>
-                  <code>{location.origin}/projects/map/context</code>
-                  <p>
-                    Project {data.id} · revision {pin.sha}
-                  </p>
-                  <button onClick={() => permission("issue")}>
-                    Create 30-minute grant
-                  </button>
-                  <button onClick={() => permission("revoke")}>
-                    Revoke access
-                  </button>
-                  {token && (
-                    <button
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(token);
-                          notify("Access token copied");
-                          showToken("");
-                        } catch {
-                          notify("Clipboard unavailable");
-                        }
-                      }}
-                    >
-                      Copy private bearer token once
-                    </button>
-                  )}
-                </details>
+
                 <p>
                   JavaScript and TypeScript syntax analysis. Python and Java use
                   limited import hints. Other files show excerpts only.
@@ -1075,6 +1064,122 @@ function Board({
           </div>
         </aside>
       </main>
+    </>
+  );
+}
+
+function McpSetup({
+  project,
+  revision,
+  name,
+}: {
+  project: string;
+  revision: string;
+  name: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [token, showToken] = useState(""),
+    [message, feedback] = useState(""),
+    [pending, changing] = useState(false);
+  const endpoint = location.origin + "/projects/map/context";
+  const prompt =
+    "Use KTPilot get_task_context with project " +
+    project +
+    ", revision " +
+    revision +
+    ' and task "Summarize published decisions for this project". Cite sources and flag missing evidence.';
+  async function copy(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      feedback(label + " copied");
+      if (value === token) showToken("");
+    } catch {
+      feedback("Clipboard unavailable. Allow clipboard access and retry.");
+    }
+  }
+  async function permission(action: "issue" | "revoke") {
+    changing(true);
+    try {
+      const res = await post("/projects/map/api", {
+        id: project,
+        revision,
+        action,
+        confirmed: true,
+      });
+      showToken(res.token);
+      feedback(res.token ? "Grant created" : "Grant revoked");
+    } catch {
+      feedback("Could not change access");
+    } finally {
+      changing(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        className="connectMcp"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <Unplug size={16} />
+        Connect MCP
+      </button>
+      <dialog ref={dialog} className="mcpSetup" aria-labelledby="mcpTitle">
+        <button className="dismiss" onClick={() => dialog.current?.close()}>
+          Close
+        </button>
+        <h2 id="mcpTitle">Connect your coding agent</h2>
+        <p>
+          {name} · Read-only access to published answers and file dependencies.
+        </p>
+        <h3>1. Add an HTTP MCP server</h3>
+        <p>
+          In your agent’s MCP settings, name the server KTPilot and enter this
+          URL.
+        </p>
+        <code>{endpoint}</code>
+        <button onClick={() => copy(endpoint, "URL")}>Copy server URL</button>
+        <h3>2. Set the bearer token</h3>
+        <p>
+          Creating a token replaces the previous grant. Copy it once into your
+          agent’s bearer token field. Keep it out of chat and source files.
+        </p>
+        {token ? (
+          <button
+            className="issue"
+            disabled={pending}
+            onClick={() => copy(token, "Token")}
+          >
+            Copy bearer token once
+          </button>
+        ) : (
+          <button
+            className="issue"
+            disabled={pending}
+            onClick={() => permission("issue")}
+          >
+            Create 30-minute grant
+          </button>
+        )}
+        <button disabled={pending} onClick={() => permission("revoke")}>
+          Revoke access
+        </button>
+        <h3>3. Ask about this revision</h3>
+        <p>
+          Save the connection, then paste the prompt into your agent to request
+          published decisions with sources.
+        </p>
+        <code>
+          {project}
+          <br />
+          {revision}
+        </code>
+        <button onClick={() => copy(prompt, "Prompt")}>
+          Copy agent prompt
+        </button>
+        <div role="status">{pending ? "Updating access…" : message}</div>
+      </dialog>
     </>
   );
 }

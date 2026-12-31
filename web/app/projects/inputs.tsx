@@ -817,7 +817,7 @@ export function Inputs({
                           })
                         }
                       >
-                        Start or resume interview
+                        Answer handover questions
                       </button>
                     </>
                   )}

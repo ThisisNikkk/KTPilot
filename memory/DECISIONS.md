@@ -153,3 +153,5 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 29 Dec 2026 · Preserve the original architecture and targets alongside actual deployment and evidence. Distinguish sample Codex retrieval, hosted access and a verified code change. Human review caught an incorrect generated filename before approval.
 
 30 Dec 2026 · Use matching Git blobs and file modes at the same cited path for branch drift. Keep the original publication pin and approval gates. Separate reset of a simulated check from explicit removal of the sample draft.
+
+31 Dec 2026 · Use Handover questions in the workspace. Preserve existing interview links and storage. Show map load stages from real requests. Give MCP setup its own visible action and keep the private token separate from the copyable agent prompt.

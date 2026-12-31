@@ -295,3 +295,136 @@
     font-size: 12px;
   }
 }
+.mapLoading {
+  min-height: calc(100dvh - 76px);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#282828 1px, transparent 1px) center/20px 20px;
+}
+.mapLoading > div {
+  width: min(82vw, 480px);
+  text-align: center;
+}
+.repoMap .mapLoading p {
+  color: #fff;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.mapLoading code {
+  color: #aaa;
+}
+.mapLoading svg {
+  display: block;
+  margin-top: 32px;
+  width: 100%;
+  fill: #202020;
+  stroke: #494949;
+}
+.mapLoading path {
+  fill: none;
+  stroke: #ff833f;
+  stroke-width: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mapLoading path {
+    animation: traceMap 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes traceMap {
+    from {
+      opacity: 0.24;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.repoMap .connectMcp {
+  border: 1px solid #555;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.connectMcp svg {
+  color: #ff914f;
+}
+.repoMap .mcpSetup {
+  background: #191919;
+  color: #fafafa;
+  border: 1px solid #484848;
+  border-radius: 12px;
+  margin: auto;
+  width: min(540px, 94vw);
+  max-height: 90dvh;
+  padding: clamp(16px, 4vw, 28px);
+  font-size: 15px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.mcpSetup::backdrop {
+  background: #000a;
+}
+.mcpSetup h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+.mcpSetup h3 {
+  border-top: 1px solid #383838;
+  padding-top: 15px;
+  margin: 16px 0 0;
+  font-size: 16px;
+}
+.mcpSetup p {
+  margin: 6px 0 12px;
+  color: #ccc;
+}
+.mcpSetup code {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.mcpSetup button {
+  border: 1px solid #565656;
+  font-size: 14px;
+  margin: 3px 8px 3px 0;
+  padding: 8px 12px;
+}
+.mcpSetup .dismiss {
+  float: right;
+  margin: 0 0 6px 8px;
+  border: 0;
+  padding: 5px;
+}
+.mcpSetup .issue {
+  background: var(--orange);
+  color: #101010;
+  border-color: transparent;
+  font-weight: 600;
+}
+.mcpSetup .issue:hover {
+  background: #ff853d;
+}
+.mcpSetup [role="status"] {
+  position: sticky;
+  bottom: 0;
+  background: #191919;
+  color: #ffac78;
+  min-height: 22px;
+}
+@media (max-width: 860px) {
+  .studioNav .connectMcp + dialog + details {
+    margin-left: 0;
+  }
+}
+@media (max-width: 460px) {
+  .studio .studioNav {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .studioNav .connectMcp {
+    padding: 9px 6px;
+  }
+  .studioNav .connectMcp svg {
+    display: none;
+  }
+}

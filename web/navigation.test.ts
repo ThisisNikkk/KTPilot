@@ -90,14 +90,14 @@ test("guest samples stay separate from signed-in interviews", async () => {
   const render = (owner?: string, interviews: (typeof interview)[] = []) =>
     renderToStaticMarkup(React.createElement(Dashboard, { owner, interviews }));
   const active = render("owner", [interview]);
-  expect(active).toContain("Resume interview");
-  expect(active).toContain("KT interviews");
-  for (const label of ["Try a sample interview", "Explore published sample"]) {
+  expect(active).toContain("Continue answering");
+  expect(active).toContain("Handover questions");
+  for (const label of ["Try sample questions", "Explore published sample"]) {
     expect(render()).toContain(label);
     expect(active.includes(label)).toBe(false);
     expect(render("owner").includes(label)).toBe(false);
   }
-  expect(render("owner").includes("KT interviews")).toBe(false);
+  expect(render("owner").includes("Handover questions")).toBe(false);
 });
 
 test("only guests see Sample projects and both demo links", async () => {
@@ -139,4 +139,17 @@ test("the projects page excludes private demo assignments", async () => {
   expect(html).toContain("Project drafts");
   expect(html.includes("Assigned projects")).toBe(false);
   expect(html.includes("/workspace?project=")).toBe(false);
+});
+
+import Explorer from "./app/projects/map/explorer";
+test("loading explains the saved map read without a recovery card", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(Explorer, {
+      modern: true,
+      id: "demo",
+      questionsOnly: false,
+    }),
+  );
+  expect(html).toContain("Loading saved files and dependencies");
+  expect(html).not.toContain("mapRecovery");
 });

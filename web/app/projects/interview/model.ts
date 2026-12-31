@@ -74,8 +74,8 @@ export async function requestInterview(body: object): Promise<Interview> {
                 : response.status === 403
                   ? "Access unavailable. Check the invitation, account and pinned revision."
                   : response.status === 401
-                    ? "Sign in and reopen the interview link."
-                    : "Could not save or load the interview. Check your connection and try again.",
+                    ? "Sign in and reopen the handover link."
+                    : "Could not save or load the handover. Check your connection and try again.",
     );
   return response.json();
 }

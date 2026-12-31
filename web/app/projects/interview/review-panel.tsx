@@ -93,7 +93,7 @@ export default function ReviewPanel({
       <h2>Answer review</h2>
       <p>
         Compare each English draft with the original answer. Save corrections
-        before approving. Editing the interview answer clears its current
+        before approving. Editing an answer clears its current
         review. Earlier publications remain in the history.
       </p>
       <fieldset disabled={disabled || busy}>
@@ -258,7 +258,7 @@ export default function ReviewPanel({
         <>
           <h3>Published answers · {publications.length}</h3>
           <a href={"/projects/knowledge?interview=" + state.id}>
-            Open interview knowledge and export →
+            Open published answers and export →
           </a>
           {publications.map((item) => (
             <details key={item.key}>

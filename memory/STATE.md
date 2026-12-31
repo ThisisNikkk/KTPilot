@@ -111,3 +111,5 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 29 Dec 2026 · Shared GitHub read recovery d3ac834 live on Vercel. [Checks](../evidence/2026-12-29-shared-refresh.md).
 
 30 Dec 2026 · [Product fixes](../evidence/2026-12-30-fixes.md) address demo reset, direct interview access and cited file comparison. Live verification and CI must follow the release. Priority 3 has not started.
+
+31 Dec 2026 · Local [workspace changes](../evidence/2026-12-31-workspace.md) expose Connect MCP on the map, explain handover questions and replace the opening card. Public site changes deferred.

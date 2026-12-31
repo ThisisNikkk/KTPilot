@@ -144,7 +144,7 @@ test("connect once, approve privately, reuse questions and recover from a public
   await expect(page.getByText("The hold rule is missing.")).toBeVisible();
   expect(calls).toBe(2);
   await expect(
-    page.getByRole("button", { name: "Start or resume interview" }),
+    page.getByRole("button", { name: "Answer handover questions" }),
   ).toBeVisible();
   await page.reload();
   await page.addScriptTag({ content: output[0].output[0].code });

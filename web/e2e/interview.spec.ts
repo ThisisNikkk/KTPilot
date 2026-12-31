@@ -5,7 +5,7 @@ test("offline interview autosaves multilingual drafts, restores position and tra
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/projects");
   await page
-    .getByRole("link", { name: "Try a sample interview" })
+    .getByRole("link", { name: "Try sample questions" })
     .click({ timeout: 5000 });
   const answer = page.getByLabel("Your answer");
   await answer.fill("पहले payment confirm karo");

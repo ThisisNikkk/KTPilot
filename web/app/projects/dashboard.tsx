@@ -176,7 +176,16 @@ export default function Dashboard({
         <div className="projectsList">
           {error && <p role="alert">{error}</p>}
           <div role="status">{message}</div>
-          {(!owner || interviews.length > 0) && <h2>KT interviews</h2>}
+          {(!owner || interviews.length > 0) && (
+            <>
+              <h2>Handover questions</h2>
+              <p>
+                Explain why the code works this way for the next developer. You
+                can skip questions and come back later. Only published answers
+                reach coding agents.
+              </p>
+            </>
+          )}
           {interviews.map((i) => (
             <div className="projectRow" key={i.id}>
               <FileText />
@@ -192,14 +201,14 @@ export default function Dashboard({
                 {i.waiting && <small>Waiting for invitation acceptance</small>}
               </div>
               <a className="newDraft" href={"/projects/interview?id=" + i.id}>
-                Resume interview
+                Continue answering
               </a>
             </div>
           ))}
           {!owner && (
             <div className="sampleLinks">
               <a href="/projects/interview?sample=orders">
-                <u>Try a sample interview</u>
+                <u>Try sample questions</u>
               </a>
               <a href="/projects/knowledge?sample=orders">
                 <u>Explore published sample</u>

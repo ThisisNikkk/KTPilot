@@ -278,7 +278,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
               {scope
                 ? "project" in scope
                   ? "Project"
-                  : "Interview"
+                  : "Handover"
                 : "Offline sample · Fictional answers"}
             </small>
             <h1>Published knowledge</h1>
@@ -298,7 +298,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
             {!scope && confirmReset && (
               <div className="kbTools" role="group" aria-label="Reset demo">
                 <p>
-                  Clear the Orders sample interview saved on this device,
+                  Clear the Orders sample handover saved on this device,
                   filters, question and practice? Connected projects stay
                   unchanged.
                 </p>
@@ -417,7 +417,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
             </section>
             {!records.length ? (
               <p className="emptyDraft">
-                No published answers yet. Return to the interview to review and
+                No published answers yet. Return to the questions to review and
                 publish approved drafts.
               </p>
             ) : (
@@ -433,7 +433,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
                           {s === "stale"
                             ? "The source revision needs review. The approved business decision has not been changed."
                             : s === "historical"
-                              ? "The original interview answer changed."
+                              ? "The original answer changed."
                               : "Published answers disagree. Confirm the rule with a developer."}
                         </p>
                       ) : null;

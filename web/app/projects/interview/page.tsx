@@ -8,7 +8,7 @@ import "./room.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "KT interview · KTPilot",
+  title: "Handover questions · KTPilot",
   referrer: "no-referrer" as const,
 };
 export default async function Page({
@@ -36,7 +36,7 @@ export default async function Page({
   }
   return (
     <main className="projectsPage interview">
-      <h1>KT interview</h1>
+      <h1>Handover questions</h1>
       <p>
         Sign in with the invited account, then reopen your link. A configured
         account is required.

@@ -66,7 +66,7 @@ export default function InterviewRoom({
           : example(),
       );
     } catch (e) {
-      fail(e instanceof Error ? e.message : "Interview unavailable.");
+      fail(e instanceof Error ? e.message : "Questions unavailable.");
     } finally {
       lock(false);
     }
@@ -85,11 +85,11 @@ export default function InterviewRoom({
           <Editor initial={session} sample={!id} />
         ) : (
           <>
-            <h1>{join ? "Interview invitation" : "KT interview"}</h1>
+            <h1>{join ? "Handover invitation" : "Handover questions"}</h1>
             {join && (
               <p>
                 Use the account with the invited verified email. Accepting opens
-                a shared interview and its publication history. You can edit
+                a shared handover and its publication history. You can edit
                 answers and approve drafts. The project owner can send saved
                 answers and questions to Groq and publish approved drafts.
               </p>
@@ -100,7 +100,7 @@ export default function InterviewRoom({
                 {join ? "Accept invitation" : "Retry"}
               </button>
             ) : (
-              <p role="status">Opening interview…</p>
+              <p role="status">Loading questions…</p>
             )}
           </>
         )}
@@ -226,9 +226,9 @@ function Editor({ initial, sample }: { initial: Interview; sample: boolean }) {
       </div>
       <fieldset className="roomGrid" disabled={reviewing}>
         <aside>
-          <h2>Interview progress</h2>
+          <h2>Answer progress</h2>
           <p>{progress(answers)}</p>
-          <nav aria-label="Interview questions">
+          <nav aria-label="Handover questions">
             {answers.map((a, i) => {
               const label = a.text.trim()
                 ? "answered"

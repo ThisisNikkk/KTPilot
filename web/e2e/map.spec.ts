@@ -105,8 +105,49 @@ test("connected project map traces impact, filters priorities and links evidence
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   const nav = page.getByRole("navigation", { name: "Project views" });
   await expect(nav).toBeVisible();
+  const connect = page.getByRole("button", { name: "Connect MCP" });
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(connect).toBeInViewport();
+  await connect.click();
+  const setup = page.getByRole("dialog", { name: "Connect your coding agent" });
+  await expect(setup).toContainText("/projects/map/context");
+  await expect(setup).toContainText(pin.sha);
+  expect(await setup.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await page.route(
+    "**/projects/map/api",
+    async (route) => {
+      const body = route.request().postDataJSON();
+      expect(body).toMatchObject({
+        id: project,
+        revision: pin.sha,
+        confirmed: true,
+      });
+      await route.fulfill({
+        json: { token: body.action === "issue" ? "fictional-token" : "" },
+      });
+    },
+    { times: 2 },
+  );
+  await btn("Create 30-minute grant").click();
+  await btn("Copy bearer token once").click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "fictional-token",
+  );
+  await expect(btn("Copy bearer token once")).toHaveCount(0);
+  await btn("Revoke access").click();
+  await expect(setup).toContainText("Grant revoked");
+  await setup.getByRole("button", { name: "Copy agent prompt" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    project,
+  );
+  await page.keyboard.press("Escape");
+  await expect(connect).toBeFocused();
+  await page.setViewportSize(desktop);
   await expect
-    .soft(page.getByRole("link", { name: "Continue interview" }))
+    .soft(page.getByRole("link", { name: "Continue answering" }))
     .toHaveAttribute("href", "/projects/interview?id=active-room");
   await expect.soft(page.getByText("80%", { exact: true })).toBeVisible();
   await expect.soft(page.getByText("Version 1")).toHaveCount(0);
@@ -127,7 +168,7 @@ test("connected project map traces impact, filters priorities and links evidence
   const copy = async () => {
     await page.getByRole("button", { name: "Copy context" }).click();
     await expect(
-      page.getByRole("link", { name: "Continue interview" }),
+      page.getByRole("link", { name: "Continue answering" }),
     ).toBeVisible();
     return page.evaluate(() => navigator.clipboard.readText());
   };
@@ -389,4 +430,17 @@ test("a cancelled map authorization pauses without restarting GitHub", async ({
   ).toBeVisible();
   expect(requests).toBe(0);
   await expect(page).not.toHaveURL(/mapAuth/);
+});
+
+test("map loading text stays light on the dark canvas with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/projects/map/api", () => {});
+  await page.goto("/projects/map?id=00000000-0000-4000-8000-000000000001");
+  const loading = page
+    .getByRole("status")
+    .filter({ hasText: "Loading saved files" });
+  await expect(loading.locator("path")).toHaveCSS("animation-name", "none");
+  await expect(loading.locator("p")).toHaveCSS("color", "rgb(255, 255, 255)");
 });
