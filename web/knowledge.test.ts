@@ -406,3 +406,12 @@ test("workspace, export and Groq use the same current approved evidence with pro
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("source links highlight the full conditional citation", async () => {
+  const { sourceLink } = await import("./app/projects/knowledge/model");
+  const pin = { repo: "example/shop", branch: "main", sha: "a".repeat(40) };
+  expect(
+    sourceLink(pin, "order.tsx", 3, "save();\n\nif (ok)\n  go();"),
+  ).toMatch(/#L3-L6$/);
+  expect(sourceLink(pin, "order.tsx", 3, "save();")).toMatch(/#L3$/);
+});

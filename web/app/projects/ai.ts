@@ -1,8 +1,24 @@
 import { reserveAnalysis } from "./store";
 import { z } from "zod";
 import { runGroq } from "./groq";
-import { sensitive } from "./analysis";
+import { sensitive, overviewLineLimit } from "./analysis";
 import type { Graph } from "./map/model";
+
+// Conservative wording checks, not a semantic proof. A helper name alone
+// cannot establish a security property or a sequence of separate operations.
+function overstatesExcerpt(claim: string, quote: string) {
+  if (
+    /\b(?:encryption|decryption|(?:en|de)crypt(?:s|ed|ing)?)\b/i.test(claim) &&
+    !/\b(?:encrypt|decrypt)\s*\(/i.test(quote)
+  )
+    return true;
+  return (
+    !quote.includes("\n") &&
+    /\b(?:after|before|then|followed by)\b/i.test(claim) &&
+    (quote.match(/[\w$]+\s*\(/g)?.length ?? 0) === 1
+  );
+}
+
 const statement = z
   .string()
   .trim()
@@ -17,6 +33,7 @@ const output = z.object({
         claim: statement,
         source: z.number().int().positive(),
         line: z.number().int().positive(),
+        endLine: z.number().int().positive().optional(),
       }),
     )
     .min(1)
@@ -36,38 +53,51 @@ export async function understand(
       !sensitive.test(f.path),
   );
   if (!safe.length) throw Error("No safe files");
-  // Take the strongest line from each file before spending budget on context.
+  graph ??= (await import("./map/extract")).extract(safe);
+  // Pack short branches as units before isolated lines from each file.
   // Preserve original line numbers and exact prefixes for citation validation.
   const candidates = safe.map(({ path, text }, index) => {
-    const node = graph?.nodes.find((n) => n.path === path);
+    const node = graph.nodes.find((n) => n.path === path);
     const anchors = new Set(node?.operations.map((op) => op.line));
-    for (const edge of graph?.edges ?? [])
+    for (const edge of graph.edges)
       if (
         edge.from === path &&
         ["calls", "renders", "loads"].includes(edge.kind)
       )
         anchors.add(edge.line);
-    const buckets: string[][] = [[], [], [], [], []];
-    for (const [i, raw] of text.split(/\r?\n/).entries()) {
+    const rawLines = text.split(/\r?\n/);
+    const numbered = (i: number) => i + 1 + "|" + rawLines[i].slice(0, 300);
+    const blocks = (node?.guardedRanges ?? []).map(({ start, end }) =>
+      Array.from({ length: end - start + 1 }, (_, i) => start - 1 + i),
+    );
+    const context = new Set(blocks.flat());
+    const buckets: string[][] = [[], [], [], [], [], []];
+    for (const [i, raw] of rawLines.entries()) {
       const line = raw.trim();
+      if (context.has(i)) continue;
       if (!line || /^[{}();,]+$/.test(line)) continue;
-      const rank = anchors.has(i + 1)
-        ? 0
-        : /^(import\b|\/\/|\*|\/\*|["']use (client|server))/.test(line)
-          ? 4
-          : node?.line === i + 1 ||
-              /^(export |async |def |class |function |# )/.test(line)
+      const rank =
+        /\bawait\b/.test(line) && !line.startsWith("//")
+          ? 0
+          : anchors.has(i + 1)
             ? 1
-            : /\b(await|return|throw|catch|if|fetch|redirect)\b/.test(line)
-              ? 2
-              : 3;
-      if (buckets[rank].length < 120)
-        buckets[rank].push(i + 1 + "|" + raw.slice(0, 300));
+            : /^(import\b|\/\/|\*|\/\*|["']use (client|server))/.test(line)
+              ? 5
+              : node?.line === i + 1 ||
+                  /^(export |async |def |class |function |# )/.test(line)
+                ? 2
+                : /\b(await|return|throw|catch|if|fetch|redirect)\b/.test(line)
+                  ? 3
+                  : 4;
+      if (buckets[rank].length < 120) buckets[rank].push(numbered(i));
     }
     return {
       source: index + 1,
       path,
-      queue: buckets.flat(),
+      queue: [
+        ...blocks.map((block) => block.map(numbered)),
+        ...buckets.flat().map((line) => [line]),
+      ],
       lines: [] as string[],
       remaining: 4000,
     };
@@ -76,10 +106,12 @@ export async function understand(
     bytes = 15998;
   for (let round = 0; round < 120 && chars > 0 && bytes > 0; round++) {
     for (const file of candidates) {
-      const line = file.queue[round];
-      if (!line || line.length > Math.min(chars, file.remaining)) continue;
+      const batch = file.queue[round];
+      if (!batch) continue;
+      const length = batch.reduce((sum, line) => sum + line.length, 0);
+      if (length > Math.min(chars, file.remaining)) continue;
       const cost =
-        Buffer.byteLength(JSON.stringify(line)) +
+        Buffer.byteLength(JSON.stringify(batch)) -
         1 +
         (file.lines.length
           ? 0
@@ -92,9 +124,9 @@ export async function understand(
             ));
       if (cost > bytes) continue;
       bytes -= cost;
-      chars -= line.length;
-      file.remaining -= line.length;
-      file.lines.push(line);
+      chars -= length;
+      file.remaining -= length;
+      file.lines.push(...batch);
     }
   }
   const sources = candidates
@@ -111,16 +143,47 @@ export async function understand(
   if (!release) return null;
   try {
     const answer = output.parse(await runGroq(payload));
-    const findings = answer.findings.map((f) => {
+    const findings = answer.findings.flatMap((f) => {
       const file = sources.find((s) => s.source === f.source);
-      const line = file?.lines.find((l) => l.startsWith(f.line + "|"));
-      if (!file || !line) throw Error("Unknown evidence");
+      const citedEnd = f.endLine ?? f.line;
+      if (!file || citedEnd < f.line || citedEnd - f.line >= overviewLineLimit)
+        return [];
+      const guard = graph.nodes
+        .find((n) => n.path === file.path)
+        ?.guardedRanges?.find(
+          (range) => range.start <= f.line && range.end >= citedEnd,
+        );
+      const words: string[] = f.claim.toLowerCase().match(/[\w$]+/g) ?? [];
+      if (
+        guard?.outerGuards.some((name) => !words.includes(name.toLowerCase()))
+      )
+        return [];
+      const line = guard?.start ?? f.line;
+      const endLine = guard?.end ?? citedEnd;
+      const span = file.lines.filter(
+        (l) => parseInt(l, 10) >= line && parseInt(l, 10) <= endLine,
+      );
+      if (span.length !== endLine - line + 1) return [];
+      const quote = span.map((l) => l.slice(l.indexOf("|") + 1)).join("\n");
+      if (
+        !quote.trim() ||
+        quote.length > 300 ||
+        overstatesExcerpt(f.claim, quote)
+      )
+        return [];
       return {
         ...f,
+        line,
+        endLine,
         path: file.path,
-        quote: line.slice(line.indexOf("|") + 1),
+        quote,
       };
     });
+    if (!findings.length) throw Error("Unknown evidence");
+    if (findings.length < answer.findings.length)
+      answer.gaps.push(
+        "Some findings were omitted because their citations could not be verified.",
+      );
     return { findings, gaps: answer.gaps, coverage: sources.length };
   } finally {
     await release();
@@ -185,11 +248,17 @@ export async function generateQuestions(
   );
   const sources = evidence.map((e, i) => ({ ...e, source: i + 1 }));
   for (const { path, line, quote } of sources) {
-    const raw = lines.get(path)?.[line - 1];
+    const file = lines.get(path);
+    const count = quote.split("\n").length;
+    if (!file || count > overviewLineLimit || line + count - 1 > file.length)
+      return "invalid";
+    const raw = file.slice(line - 1, line - 1 + count).join("\n");
     if (
       !raw?.trim() ||
       !quote.trim() ||
-      (quote !== raw.slice(0, 220) && quote !== raw.slice(0, 300))
+      (count > 1
+        ? quote !== raw
+        : quote !== raw.slice(0, 220) && quote !== raw.slice(0, 300))
     )
       return "invalid";
   }

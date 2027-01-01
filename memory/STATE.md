@@ -1,4 +1,4 @@
-# Current state · 1 January 2027
+# Current state · 2 January 2027
 
 **KTPilot is a codebase context platform that preserves engineering decisions for developers and AI coding agents.**
 
@@ -207,3 +207,7 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · [Single connection action](../evidence/2027-01-01-connect-progress.md) available locally on /projects. No deployment.
 
 1 Jan 2027 · The [single connection action was released](../evidence/2027-01-01-connect-progress.md#release) at e413225. The [interactive feature map and overview changes](../evidence/2027-01-01-map-graph.md) are local. No live model comparison or new deployment.
+
+1 Jan 2027 · [Map release](../evidence/2027-01-01-map-graph.md#release) deployed at 3adacd6. Live review found a claim extending beyond its cited line. Draft unapproved.
+
+2 Jan 2027 · [Local overview changes](../evidence/2027-01-01-overview-accuracy.md) preserve short conditional branches and link multi-line evidence. The same model recovered the registration destination on four local live calls. The production draft and deployment remain unchanged.

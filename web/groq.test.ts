@@ -72,3 +72,25 @@ test("overview prompt accepts sparse evidence and distinguishes imports from beh
     vi.unstubAllEnvs();
   }
 });
+
+test("overview requests bounded line ranges and preserves conditional behavior", async () => {
+  const send = vi
+    .fn()
+    .mockResolvedValue(
+      Response.json({ choices: [{ message: { content: "{}" } }] }),
+    );
+  vi.stubGlobal("fetch", send);
+  vi.stubEnv("GROQ_API_KEY", "fixture");
+  try {
+    await runGroq("[]");
+    const body = JSON.parse(send.mock.calls[0][1].body);
+    expect(
+      body.response_format.json_schema.schema.properties.findings.items
+        .required,
+    ).toContain("endLine");
+    expect(body.messages[0].content).toContain("Preserve the condition");
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});

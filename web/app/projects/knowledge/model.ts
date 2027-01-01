@@ -64,7 +64,8 @@ export type Result = {
   citations: ReturnType<typeof citation>[];
   partial?: boolean;
 };
-export function sourceLink(pin: Pin, path: string, line: number) {
+export function sourceLink(pin: Pin, path: string, line: number, quote = "") {
+  const end = line + quote.split("\n").length - 1;
   return (
     "https://github.com/" +
     pin.repo +
@@ -78,7 +79,8 @@ export function sourceLink(pin: Pin, path: string, line: number) {
       )
       .join("/") +
     "#L" +
-    line
+    line +
+    (end > line ? "-L" + end : "")
   );
 }
 // Indented blocks keep original wording, including embedded Markdown, inert.

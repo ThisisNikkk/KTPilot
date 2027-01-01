@@ -2,7 +2,7 @@ import "server-only";
 import ts from "typescript";
 import { posix } from "node:path";
 import { createHash } from "node:crypto";
-import { sensitive } from "../analysis";
+import { sensitive, overviewLineLimit } from "../analysis";
 import { labelUnit, type Graph, type Edge, type Unit } from "./model";
 
 export function extract(
@@ -28,7 +28,8 @@ export function extract(
     const symbols = new Map<string, number>(),
       external = new Set<string>(),
       links = new Map<string, string>(),
-      operations: Unit["operations"] = [];
+      operations: Unit["operations"] = [],
+      guardedRanges: NonNullable<Unit["guardedRanges"]> = [];
     const base = posix.dirname(path);
     function link(
       spec: string,
@@ -120,7 +121,49 @@ export function extract(
           for (const d of s.declarationList.declarations)
             if (ts.isIdentifier(d.name)) symbols.set(d.name.text, at(d));
       }
+      // Keep a short guarded action and an immediately preceding awaited
+      // assignment together for the overview. Keep named outer conditions so
+      // a claim about the inner action cannot silently drop them.
+      function guarded(n: ts.IfStatement) {
+        const outerGuards: string[] = [];
+        let current = n;
+        while (true) {
+          const branch: ts.Statement = current.thenStatement;
+          const child =
+            ts.isBlock(branch) && branch.statements.length === 1
+              ? branch.statements[0]
+              : branch;
+          if (!ts.isIfStatement(child)) break;
+          if (ts.isIdentifier(current.expression))
+            outerGuards.push(current.expression.text);
+          current = child;
+        }
+        const body = current.thenStatement;
+        const last = ts.isBlock(body) ? body.statements.at(-1) : body;
+        if (!last) return;
+        const end = file.getLineAndCharacterOfPosition(last.end).line + 1;
+        const floor = guardedRanges.at(-1)?.end ?? 0;
+        let start = at(n);
+        if (start <= floor || end - start >= overviewLineLimit) return;
+        if (ts.isBlock(n.parent) || ts.isSourceFile(n.parent)) {
+          const siblings = n.parent.statements;
+          const previous = siblings[siblings.indexOf(n) - 1];
+          if (
+            previous &&
+            ts.isVariableStatement(previous) &&
+            previous.declarationList.declarations.some(
+              (d) => d.initializer && ts.isAwaitExpression(d.initializer),
+            ) &&
+            at(previous) > floor &&
+            end - at(previous) < overviewLineLimit
+          )
+            start = at(previous);
+        }
+        const code = lines.slice(start - 1, end).join("\n");
+        if (code.length <= 300) guardedRanges.push({ start, end, outerGuards });
+      }
       function visit(n: ts.Node) {
+        if (ts.isIfStatement(n) && guardedRanges.length < 12) guarded(n);
         const call = ts.isCallExpression(n),
           jsx = ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n);
         if (call || jsx) {
@@ -206,6 +249,7 @@ export function extract(
       symbols: [...symbols.keys()].slice(0, 40),
       external: [...external].slice(0, 30),
       operations,
+      ...(guardedRanges.length ? { guardedRanges } : {}),
       unresolved: unresolved - before,
       hash: createHash("sha1")
         .update("blob " + Buffer.byteLength(text) + "\0")

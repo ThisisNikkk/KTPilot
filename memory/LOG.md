@@ -222,3 +222,7 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Combined action release checks](../evidence/2027-01-01-connect-progress.md#release) passed in a clean archive.
 
 1 Jan 2027 · [Feature map and AI overview](../evidence/2027-01-01-map-graph.md) tested locally with fictional sources. Added directed navigation, a full network, loading feedback, pinned evidence and an opt-in rerun for unapproved AI drafts.
+
+1 Jan 2027 · [Production graph check](../evidence/2027-01-01-map-graph.md#release) traced a public repository through Network and Evidence. Follow up on post-registration behavior and multi-line citations.
+
+2 Jan 2027 · [Public revision comparison](../evidence/2027-01-01-overview-accuracy.md) reproduced the missing guard offline. Checked final live findings against the same pinned code. Kept the existing model and added tests for context selection, conditional claims, citation integrity and question generation.

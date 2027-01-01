@@ -204,7 +204,7 @@ export default function Explorer({
                       </small>
                       <h2>{q.question}</h2>
                       <p>{q.reason}</p>
-                      <a href={sourceLink(data.pin, q.path, q.line)}>
+                      <a href={sourceLink(data.pin, q.path, q.line, q.quote)}>
                         {q.path}:{q.line} <ArrowUpRight size={15} />
                       </a>
                     </li>
@@ -1033,7 +1033,9 @@ function Board({
                 {claims.map((c, i) => (
                   <p key={i}>
                     {c.kind} · {c.claim}{" "}
-                    <a href={sourceLink(pin, path, c.line)}>L{c.line}</a>
+                    <a href={sourceLink(pin, path, c.line, c.quote)}>
+                      L{c.line}
+                    </a>
                   </p>
                 ))}
                 <a href={link} target="_blank" rel="noreferrer">
@@ -1094,7 +1096,7 @@ function Board({
                         : "AI observation"}
                     </strong>
                     <p>{claim.claim}</p>
-                    <a href={sourceLink(pin, path, claim.line)}>
+                    <a href={sourceLink(pin, path, claim.line, claim.quote)}>
                       {path}:{claim.line} <ArrowUpRight size={14} />
                     </a>
                     <pre>{claim.quote}</pre>

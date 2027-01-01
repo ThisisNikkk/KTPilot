@@ -8,6 +8,7 @@ import {
 } from "./analysis";
 import { tree, classify, allowed } from "./policy";
 import { requestInterview } from "./interview/model";
+import { sourceLink } from "./knowledge/model";
 import type { Pin } from "./data";
 async function discover(
   id: string,
@@ -545,7 +546,7 @@ export function Inputs({
                   ? (report.ai.provider ?? "Codex") +
                     " reviewed excerpts from " +
                     report.ai.coverage +
-                    " files. Check each interpretation against its cited line."
+                    " files. Check each interpretation against its cited code."
                   : "Local analysis · No code was executed."}
               </p>
               {live && (!report.ai?.provider || !report.approved) && (
@@ -656,19 +657,7 @@ export function Inputs({
                         <a
                           target="_blank"
                           rel="noreferrer"
-                          href={
-                            "https://github.com/" +
-                            pin.repo +
-                            "/blob/" +
-                            pin.sha +
-                            "/" +
-                            f.path
-                              .split("/")
-                              .map(encodeURIComponent)
-                              .join("/") +
-                            "#L" +
-                            f.line
-                          }
+                          href={sourceLink(pin, f.path, f.line, f.quote)}
                         >
                           {f.path} · {f.line}
                         </a>
@@ -737,7 +726,7 @@ export function Inputs({
                         ? "Generate questions"
                         : "Approval starts question generation"}{" "}
                       using one Groq request. The approved text and{" "}
-                      {evidence.length} cited repository lines will be shared.
+                      {evidence.length} cited code excerpts will be shared.
                       Check the overview for sensitive content, including any
                       text derived from local notes or uploads. Reviews and
                       questions share five starts per account per hour.
@@ -772,7 +761,7 @@ export function Inputs({
                   </div>
                 ) : (
                   <p>
-                    Questions require a cited repository line. Review your file
+                    Questions require a cited code excerpt. Review your file
                     selection.
                   </p>
                 ))}
@@ -883,19 +872,7 @@ export function Inputs({
                             <a
                               target="_blank"
                               rel="noreferrer"
-                              href={
-                                "https://github.com/" +
-                                pin.repo +
-                                "/blob/" +
-                                pin.sha +
-                                "/" +
-                                q.path
-                                  .split("/")
-                                  .map(encodeURIComponent)
-                                  .join("/") +
-                                "#L" +
-                                q.line
-                              }
+                              href={sourceLink(pin, q.path, q.line, q.quote)}
                             >
                               {q.path} · {q.line}
                             </a>

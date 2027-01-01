@@ -17,6 +17,7 @@ const languages: Record<string, string> = {
   ts: "TypeScript",
   tsx: "TypeScript",
 };
+export const overviewLineLimit = 8;
 export const sensitive =
   /-----BEGIN [^\n]*PRIVATE KEY|(?:gh[pousr]_|github_pat_|gsk_|sk-|AKIA)[a-zA-Z0-9_-]{14,}|(?:password|passwd|secret|api[_-]?key|access[_-]?token|authorization|client[_-]?secret)["']?\s*[:=]\s*["'\w]|:\/\/[^/\s:]+:[^\s/]+@|bearer\s+[a-z0-9._-]{12,}/i;
 export function summarize(files: Source[]) {

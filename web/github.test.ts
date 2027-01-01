@@ -548,3 +548,232 @@ test("overview samples implementation beyond imports in a 48-file selection with
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("overview keeps a conditional outcome with the action and validates the full range", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-window-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand, generateQuestions } = await import("./app/projects/ai");
+    const { extract } = await import("./app/projects/map/extract");
+    const flow = [
+      "  const order = await saveOrder(input);",
+      "",
+      "  if (order) {",
+      '    router.push("/receipt");',
+    ];
+    const files = Array.from({ length: 48 }, (_, i) => ({
+      path: "orders/form" + i + ".tsx",
+      text: [
+        'import { saveOrder, Banner, Label, Form, Field, Icon, Heading } from "./widgets";',
+        "export async function submit() {",
+        ...flow,
+        "  }",
+        "  return <Form>",
+        "    <Banner title={order.title} />",
+        "    <Field name={order.name}/>",
+        "    <Icon name={order.icon}/>",
+        "    <Heading level={2}/>",
+        "    <Label text={order.description} />",
+        "  </Form>;",
+        "}",
+        ...Array.from(
+          { length: 8 },
+          (_, j) => "export const option" + j + " = { enabled: true };",
+        ),
+      ].join("\r\n"),
+    }));
+    files.push({
+      path: "orders/widgets.tsx",
+      text: "export function saveOrder() {}",
+    });
+    const finding = {
+      claim: "If saveOrder returns a truthy order, submit calls router.push.",
+      kind: "Observed",
+      source: 1,
+      line: 3,
+      endLine: 6,
+    };
+    const graph = extract(files);
+    model.mockResolvedValueOnce({ findings: [finding], gaps: [] });
+    const report = await understand(files, "fiction", graph);
+    const first = JSON.parse(model.mock.calls.at(-1)![0])[0];
+    expect(first.lines).toContain("6|" + flow[3]);
+    expect(first.lines).toContain("5|" + flow[2]);
+    expect(report?.findings[0].quote).toBe(flow.join("\n"));
+    const evidence = { path: files[0].path, line: 3, quote: flow.join("\n") };
+    const draft = {
+      approved: true,
+      overview: finding.claim,
+      evidence: [evidence],
+    };
+    model.mockResolvedValueOnce({ questions: [] });
+    expect(await generateQuestions(files, "fiction", draft)).toEqual({
+      questions: [],
+    });
+    expect(
+      await generateQuestions(files, "fiction", {
+        ...draft,
+        evidence: [
+          {
+            ...evidence,
+            quote: evidence.quote.replace("if (order)", "if (!order)"),
+          },
+        ],
+      }),
+    ).toBe("invalid");
+    model.mockResolvedValueOnce({
+      findings: [{ ...finding, endLine: 99 }],
+      gaps: [],
+    });
+    await expect(understand(files, "fiction", graph)).rejects.toThrow(
+      "Unknown evidence",
+    );
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a multiline guarded action stays complete under competing files and unsupported spans are omitted", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-multiline-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const block = [
+      "const item = await addItem(data);",
+      "",
+      "if (item) {",
+      "  form.reset();",
+      "  router.push(",
+      '    "/item/" + item.id',
+      "  );",
+    ];
+    const files = Array.from({ length: 48 }, (_, i) => ({
+      path: "lib/step" + i + ".ts",
+      text:
+        i === 0
+          ? [
+              ...block,
+              "}",
+              ...Array(20).fill("export const more = somethingElse;"),
+            ].join("\n")
+          : "export const task = async () => await updateInventory(id);\n".repeat(
+              12,
+            ),
+    }));
+    const action = {
+      kind: "Observed",
+      claim: "An item result triggers reset and navigation.",
+      source: 1,
+      line: 1,
+      endLine: 7,
+    };
+    model.mockResolvedValueOnce({
+      findings: [action, { ...action, line: 8, endLine: 10 }],
+      gaps: [],
+    });
+    const report = await understand(files, "orders");
+    expect(report?.findings.map((f) => f.quote)).toEqual([block.join("\n")]);
+    expect(report?.gaps.join(" ")).toContain("omitted");
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("nested guards keep all actions together including the destination", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-nested-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const { extract } = await import("./app/projects/map/extract");
+    const block = [
+      "if (active)",
+      "  if (ready) {",
+      "    closeDialog();",
+      '    navigate("/desk");',
+    ];
+    const files = Array.from({ length: 96 }, (_, i) => ({
+      path: "step" + i + ".ts",
+      text: [
+        ...block,
+        "  }",
+        ...Array(15).fill("export const rule = chooseRule(active, ready);"),
+      ].join("\n"),
+    }));
+    model.mockResolvedValueOnce({
+      findings: [
+        {
+          kind: "Observed",
+          claim:
+            "When active and ready, close the dialog and navigate to the desk.",
+          source: 96,
+          line: 1,
+          endLine: 4,
+        },
+      ],
+      gaps: [],
+    });
+    const report = await understand(files, "orders", extract(files));
+    expect(report?.findings[0].quote).toBe(block.join("\n"));
+    const partial = { kind: "Observed", source: 96, line: 2, endLine: 4 };
+    model.mockResolvedValueOnce({
+      findings: [
+        { ...partial, claim: "If ready, navigate to the desk." },
+        { ...partial, claim: "If active and ready, navigate to the desk." },
+      ],
+      gaps: [],
+    });
+    const checked = await understand(files, "orders", extract(files));
+    expect(checked?.findings).toEqual([
+      expect.objectContaining({
+        claim: "If active and ready, navigate to the desk.",
+        line: 1,
+        quote: block.join("\n"),
+      }),
+    ]);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("overview excludes unsupported helper guarantees and sequencing from a lone call", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-guarantee-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const files = [
+      {
+        path: "checkout.ts",
+        text: "const output = encryptValue(value);\nawait notifyBuyer(order);",
+      },
+    ];
+    const observed = { kind: "Observed", source: 1 };
+    model.mockResolvedValueOnce({
+      findings: [
+        { ...observed, claim: "The helper encrypts the value.", line: 1 },
+        {
+          ...observed,
+          claim: "After saving the order, notifyBuyer runs.",
+          line: 2,
+        },
+        {
+          ...observed,
+          claim: "The code calls encryptValue with value.",
+          line: 1,
+        },
+        { ...observed, claim: "The code awaits notifyBuyer(order).", line: 2 },
+      ],
+      gaps: [],
+    });
+    const report = await understand(files, "orders");
+    expect(report?.findings.map((f) => f.claim)).toEqual([
+      "The code calls encryptValue with value.",
+      "The code awaits notifyBuyer(order).",
+    ]);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
