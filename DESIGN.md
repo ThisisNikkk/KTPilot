@@ -2,7 +2,15 @@
 
 Approved 24 December 2026. This is the design brief. Check [current progress](memory/STATE.md) for delivery status.
 
-## The first visit
+## Product identity · 31 December 2026
+
+**KTPilot is a codebase context platform that preserves engineering decisions for developers and AI coding agents.**
+
+Lead with the decision behind a piece of code. Show how a developer can find the relevant files, check the source of a decision and give a coding agent the same approved context through MCP. When the evidence is missing, show the open question.
+
+Keep the homepage hero general. Compare the connections between people, decisions and code with and without KTPilot. Use the fictional checkout in the detailed story and walkthrough. A handover is one way to capture a decision. A recording is optional.
+
+## Original first-visit brief · 24 December 2026
 
 An incoming developer needs the reasoning behind unfamiliar code. An outgoing developer needs to leave decisions where the next person can find them. Show both sides through one checkout task from the [MVP](MVP.md). Speak plainly, confidently and briefly. Save the developer humour for the demo. No unsupported comparisons, testimonials, customer logos, performance numbers or pricing.
 

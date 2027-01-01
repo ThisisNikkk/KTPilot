@@ -1,15 +1,13 @@
 "use client";
+import Link from "next/link";
 
-import { AccountLinks } from "./account-links";
 import { useRef, useState, type ReactNode } from "react";
 import {
-  ArrowDown,
   ArrowUpRight,
   RotateCcw,
   GitPullRequest,
   MessageSquareText,
 } from "lucide-react";
-import { Network } from "./network";
 import type { orders } from "../sample.json";
 
 type Choice = "accept" | "check" | null;
@@ -19,11 +17,13 @@ export function Story({
   pricing,
   decision,
   children,
+  footer,
 }: {
   navigation: ReactNode;
   pricing: Pick<(typeof orders.nodes)[number], "line" | "url">;
   decision: typeof orders.decision;
   children: ReactNode;
+  footer: ReactNode;
 }) {
   const [choice, setChoice] = useState<Choice>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -33,49 +33,18 @@ export function Story({
     heading.current?.scrollIntoView({ block: "center" });
   }
   return (
-    <div className="site" data-restored={!!choice}>
+    <div className="site landing" data-restored={!!choice}>
       <div className="frame">
         {navigation}
         <main id="content" tabIndex={-1}>
-          <section className="intro">
-            <div className="pitch">
-              <h1>
-                Your code
-                <br /> remembers what. <br />
-                KTPilot
-                <br /> remembers <span>why.</span>
-              </h1>
-              <p>
-                Bring the decisions behind your code into Codex, even after the
-                developer who made them moves on.
-              </p>
-              <div className="actions">
-                <a className="action signal" href="#product">
-                  Try interactive demo <ArrowDown size={18} />
-                </a>
-                <AccountLinks variant="hero" />
-              </div>
-            </div>
-            <Network restored={!!choice} />
-          </section>
-          <section id="product" className="pair problem">
-            <h2>
-              The developer left.
-              <br />
-              The code stayed.
-              <br />
-              <span>The context disappeared.</span>
-            </h2>
-            <div>
-              <p>
-                You just inherited checkout. Your first ticket is to fix a
-                rounding bug and tidy up discounts. There’s a coupon module
-                nobody seems to use.
-              </p>
-              <a className="quiet" href="#ticket">
-                Review the suggestion <ArrowDown size={17} />
-              </a>
-            </div>
+          <section className="exerciseIntro">
+            <small>Interactive walkthrough / Orders</small>
+            <h1>Review a checkout change</h1>
+            <p>
+              You've inherited a rounding bug. Your coding agent proposes
+              deleting a disabled coupon module in the same change. Decide what
+              to do, then check the developer’s original answer.
+            </p>
           </section>
           <section
             id="ticket"
@@ -149,9 +118,9 @@ export function Story({
                       </cite>
                     </blockquote>
                     <div className="actions">
-                      <a className="action" href="/demo">
+                      <Link className="action" href="/demo">
                         Explore full demo <ArrowUpRight size={17} />
-                      </a>
+                      </Link>
                       <button onClick={() => choose(null)}>
                         <RotateCcw size={16} />
                         Replay demo
@@ -185,6 +154,7 @@ export function Story({
           </section>
           <div className="more">{children}</div>
         </main>
+        {footer}
       </div>
     </div>
   );

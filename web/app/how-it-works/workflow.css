@@ -1,0 +1,357 @@
+.workflow .flowOpening {
+  display: grid;
+  grid-template-columns: 51% 49%;
+  align-items: center;
+  padding: clamp(58px, 6.5vw, 104px) var(--pad);
+  min-height: min(79svh, 820px);
+  gap: 0;
+  background: radial-gradient(ellipse at 78% 50%, #201c18, transparent 46%);
+}
+.workflow .flowOpening small,
+.flowCopy small {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font: 500 15px var(--mono);
+  margin-bottom: 25px;
+}
+.flowOpening small::before,
+.flowCopy small::before {
+  content: "";
+  height: 2px;
+  width: 28px;
+  background: var(--signal);
+}
+.workflow .flowOpening h1 {
+  font-size: clamp(54px, 6.35vw, 101px);
+  line-height: 0.99;
+  letter-spacing: -0.062em;
+  font-weight: 550;
+  text-wrap: initial;
+  max-width: 12ch;
+}
+.flowOpening h1 span {
+  color: var(--signal);
+  white-space: nowrap;
+}
+.workflow .flowOpening p {
+  margin: 28px 0 34px;
+  max-width: 40ch;
+}
+.decisionLayers,
+.flowDrawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font: 500 21px var(--mono);
+}
+.decisionLayers {
+  font-size: 18px;
+}
+.flowGuide {
+  background: #f8f8f6;
+  color: var(--ink);
+  --secondary: #454545;
+  --edge: #d3d3d0;
+}
+.chapterIndex {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--edge);
+}
+.chapterIndex a {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: clamp(16px, 1.5vw, 22px);
+  font-weight: 500;
+  padding: 28px 0;
+}
+.chapterIndex span {
+  color: #ad3900;
+  font: 500 14px var(--mono);
+}
+.workflow .flowGuide a:hover {
+  color: #ab3a00;
+}
+.flowGuide [data-flow-step] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 112px);
+  padding: clamp(76px, 8vw, 136px) var(--pad);
+  border-bottom: 1px solid var(--edge);
+}
+.flowCopy small {
+  color: #943300;
+}
+.workflow .flowCopy h2 {
+  font-size: clamp(40px, 4.3vw, 70px);
+  line-height: 1.02;
+  letter-spacing: -0.054em;
+  max-width: 17ch;
+}
+.workflow .flowCopy p {
+  margin: 24px 0 18px;
+  overflow-wrap: anywhere;
+}
+.flowCopy code {
+  font-size: 0.86em;
+}
+.flowCopy .inlineLink {
+  margin-top: 24px;
+  font-weight: 500;
+  font-size: 16px;
+}
+.flowEvidence {
+  font-size: clamp(17px, 1.38vw, 21px);
+  max-width: 45ch;
+}
+.workflow .flowEvidence blockquote {
+  font:
+    500 clamp(19px, 1.62vw, 25px)/1.35 "Host Grotesk Variable",
+    sans-serif;
+  border-left: 3px solid var(--signal);
+  padding-left: 18px;
+  margin: 24px 0 14px;
+  letter-spacing: -0.025em;
+}
+.workflow .flowEvidence cite {
+  display: block;
+  font-size: 13px;
+  color: #525252;
+}
+.flowDrawing {
+  background: radial-gradient(#d5d5ce 0.85px, transparent 1px) center / 16px
+    16px;
+  overflow: visible;
+}
+.flowEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(65px, 7vw, 116px) var(--pad);
+}
+.flowEnd h2 {
+  max-width: 18ch;
+}
+.flowEnd .action {
+  flex-shrink: 0;
+}
+@media (min-width: 761px) {
+  .flowGuide [data-flow-step]:nth-of-type(even) {
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+  }
+  .flowGuide [data-flow-step]:nth-of-type(even) .flowDrawing {
+    grid-area: 1/1;
+  }
+}
+@media (max-width: 760px) {
+  .workflow .flowOpening,
+  .flowGuide [data-flow-step] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 48px;
+  }
+  .workflow .flowOpening h1 {
+    font-size: clamp(42px, 11.8vw, 72px);
+  }
+  .workflow .flowOpening p {
+    margin: 20px 0 24px;
+  }
+  .decisionLayers,
+  .flowDrawing {
+    max-width: 490px;
+    justify-self: center;
+  }
+  .chapterIndex {
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    justify-content: flex-start;
+    padding-block: 14px;
+  }
+  .chapterIndex a {
+    gap: 7px;
+    font-size: 15px;
+    padding: 11px 0;
+  }
+  .chapterIndex span {
+    font-size: 12px;
+  }
+  .workflow .flowCopy h2 {
+    font-size: clamp(34px, 8vw, 46px);
+  }
+  .flowCopy small {
+    margin-bottom: 15px;
+  }
+  .flowEnd {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .flowCopy {
+    display: contents;
+  }
+  .flowGuide [data-flow-step] {
+    gap: 0;
+  }
+  .flowCopy small {
+    grid-row: 1;
+  }
+  .flowCopy h2 {
+    grid-row: 2;
+  }
+  .flowCopy a {
+    justify-self: start;
+  }
+  .decisionLayers {
+    font-size: 22px;
+  }
+  .flowDrawing {
+    margin-top: 28px;
+    grid-row: 3;
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reasonSheet {
+    animation: liftReason 5s ease-in-out infinite;
+  }
+  .decisionSheet {
+    animation: liftReason 5s -0.65s ease-in-out infinite alternate-reverse;
+  }
+  .layerPulse {
+    animation: threadDecision 2.5s ease-in-out infinite;
+  }
+  .flowDrawing .traceLine {
+    animation: drawFlow 0.8s var(--ease) both;
+  }
+  .flowDrawing .flowNode {
+    animation: placeNode 0.5s var(--ease) both;
+  }
+  @media (scripting: enabled) {
+    .flowDrawing:not([data-playing]) :is(.traceLine, .flowNode) {
+      animation-play-state: paused;
+    }
+  }
+}
+@keyframes liftReason {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes threadDecision {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-204px);
+  }
+}
+@keyframes drawFlow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes placeNode {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.flowReader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.17fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 112px);
+  padding: clamp(60px, 7vw, 112px) var(--pad);
+  border-bottom: 1px solid var(--edge);
+}
+.flowReader small {
+  font: 14px var(--mono);
+  display: block;
+  margin-bottom: 20px;
+  color: #ff9051;
+}
+.readerChoice {
+  display: flex;
+  gap: 4px;
+  margin-top: 30px;
+  padding: 4px;
+  background: #282828;
+  border-radius: 9px;
+  width: fit-content;
+}
+.workflow .readerChoice button {
+  padding: 0 16px;
+  color: #eee;
+  border-radius: 6px;
+  gap: 8px;
+}
+.workflow .readerChoice [aria-pressed="true"] {
+  color: #111;
+  background: white;
+}
+.readerResult {
+  border: 1px solid #454545;
+  border-radius: 12px;
+  background: #1b1b1b;
+  overflow: hidden;
+}
+.readerResult > div {
+  padding: clamp(22px, 3vw, 44px);
+}
+.readerResult strong {
+  display: block;
+  font-size: clamp(22px, 2vw, 32px);
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  margin: 24px 0 8px;
+}
+.workflow .readerResult code {
+  color: #ff975f;
+  overflow-wrap: anywhere;
+}
+.workflow .readerResult cite {
+  display: block;
+  font-size: 13px;
+  color: #bababa;
+}
+.workflow .readerResult p {
+  color: #ededed;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #444;
+  margin-bottom: 18px;
+}
+.workflow .agentResult p {
+  font: 16px/1.6 var(--mono);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .readerResult > div {
+    animation: placeNode 0.32s var(--ease);
+  }
+}
+@media (max-width: 760px) {
+  .flowReader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workflow .readerChoice button {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+}

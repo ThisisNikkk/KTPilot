@@ -153,3 +153,29 @@ test("loading explains the saved map read without a recovery card", () => {
   expect(html).toContain("Loading saved files and dependencies");
   expect(html).not.toContain("mapRecovery");
 });
+
+test("public navigation gives each guide its own address", () => {
+  vi.stubGlobal("React", React);
+  const html = renderToStaticMarkup(React.createElement(Home));
+  const nav = html.split("</nav>")[0];
+  for (const path of ["product", "how-it-works", "mcp", "security"])
+    expect.soft(nav).toContain('href="/' + path + '"');
+  expect(nav).not.toContain('href="/demo"');
+  expect(html.split("<footer")[1]).toContain('href="/demo"');
+});
+
+test("the homepage uses native playback and captions when a recording is supplied", async () => {
+  vi.stubGlobal("React", React);
+  const fs = await import("node:fs");
+  const spy = vi.spyOn(fs.default, "existsSync").mockReturnValue(true);
+  try {
+    const html = renderToStaticMarkup(React.createElement(Home));
+    expect(html).toContain("<video");
+    expect(html).toContain('src="/ktpilot-demo.mp4"');
+    expect(html).toContain('src="/ktpilot-demo.vtt"');
+    expect(html).toContain('controls=""');
+    expect(html).not.toContain("autoPlay");
+  } finally {
+    spy.mockRestore();
+  }
+});

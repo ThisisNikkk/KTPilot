@@ -19,7 +19,7 @@ test("mobile navigation and reading controls have generous touch targets", async
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   for (const [path, selector] of [
-    ["/", "nav a"],
+    ["/", "nav a,nav button"],
     [
       "/demo",
       ".tools button,.tools a,.zoom button,.switch button,.meta button",
@@ -29,6 +29,8 @@ test("mobile navigation and reading controls have generous touch targets", async
   ]) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
+    if (path === "/")
+      await page.getByRole("button", { name: "Open menu" }).click();
     const targets = page.locator(selector);
     expect(await targets.count()).toBeGreaterThan(0);
     for (const target of await targets.all()) {

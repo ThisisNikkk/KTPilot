@@ -15,6 +15,10 @@ Dates are in India time. Work starts 22 December 2026. The [challenge](https://w
 
 ## Product boundary
 
+**KTPilot is a codebase context platform that preserves engineering decisions for developers and AI coding agents.**
+
+The milestones below focus on one application of the platform, a developer handover that a coding agent can consult during a code change.
+
 The [MVP and acceptance checks](MVP.md) govern scope. Keep the CLI offline. Prioritize the live Codex integration over secondary exercises and visual polish.
 
 ## Week 1 · 22–27 December | Prove the problem

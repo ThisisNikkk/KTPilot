@@ -1,6 +1,3 @@
-import { useState } from "react";
-import { RotateCcw } from "lucide-react";
-
 // Project a square lattice onto each of the three planes.
 const cells = Array.from({ length: 9 }, (_, i) => {
   const row = Math.floor(i / 3) - 1,
@@ -76,19 +73,13 @@ function Wires({ y }: { y: number }) {
   );
 }
 
-export function Network({ restored }: { restored: boolean }) {
-  const [run, replay] = useState(0);
+export function Network() {
   return (
     <div className="network">
       <svg
-        key={run}
-        viewBox="0 0 600 550"
+        viewBox="0 0 600 574"
         role="img"
-        aria-label={
-          restored
-            ? "Knowledge network with people, decisions and code reconnected"
-            : "Knowledge network losing links between people, decisions and code"
-        }
+        aria-label="Knowledge network. Without KTPilot, decisions lose their link to the code when people leave. With KTPilot, the reasons stay connected to the code."
       >
         <defs>
           <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -124,14 +115,15 @@ export function Network({ restored }: { restored: boolean }) {
             Code
           </text>
         </g>
+        <g fontSize="21" fontWeight="600" textAnchor="middle">
+          <text className="withoutPilot" x="300" y="545" fill="#ccc">
+            Without KTPilot
+          </text>
+          <text className="withPilot" x="300" y="545" fill="#ff813d">
+            With KTPilot
+          </text>
+        </g>
       </svg>
-      <button
-        aria-label="Replay network animation"
-        title="Replay network animation"
-        onClick={() => replay(run + 1)}
-      >
-        <RotateCcw size={17} />
-      </button>
     </div>
   );
 }

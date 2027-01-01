@@ -2,6 +2,12 @@
 
 Work solo. Respond in English. Read README.md, ROADMAP.md, memory/STATE.md, memory/DECISIONS.md, the latest memory/LOG.md entry, evidence/README.md and relevant tests before changing the project. The builder chose KTPilot AI on 22 Dec 2026. Keep unrelated repositories separate.
 
+## Product identity
+
+**KTPilot is a codebase context platform that preserves engineering decisions for developers and AI coding agents.**
+
+Use this definition when writing product copy, planning features or explaining KTPilot. Handovers are one use case. The feature map connects code, reviewed answers preserve the reasoning, and MCP makes approved context available to coding agents. Keep the [design brief](DESIGN.md) and [README](README.md) aligned with this definition.
+
 ## Mandatory test-driven development
 
 Effective 23 December 2026 for every new behaviour, bug fix and testable configuration change. Follow [TESTING.md](TESTING.md) at the start of each change.

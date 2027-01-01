@@ -86,6 +86,44 @@ Record every material change with its date, short prompt excerpt, response summa
 
 [29 Dec · Shared GitHub refresh](2026-12-29-shared-refresh.md)
 
+[29 Dec · Hosted Codex MCP empty result](2026-12-29-live-mcp.md)
+
+[30 Dec · Paired Orders changes](2026-12-30-orders.md)
+
+[30 Dec · Live hosted Orders comparison](2026-12-30-hosted-orders.md)
+
+[30 Dec · Priority 2 hosted verification](2026-12-30-product-verification.md)
+
 [30 Dec · Reset, interview navigation and revision checks](2026-12-30-fixes.md)
 
 [31 Dec · Workspace clarity and MCP setup](2026-12-31-workspace.md)
+
+[31 Dec · Public guides and MCP setup](2026-12-31-guides.md)
+
+[31 Dec · Mobile navigation](2026-12-31-menu.md)
+
+[31 Dec · Public transitions](2026-12-31-transitions.md)
+
+[31 Dec · Public scrolling](2026-12-31-scroll.md)
+
+[31 Dec · Interactive homepage](2026-12-31-home.md)
+
+[31 Dec · Homepage sequence](2026-12-31-sequence.md)
+
+[31 Dec · Scroll narrative](2026-12-31-motion.md)
+
+[31 Dec · Git and Codex story](2026-12-31-git-story.md)
+
+[31 Dec · FAQ, CTA and footer](2026-12-31-footer.md)
+
+[31 Dec · Product identity](2026-12-31-identity.md)
+
+[31 Dec · How It Works](2026-12-31-workflow.md)
+
+[31 Dec · MCP server page](2026-12-31-mcp-page.md)
+
+[31 Dec · Product tour](2026-12-31-product.md)
+
+[31 Dec · Security page](2026-12-31-security.md)
+
+[1 Jan · Public site release](2027-01-01-release.md)

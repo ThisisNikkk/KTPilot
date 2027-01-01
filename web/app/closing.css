@@ -1,0 +1,164 @@
+.landing .homeFaq {
+  --edge: #d3d3d1;
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: var(--pad);
+  padding: clamp(68px, 8vw, 132px) var(--pad);
+  background: #f8f8f6;
+  color: #101010;
+}
+.landing .homeFaq h2 {
+  font-size: clamp(42px, 4.9vw, 78px);
+  line-height: 1;
+  max-width: 11ch;
+  letter-spacing: -0.055em;
+  align-self: start;
+  position: sticky;
+  top: 70px;
+}
+.homeFaq h2:after {
+  content: ".";
+  color: #f65b00;
+}
+.homeFaq details:first-child {
+  border-top: 1px solid var(--edge);
+}
+.landing .homeFaq summary {
+  padding: clamp(21px, 2vw, 31px) 0;
+  gap: 20px;
+  font-size: clamp(18px, 1.6vw, 25px);
+  line-height: 1.24;
+  letter-spacing: -0.027em;
+}
+.landing .homeFaq summary:after,
+.homeFaq summary::-webkit-details-marker {
+  display: none;
+}
+.homeFaq summary svg {
+  flex: none;
+}
+.landing .homeFaq details p {
+  max-width: 60ch;
+  color: #494949;
+  font-size: clamp(16px, 1.27vw, 19px);
+  padding: 0 34px 28px 0;
+}
+.homeFaq details[open] svg {
+  transform: rotate(45deg);
+  color: #ba4000;
+}
+.landing .homeFaq summary:hover {
+  color: #ac3900;
+}
+.landing .sendOff {
+  display: grid;
+  grid-template-columns: 58% 42%;
+  align-items: center;
+  padding: clamp(55px, 6.2vw, 108px) var(--pad);
+  background: var(--signal);
+  color: #101010;
+}
+.landing .sendOff h2 {
+  font-size: clamp(44px, 5.5vw, 89px);
+  line-height: 0.99;
+  letter-spacing: -0.057em;
+  max-width: 15ch;
+  font-weight: 550;
+}
+.landing .sendOff .actions {
+  margin: 34px 0 16px;
+}
+.site.landing .sendOff .action.signal {
+  background: #101010;
+  color: white;
+  min-width: 144px;
+}
+.site .sendOff .action.sampleAction {
+  background: white;
+  color: #101010;
+}
+.landing .sendOff :focus-visible {
+  outline-color: #111;
+}
+.landing .sendOff p {
+  color: #311606;
+  font-size: 15px;
+}
+.flight {
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homeFaq summary svg {
+    transition: transform 0.3s ease;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .homeFaq details {
+      interpolate-size: allow-keywords;
+    }
+    .homeFaq details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.3s ease,
+        content-visibility 0.3s allow-discrete;
+    }
+    .homeFaq details[open]::details-content {
+      height: auto;
+    }
+  }
+  .paperPlane {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .sendOff:has(.actions a:is(:hover, :focus-visible)) .paperPlane {
+    transform: translate(15px, -14px);
+  }
+}
+@media (max-width: 840px) {
+  .landing .homeFaq {
+    grid-template-columns: 1fr;
+    gap: 42px;
+  }
+  .landing .homeFaq h2 {
+    position: static;
+    max-width: 16ch;
+  }
+  .landing .sendOff {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+  .sendOff .flight {
+    width: 32%;
+    position: absolute;
+    right: var(--pad);
+    top: 42px;
+  }
+  .landing .sendOff h2 {
+    max-width: 62%;
+    font-size: clamp(36px, 7.5vw, 60px);
+  }
+}
+@media (max-width: 540px) {
+  .landing .sendOff .actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin: 26px 0 8px;
+  }
+  .landing .sendOff .action {
+    width: 100%;
+  }
+  .landing .sendOff p {
+    text-align: center;
+    font-size: 14px;
+  }
+  .sendOff .flight {
+    width: 30%;
+    top: 68px;
+  }
+  .landing .sendOff h2 {
+    font-size: clamp(32px, 9vw, 45px);
+    max-width: 68%;
+  }
+}

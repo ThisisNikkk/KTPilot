@@ -1,4 +1,10 @@
-# Current state · 29 December 2026
+# Current state · 31 December 2026
+
+**KTPilot is a codebase context platform that preserves engineering decisions for developers and AI coding agents.**
+
+The [How It Works page](../evidence/2026-12-31-workflow.md) now demonstrates the [product identity](../AGENTS.md#product-identity) locally. It traces a published decision from a pinned Git revision to both a developer and a coding agent.
+
+## Deployment checkpoint · 29 December 2026
 
 The [hosted app](../HOSTING.md) is live at code revision d3ac834. The [challenge checkpoint](../evidence/2026-12-29-challenge.md) records current proof and gaps. Next verify an approved decision through Codex and a tested change. No final submission.
 
@@ -110,6 +116,64 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 
 29 Dec 2026 · Shared GitHub read recovery d3ac834 live on Vercel. [Checks](../evidence/2026-12-29-shared-refresh.md).
 
+29 Dec 2026 · [Hosted MCP call](../evidence/2026-12-29-live-mcp.md) matched the pinned revision. No published entries. Next obtain an owner answer, review and explicit publication approval before testing positive retrieval.
+
+29 Dec 2026 · Positive hosted retrieval and citation verified after explicit owner approval. Remaining proof includes a controlled code change and fixed regression checks.
+
+30 Dec 2026 · [Local live comparison and verified edits](../evidence/2026-12-30-orders.md) complete. Web sample shows ORD-K17 on a separate pin. Keep hosted parity and timed rehearsal separate.
+
+30 Dec 2026 · [Hosted Orders workflow](../evidence/2026-12-30-hosted-orders.md) verified on 8fa0299. One published decision, matching web and MCP citation, both isolated changes green, grant revoked. Timed rehearsal remains open.
+
+30 Dec 2026 · [Priority 2 verification](../evidence/2026-12-30-product-verification.md) covered owner, anonymous, mobile viewport, keyboard and sample recovery. Live token expiry unobserved. Branch-wide staleness and partial reset remain. Second account excluded by builder.
+
 30 Dec 2026 · [Product fixes](../evidence/2026-12-30-fixes.md) address demo reset, direct interview access and cited file comparison. Live verification and CI must follow the release. Priority 3 has not started.
 
+30 Dec 2026 · Production and main at 8ce237e, CI 52710669002 green. [Release verification](../evidence/2026-12-30-fixes.md#release-verification) complete for the requested fixes. Orders stays pinned to 8fa0299. Priority 3 not started.
+
 31 Dec 2026 · Local [workspace changes](../evidence/2026-12-31-workspace.md) expose Connect MCP on the map, explain handover questions and replace the opening card. Public site changes deferred.
+
+31 Dec 2026 · Main and production at a0dcfa8. CI 52901655110 passed. Live workspace checked. Landing page deferred.
+
+31 Dec 2026 · Local [public guides](../evidence/2026-12-31-guides.md) ready for review. Production remains a0dcfa8.
+
+31 Dec 2026 · Local [mobile navigation](../evidence/2026-12-31-menu.md) ready on the public pages. Production unchanged.
+
+31 Dec 2026 · Full-screen mobile navigation ready locally on port 3248.
+
+31 Dec 2026 · Local public pages use client navigation. Preview 3248. No deployment.
+
+31 Dec 2026 · Lenis enabled locally on the public site. Production unchanged.
+
+31 Dec 2026 · Local smooth scrolling enabled in the reviewed preview tab through a footer switch.
+
+31 Dec 2026 · [Interactive homepage](../evidence/2026-12-31-home.md) available on local preview 3248. Production unchanged.
+
+31 Dec 2026 · [Homepage sequence](../evidence/2026-12-31-sequence.md) ready locally with /walkthrough. Recording pending.
+
+31 Dec 2026 · [Animated problem and solution](../evidence/2026-12-31-motion.md) ready locally. Video pending.
+
+31 Dec 2026 · [Git and Codex story](../evidence/2026-12-31-git-story.md) replaces the recording example locally.
+
+31 Dec 2026 · Local homepage now shows the incoming developer exploring checkout and the outgoing developer answering KTPilot during handover.
+
+31 Dec 2026 · Animated developer arrival, GitHub connection, checkout graph and KTPilot question ready locally.
+
+31 Dec 2026 · [FAQ, CTA and shared footer](../evidence/2026-12-31-footer.md) ready locally. Demo recording still pending.
+
+31 Dec 2026 · Public footer switch removed and final account CTA white locally.
+
+31 Dec 2026 · Get started is black, Orders questions white. The homepage hero cycles automatically without buttons.
+
+31 Dec 2026 · Hero compares Without KTPilot and With KTPilot locally.
+
+31 Dec 2026 · How It Works illustrations stay drawn on scroll reversal locally.
+
+31 Dec 2026 · [MCP server page](../evidence/2026-12-31-mcp-page.md) ready locally with a fictional request preview and client-specific setup.
+
+31 Dec 2026 · Demo removed from both public menus locally. The sample workspace remains available.
+
+31 Dec 2026 · [Product tour](../evidence/2026-12-31-product.md) ready locally with interactive file dependencies, decision record and agent comparison.
+
+31 Dec 2026 · [Security page](../evidence/2026-12-31-security.md) available locally with a role comparison and simulated MCP access. No backend change.
+
+1 Jan 2027 · [Public site release](../evidence/2027-01-01-release.md) passed local release checks.

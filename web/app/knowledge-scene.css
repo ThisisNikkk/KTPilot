@@ -1,0 +1,283 @@
+.landing main:has(> .sceneTrack) {
+  display: grid;
+  grid-template-columns: 46% minmax(0, 1fr);
+}
+.landing main:where(:has(> .sceneTrack)) > * {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.landing main > .sceneTrack {
+  grid-row: 3/5;
+  grid-column: 2;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.landing main > .handoverGap,
+.landing main > .handoverPath {
+  grid-column: 1;
+  position: relative;
+}
+.landing .handoverGap {
+  grid-row: 3;
+}
+.landing .handoverPath {
+  grid-row: 4;
+}
+.landing [data-handover-step] {
+  min-height: 90svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 60px 1vw 60px var(--pad);
+}
+.landing [data-handover-step] small {
+  font: 500 14px var(--mono);
+  color: #ffa06e;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.landing [data-handover-step] small:before {
+  content: "";
+  display: block;
+  background: var(--signal);
+  width: 24px;
+  height: 2px;
+}
+.landing [data-handover-step] h2 {
+  font-size: clamp(38px, 4.5vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+}
+.landing [data-handover-step] em {
+  font-style: normal;
+  color: #ff7125;
+}
+.landing [data-handover-step] p {
+  margin-top: 24px;
+  max-width: 38ch;
+}
+.landing [data-handover-step] blockquote {
+  font-size: clamp(19px, 1.7vw, 27px);
+  line-height: 1.32;
+  margin: 24px 0 0;
+  letter-spacing: -0.02em;
+}
+.landing [data-handover-step] cite {
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.landing [data-handover-step] .actions {
+  margin-top: 24px;
+  row-gap: 0;
+}
+.landing [data-handover-step] .quiet {
+  gap: 6px;
+}
+.knowledgeScene,
+.knowledgeStill {
+  --arrival: 1;
+  --repo: 0;
+  --graph: 0;
+  --question: 0;
+  --approved: 0;
+  --change: 0;
+  --disconnected: 1;
+  --capture: 0;
+  --publish: 0;
+  --known: 0;
+  --drift: 1;
+  --draft: 0;
+  background: radial-gradient(#303030 0.8px, transparent 1px) center/18px 18px
+    #111;
+}
+.knowledgeScene {
+  position: sticky;
+  top: 10svh;
+  height: 80svh;
+  display: grid;
+  place-items: center;
+  margin-inline: 2vw var(--pad);
+  background-color: #101010;
+  mask-image: linear-gradient(transparent, black 10%, black 90%, transparent);
+}
+.knowledgeStill {
+  display: none;
+}
+.evidenceDrawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: visible;
+}
+.evidenceDrawing text {
+  font:
+    500 20px "Host Grotesk Variable",
+    sans-serif;
+  text-anchor: middle;
+  fill: #f5f5f5;
+}
+.evidenceDrawing .flagLine {
+  font: 500 21px var(--mono);
+}
+.evidenceDrawing .signalPaths {
+  stroke-dashoffset: var(--drift);
+}
+.evidenceDrawing .signalPaths path:last-child {
+  stroke-dashoffset: var(--disconnected);
+}
+.evidenceDrawing .approval {
+  opacity: var(--publish);
+}
+.evidenceDrawing .approval :is(circle, path) {
+  transform: translateY(calc((var(--publish) - 1) * 35px));
+}
+.evidenceDrawing .knownReason {
+  opacity: var(--known);
+}
+.evidenceDrawing .lostReason {
+  opacity: calc(var(--drift) - var(--change) + var(--capture));
+  transform: translateY(calc((1 - var(--drift)) * -16px));
+}
+.evidenceDrawing .savedReason {
+  opacity: var(--capture);
+  transform: translateY(calc((1 - var(--capture)) * 24px));
+}
+.evidenceDrawing .savedReason text {
+  fill: #101010;
+  text-anchor: start;
+  font-size: 23px;
+  font-weight: 600;
+}
+.evidenceDrawing .savedReason .draftText {
+  opacity: var(--draft);
+  font-size: 19px;
+}
+.evidenceDrawing .savedReason .publishedText {
+  opacity: var(--approved);
+  font-size: 19px;
+}
+.evidenceDrawing :is(.sourcePerson, .sourceCommit, .sourceComment) {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: calc(1 - var(--change));
+}
+.evidenceDrawing .sourcePerson {
+  transform: translate(calc(-38px * var(--drift)), calc(-28px * var(--drift)))
+    rotate(calc(-17deg * var(--drift)));
+  opacity: var(--known);
+}
+.evidenceDrawing .sourceCommit {
+  transform: translateY(calc(-14px * var(--drift)));
+}
+.evidenceDrawing .sourceComment {
+  transform: rotate(calc(9deg * var(--drift)));
+}
+.evidenceDrawing .sourceGuide {
+  opacity: calc(1 - var(--change) + var(--capture));
+}
+.evidenceDrawing .newDeveloper {
+  opacity: var(--arrival);
+  transform: translate(
+    calc((var(--arrival) - 1) * 48px),
+    calc((1 - var(--arrival)) * 18px)
+  );
+}
+.evidenceDrawing .githubConnection {
+  opacity: var(--repo);
+}
+.evidenceDrawing .connectionTick {
+  opacity: var(--cable);
+}
+.evidenceDrawing .repoCable {
+  stroke-dashoffset: calc(1 - var(--cable));
+}
+.evidenceDrawing .checkoutGraph {
+  opacity: var(--graph);
+}
+.evidenceDrawing .graphBranches {
+  stroke-dashoffset: calc(1 - var(--branches));
+}
+.evidenceDrawing .graphLeaves {
+  opacity: var(--leaves);
+  transform: translateY(calc((var(--leaves) - 1) * 14px));
+}
+.evidenceDrawing .pilotQuestion {
+  opacity: var(--question);
+  transform: translateY(calc((1 - var(--question)) * 20px));
+}
+.evidenceDrawing .mapSources {
+  opacity: var(--capture);
+  transform: translateY(calc(18px * (1 - var(--capture))));
+}
+@media (max-width: 760px) {
+  .landing main:has(> .sceneTrack) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing main > .sceneTrack {
+    grid-column: 1;
+  }
+  .knowledgeScene {
+    top: 0;
+    height: 42svh;
+    margin: 0;
+    padding: 8px 12px;
+    mask-image: none;
+    border-bottom: 1px solid #333;
+    overflow: hidden;
+  }
+  .landing [data-handover-step] {
+    min-height: 72svh;
+    padding: 42px var(--pad);
+  }
+  .landing .handoverGap {
+    padding-top: 36svh;
+  }
+  .landing [data-handover-step] h2 {
+    font-size: clamp(32px, 8.7vw, 50px);
+  }
+  .landing [data-handover-step] p {
+    font-size: 17px;
+    margin-top: 16px;
+  }
+  .landing [data-handover-step] small {
+    margin-bottom: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 500px) {
+  .landing main:has(> .sceneTrack) {
+    display: block;
+  }
+  .sceneTrack {
+    display: none;
+  }
+  .landing .handoverGap {
+    padding-top: 0;
+  }
+  .landing [data-handover-step] {
+    min-height: 0;
+    padding: 32px var(--pad);
+  }
+  .landing [data-handover-step] p {
+    max-width: 60ch;
+  }
+  .knowledgeStill {
+    display: block;
+    width: min(100%, 520px);
+    margin-top: 22px;
+  }
+  .knowledgeStill[data-end="true"] {
+    --approved: 1;
+    --change: 1;
+    --disconnected: 0;
+    --publish: 1;
+    --capture: 1;
+    --drift: 0;
+  }
+}

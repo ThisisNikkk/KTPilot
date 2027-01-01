@@ -16,3 +16,7 @@ Green and verification
 - Response summary prepared for handoff — explain asynchronous handover questions, map loading and temporary agent access. No hosted calls, commit, deployment or CI run. Existing unrelated evidence left in place.
 
 Release request · Builder authorized main push and production deployment after the local response. Scope is the reviewed workspace and its records. Verify CI and production separately. No public page changes.
+
+Release verification · 31 December 2026
+
+Pushed a0dcfa8 to main. Deployed its clean web archive with Vercel CLI to ktpilot.vercel.app. GitHub Actions push run 52901655110 succeeded. The in-app browser showed Handover questions, Continue answering, the new loading message and the MCP setup on signed-in Orders. Close restored focus. No grant issued. The public demo opened and sign-in redirected the existing session to projects. Signed-out login UI was not rechecked. Landing page unchanged. Release response reports the live workspace and CI result.

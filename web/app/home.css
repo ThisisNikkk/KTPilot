@@ -1,0 +1,495 @@
+.landing .pitch h1 {
+  font-weight: 550;
+  letter-spacing: -0.057em;
+}
+.landing .pitch p {
+  max-width: min(92%, 40ch);
+}
+.landing .problem {
+  background: #191919;
+}
+.landing .problem h2 {
+  align-self: center;
+}
+.landing .ticketTitle {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  color: var(--secondary);
+}
+.landing .codeTrail,
+.landing .agentExample {
+  padding: clamp(54px, 7.5vw, 116px) var(--pad);
+}
+.landing .homeHeading,
+.landing .agentExample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--pad);
+  align-items: center;
+}
+.landing .homeHeading {
+  margin-bottom: clamp(32px, 4.5vw, 72px);
+  align-items: end;
+}
+.landing :is(.homeHeading, .agentExample) > div > small,
+.landing .sourceBar,
+.landing .sourceLine,
+.landing .agentReply code,
+.landing .agentReply cite,
+.landing .functionTree > small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 13px/1.5 var(--mono);
+}
+.landing :is(.homeHeading, .agentExample) > div > small {
+  margin-bottom: 20px;
+  color: #9e3900;
+}
+.landing .homeHeading .inlineLink {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 18px;
+}
+.landing .sourceBrowser {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  border: 1px solid #343434;
+  background: #141414;
+  color: #fafafa;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.landing .sourceBar,
+.landing .sourceLine {
+  justify-content: space-between;
+  color: #ccc;
+}
+.landing .sourceBar {
+  grid-column: 1/-1;
+  border-bottom: 1px solid #383838;
+  padding: 15px 24px;
+}
+.landing :is(.sourceBar, .sourceLine) span,
+.landing .sourceLine a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.landing .sourceBar svg,
+.landing .sourceLine svg,
+.landing .agentReply svg {
+  color: #ff8a4d;
+}
+.landing .functionTree {
+  background: radial-gradient(#303030 0.8px, transparent 1px) center / 16px 16px;
+  padding: clamp(20px, 3vw, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+.landing .functionTree > small {
+  color: #bfbfbf;
+  margin-bottom: 4px;
+}
+.landing .functionTree button {
+  font: 500 clamp(12px, 1vw, 16px) var(--mono);
+  gap: 7px;
+  max-width: 100%;
+  padding: 12px 14px;
+  border-radius: 5px;
+  border: 1px solid #545454;
+  background: #202020;
+  position: relative;
+  flex-wrap: wrap;
+}
+.landing .functionTree button:not(:first-of-type) {
+  margin-left: 16px;
+}
+.landing .functionTree button:last-child {
+  margin-left: 32px;
+}
+.landing .functionTree button + button:before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  height: 16px;
+  bottom: 100%;
+  border-left: 1px solid #ff8742;
+}
+.landing .functionTree button:last-child:before {
+  border-left-style: dashed;
+}
+.landing .functionTree button small {
+  font: inherit;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.landing .functionTree button[aria-pressed="true"] {
+  background: var(--signal);
+  color: #0b0b0b;
+  border-color: var(--signal);
+}
+.landing .sourceView {
+  border-left: 1px solid #383838;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 3vw, 44px);
+}
+.landing .sourceLine a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+.landing .sourceResult {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.landing .sourceResult pre {
+  flex: 1;
+  align-content: center;
+  margin: 22px 0 32px;
+}
+.landing .sourceResult pre span {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr);
+}
+.landing .sourceResult pre i {
+  color: #999;
+  font-style: normal;
+}
+.landing .sourceResult pre code {
+  color: #eaeaea;
+  font-size: clamp(12px, 1vw, 16px);
+  line-height: 1.85;
+}
+.landing .sourceResult pre span:first-child code {
+  color: #ff9c64;
+}
+.landing .sourceView p {
+  color: #bfbfbf;
+  font-size: 1rem;
+  border-top: 1px solid #383838;
+  padding-top: 18px;
+  max-width: none;
+  min-height: 4.5em;
+}
+.landing .agentExample {
+  background: #101010;
+  color: white;
+  --secondary: #bfbfbf;
+}
+.landing .agentExample > div > small {
+  color: #ff995f;
+}
+.landing .agentExample h2 {
+  max-width: 15ch;
+}
+.landing .agentExample h2 + p {
+  margin: 22px 0 30px;
+}
+.landing .agentExample .action {
+  background: white;
+  color: #151515;
+}
+.landing .agentDesk {
+  border-block: 1px solid #424242;
+}
+.landing .agentDesk .sourceBar {
+  padding-inline: 0;
+}
+.landing .agentPrompts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 20px 0;
+}
+.landing .agentPrompts button {
+  border: 1px solid #545454;
+  border-radius: 6px;
+  padding: 9px 13px;
+  font-size: 15px;
+  text-align: left;
+}
+.landing .agentPrompts button[aria-pressed="true"] {
+  color: #ffac7a;
+  border-color: #ff8240;
+  background: #2a1c15;
+}
+.landing .agentReply {
+  min-height: 220px;
+  padding: 12px 0 24px;
+  overflow-wrap: anywhere;
+}
+.landing .agentReply code,
+.landing .agentReply cite {
+  color: #bbb;
+}
+.landing .agentReply p {
+  font-size: clamp(20px, 2vw, 32px);
+  color: white;
+  letter-spacing: -0.025em;
+  line-height: 1.26;
+  margin: 20px 0 24px;
+}
+@media (max-width: 1050px) {
+  .landing .sourceBrowser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing .functionTree {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+    flex-wrap: wrap;
+  }
+  .landing .functionTree > small {
+    width: 100%;
+  }
+  .landing .functionTree button:nth-of-type(n) {
+    margin: 0;
+  }
+  .landing .functionTree button + button:before {
+    display: none;
+  }
+  .landing .sourceView {
+    border: 0;
+    border-top: 1px solid #383838;
+  }
+}
+@media (max-width: 760px) {
+  .landing .pitch h1 {
+    font-size: min(10.3vw, 64px);
+  }
+  .landing .pitch p {
+    max-width: 40ch;
+    margin: 22px 0 26px;
+  }
+  .landing .pitch {
+    padding-top: 36px;
+    padding-bottom: 32px;
+  }
+  .landing .homeHeading,
+  .landing .agentExample {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing .sourceBar,
+  .landing .sourceLine {
+    padding-inline: 12px;
+    font-size: 11px;
+  }
+  .landing .sourceBar code {
+    font-size: 11px;
+  }
+  .landing .sourceView {
+    padding: 10px 12px 18px;
+  }
+  .landing .sourceLine {
+    padding: 0;
+  }
+  .landing .functionTree {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 12px;
+  }
+  .landing .functionTree button {
+    padding: 10px;
+    gap: 5px;
+  }
+  .landing .functionTree button:not(:first-of-type) {
+    margin-left: 12px;
+  }
+  .landing .functionTree button:last-child {
+    margin-left: 24px;
+  }
+  .landing .functionTree button + button:before {
+    display: block;
+  }
+  .landing .sourceResult pre {
+    margin: 12px 0 20px;
+  }
+  .landing .sourceResult pre span {
+    grid-template-columns: 2em minmax(0, 1fr);
+  }
+  .landing .agentDesk {
+    margin-top: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing .sourceResult {
+    animation: pageArrival 0.2s var(--ease);
+  }
+}
+.landing :is(.filmStage, .exerciseIntro) {
+  padding: clamp(56px, 7vw, 106px) var(--pad);
+  border-top: 1px solid #333;
+}
+.landing .filmStage {
+  padding-block: var(--pad);
+}
+.filmStage video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #050505;
+}
+.filmStage video + .quiet {
+  margin-top: 18px;
+}
+.filmCover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--pad);
+}
+.filmCover {
+  position: relative;
+  isolation: isolate;
+  background: var(--signal);
+  color: #101010;
+  overflow: hidden;
+  padding: clamp(48px, 7vw, 118px) var(--pad);
+}
+.filmCover:before,
+.filmCover:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #ff803b;
+  clip-path: polygon(40% 100%, 91% 0, 100% 0, 100% 100%);
+}
+.filmCover:after {
+  clip-path: polygon(60% 100%, 100% 29%, 100% 100%);
+  background: #db4900;
+}
+.landing .coverCopy > small,
+.coverToolbar,
+.coverDecision small,
+.exerciseIntro small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px/1.5 var(--mono);
+  letter-spacing: 0.015em;
+}
+.landing .coverCopy h2,
+.exerciseIntro h1 {
+  margin-top: 24px;
+}
+.landing .coverCopy p,
+.exerciseIntro p {
+  margin-top: 22px;
+}
+.landing .coverCopy p {
+  color: #241308;
+  max-width: 34ch;
+}
+.landing .coverCopy .action {
+  background: #101010;
+  color: white;
+  margin-top: 32px;
+}
+.landing .coverCopy .action:hover {
+  background: #282828;
+}
+.coverProduct {
+  border: 1px solid #333;
+  background: #121212;
+  color: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 28px 48px -22px #5716009c;
+}
+.coverToolbar {
+  padding: 16px 20px;
+  border-bottom: 1px solid #383838;
+}
+.coverToolbar svg,
+.coverDecision small {
+  color: #ff965d;
+}
+.coverToolbar span {
+  margin-left: auto;
+  color: #ccc;
+}
+.coverCanvas {
+  display: grid;
+  justify-items: center;
+  padding: clamp(24px, 3vw, 54px) 12px;
+  background: radial-gradient(#363636 1px, transparent 1px) center/16px 16px;
+}
+.coverFile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  padding: 12px 22px;
+  border-radius: 5px;
+  color: #111;
+  background: var(--signal);
+  font-weight: 600;
+  margin-bottom: 36px;
+}
+.coverFile:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 36px;
+  background: var(--signal);
+}
+.coverFile code,
+.coverDecision code {
+  display: block;
+  font-size: 12px;
+}
+.coverDecision {
+  display: grid;
+  gap: 6px;
+  border: 1px solid #555;
+  background: #222;
+  padding: clamp(16px, 1.6vw, 28px);
+  border-radius: 6px;
+}
+.coverDecision strong {
+  font-weight: 500;
+  font-size: clamp(18px, 1.7vw, 29px);
+  letter-spacing: -0.03em;
+}
+.coverDecision code {
+  margin-top: 6px;
+  color: #bbb;
+}
+.exerciseIntro small {
+  color: #ff8c4d;
+}
+@media (max-width: 850px) {
+  .filmCover {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 34px;
+  }
+  .coverProduct {
+    width: min(100%, 460px);
+    justify-self: center;
+  }
+}
+@media (max-width: 500px) {
+  .landing .filmStage {
+    padding: 0;
+  }
+  .filmCover {
+    gap: 34px;
+  }
+  .coverToolbar {
+    padding: 12px;
+    font-size: 12px;
+  }
+}

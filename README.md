@@ -2,7 +2,9 @@
 
 [Challenge progress](evidence/2026-12-29-challenge.md) · [Deployed system](ARCHITECTURE.md) · [Remaining milestones](ROADMAP.md)
 
-**Bring handover decisions into Codex when a developer needs them.**
+**KTPilot is a codebase context platform that preserves engineering decisions for developers and AI coding agents.**
+
+KTPilot maps the files in a GitHub repository and helps teams document why the code works the way it does. Developers can trace an approved decision to its source and code revision. Coding agents can retrieve that same context through the MCP server.
 
 The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through guided KT and a feature map to a cited MCP response. The MCP demo uses real Codex sessions and synthetic evidence. The original SQLite CLI remains an independent rehearsal.
 
@@ -14,7 +16,9 @@ The [hackathon MVP](MVP.md) follows one change from a GitHub checkout through gu
 
 For a no-key presentation, follow the [90-second Orders walkthrough](DEMO.md). It covers interview recovery, approved evidence, export, Reverse KT and revision drift.
 
-Use Node.js 26. From the repository root run `cd web`, `npm ci` and `npm run dev`. Open [the homepage](http://localhost:3000) to try the fictional checkout simulation. Choose either response, compare the revised plan with the original note, then open [the explorer](http://localhost:3000/demo). Neither demo requires an API key. See [design decisions](DESIGN.md) and the [security overview](http://localhost:3000/security).
+Use Node.js 26. From the repository root run `cd web`, `npm ci` and `npm run dev`. Open [the homepage](http://localhost:3000) and choose [the interactive walkthrough](http://localhost:3000/walkthrough) to try the fictional checkout simulation. Choose either response, compare the revised plan with the original note, then open [the explorer](http://localhost:3000/demo). Neither demo requires an API key. See [design decisions](DESIGN.md) and the [security overview](http://localhost:3000/security).
+
+The demo area below the homepage hero links to the walkthrough until a public recording is available. Place a reviewed fictional demo at `web/public/ktpilot-demo.mp4` and optional English captions at `web/public/ktpilot-demo.vtt`, then rebuild. The video uses native controls and does not autoplay. Everything in `public` is downloadable. Keep credentials and real handover recordings out of this directory.
 
 Start with **Calculate total**. Toggle **Original** to read the Hinglish note. Select **Coupon discount** and open **Impact** to see why its callers are conditional. Use **Questions** to find the rounding issue or **Ctrl/Cmd + K** to search for a function. Switch to Reports for a separate CSV example. The [workspace](DESIGN.md#phase-3-workspace) also has a list view. In Handover, select a decision ID to jump to its original record. In Questions, select a symbol and line to reach the corresponding question.
 

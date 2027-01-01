@@ -1,0 +1,552 @@
+.securityPage main > section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(38px, 6vw, 104px);
+  padding: clamp(70px, 7.8vw, 126px) var(--pad);
+}
+.securityPage main > .securityHero {
+  min-height: min(77svh, 815px);
+  gap: 1vw;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  background: radial-gradient(ellipse at 78% 60%, #221a16, transparent 45%);
+  padding-block: clamp(45px, 5vw, 85px);
+}
+.accessLabel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  font: 500 15px var(--mono);
+}
+.accessLabel:before {
+  content: "";
+  height: 2px;
+  width: 28px;
+  background: var(--signal);
+}
+.securityPage h1 {
+  font-size: clamp(50px, 6.4vw, 102px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  font-weight: 550;
+  text-wrap: initial;
+}
+.securityPage h1 span {
+  display: block;
+  color: var(--signal);
+}
+.securityPage .securityHero p {
+  margin: 26px 0 34px;
+  max-width: 38ch;
+}
+.vaultArt {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.vaultDial {
+  transform-origin: 0 0;
+}
+.securityPage h2 {
+  font-size: clamp(39px, 4.3vw, 68px);
+  letter-spacing: -0.05em;
+  line-height: 1.03;
+  max-width: 16ch;
+}
+.accessCompare,
+.securityNotes {
+  background: #f8f8f6;
+  color: #111;
+  --secondary: #484848;
+  --edge: #d4d4d0;
+}
+:is(.accessCompare, .securityNotes) .accessLabel {
+  color: #a23600;
+}
+.securityPage h2 + p {
+  margin-top: 22px;
+  max-width: 36ch;
+}
+.securityPage .grantCopy h2 {
+  font-size: clamp(32px, 4.05vw, 65px);
+}
+.rolePicker {
+  margin-top: 30px;
+  border-top: 1px solid var(--edge);
+}
+.securityPage .rolePicker button {
+  padding: 18px 0;
+  width: 100%;
+  border-bottom: 1px solid var(--edge);
+  font-size: clamp(18px, 1.6vw, 24px);
+  letter-spacing: -0.02em;
+}
+.securityPage .rolePicker button[aria-pressed="true"] {
+  color: #a93700;
+}
+.rolePicker svg:last-child {
+  margin-left: auto;
+  opacity: 0;
+  transform: translateX(-8px);
+}
+.rolePicker button[aria-pressed="true"] svg:last-child {
+  opacity: 1;
+  transform: none;
+}
+.accessDiagram {
+  border: 1px solid #d5d5d2;
+  border-radius: 14px;
+  background: white;
+  overflow: hidden;
+}
+.permissionPath {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: radial-gradient(#393939 1px, transparent 1px) center/16px 16px
+    #151515;
+  padding: clamp(42px, 5vw, 80px) 24px;
+}
+.permissionPath > div:where(:not(.accessWire)) {
+  flex: 0 0 26%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  line-height: 1.2;
+  color: white;
+  font-size: clamp(15px, 1.2vw, 19px);
+  letter-spacing: -0.018em;
+  font-weight: 500;
+  padding: 20px 5px;
+  min-height: 124px;
+  background: #252525;
+  border: 1px solid #555;
+  border-radius: 10px;
+}
+.permissionPath .gate {
+  background: var(--signal);
+  color: #111;
+  border-color: #ff8c48;
+}
+.accessWire {
+  flex: 1;
+  align-self: center;
+  height: 2px;
+  background: #606060;
+  overflow: hidden;
+}
+.accessWire:before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ff8039;
+  transform-origin: left;
+}
+.permissionResult {
+  padding: clamp(24px, 3.1vw, 46px);
+  min-height: 268px;
+}
+.permissionResult small {
+  font: 500 14px var(--mono);
+  color: #9a3100;
+}
+.securityPage .permissionResult h3 {
+  font-size: clamp(24px, 2.2vw, 34px);
+  margin: 9px 0;
+  line-height: 1.18;
+}
+.securityPage .permissionResult p {
+  font-size: clamp(16px, 1.25vw, 19px);
+}
+.grantCopy p + p {
+  margin-top: 16px;
+}
+.grantCopy strong {
+  color: white;
+  font-weight: 500;
+}
+.agentSetup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  width: fit-content;
+  margin-top: 20px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.grantPanel {
+  border: 1px solid #444;
+  background: #1a1a1a;
+  padding: clamp(22px, 3vw, 44px);
+  border-radius: 14px;
+}
+.grantTop,
+.grantTop span,
+.grantReadout,
+.grantReadout strong,
+.grantReadout code,
+.grantActions,
+.grantTicks {
+  display: flex;
+  align-items: center;
+}
+.grantTop,
+.grantActions,
+.grantTicks {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.grantTop {
+  font: 14px var(--mono);
+  border-bottom: 1px solid #3d3d3d;
+  padding-bottom: 18px;
+  color: #bbb;
+}
+.grantTop span:first-child {
+  color: white;
+  gap: 8px;
+}
+.grantReadout {
+  gap: clamp(20px, 3vw, 48px);
+  justify-content: center;
+  margin: 34px 0;
+}
+.grantDial {
+  position: relative;
+  width: 43%;
+  max-width: 224px;
+  flex-shrink: 0;
+}
+.grantDial svg {
+  display: block;
+  width: 100%;
+}
+.grantDial span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  font-size: clamp(34px, 4vw, 60px);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.grantDial small {
+  font: 14px var(--mono);
+  letter-spacing: 0;
+  color: #bbb;
+}
+.grantReadout strong {
+  font-size: clamp(24px, 2.35vw, 38px);
+  letter-spacing: -0.038em;
+  font-weight: 500;
+  gap: 10px;
+}
+.grantReadout[data-active="true"] strong svg {
+  color: #ff8643;
+}
+.securityPage .grantReadout p {
+  font-size: 17px;
+  margin: 3px 0 14px;
+}
+.grantReadout code {
+  gap: 6px;
+  color: #aaa;
+}
+.grantPanel label {
+  font-size: 16px;
+}
+.grantPanel input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  accent-color: var(--signal);
+  cursor: pointer;
+}
+.grantPanel input:disabled {
+  cursor: default;
+}
+.grantTicks {
+  font: 13px var(--mono);
+  color: #bebebe;
+}
+.grantActions {
+  margin-top: 28px;
+}
+.securityPage .grantActions button {
+  font-size: 15px;
+  gap: 7px;
+}
+.securityPage .grantActions button:first-child {
+  background: #fafafa;
+  color: #101010;
+  border-radius: 6px;
+  padding: 0 16px;
+  justify-content: center;
+}
+.securityPage .grantActions button:disabled {
+  opacity: 0.45;
+}
+.securityPage main > .securityNotes {
+  align-items: start;
+}
+.securityPage .securityNotes summary {
+  font-size: clamp(18px, 1.55vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  gap: 20px;
+  padding: 22px 0;
+}
+.securityNotes details:first-child {
+  border-top: 1px solid var(--edge);
+}
+.securityPage .securityNotes p {
+  font-size: clamp(16px, 1.28vw, 20px);
+  max-width: 56ch;
+}
+.securityPage main > .securityEnd {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vaultDial {
+    animation: turnDial 8s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+  }
+  .vaultLight {
+    animation: checkGrant 8s infinite;
+  }
+  .rolePicker svg:last-child {
+    transition:
+      opacity 0.2s,
+      transform 0.3s var(--ease);
+  }
+  .accessWire:before {
+    animation: permitPath 0.45s var(--ease) both;
+  }
+  .accessWire:nth-child(4):before {
+    animation-delay: 0.38s;
+  }
+  .permissionPath .gate,
+  .permissionPath .resource {
+    animation: permitRead 0.4s var(--ease) both;
+  }
+  .permissionPath .gate {
+    animation-delay: 0.26s;
+  }
+  .permissionPath .resource {
+    animation-delay: 0.66s;
+  }
+  .permissionResult > div {
+    animation: permitRead 0.32s var(--ease) both;
+  }
+  .remainingArc {
+    transition: stroke-dashoffset 0.26s var(--ease);
+  }
+  @media (scripting: enabled) {
+    .accessDiagram:not([data-playing]) :is(.gate, .resource),
+    .accessDiagram:not([data-playing]) .accessWire:before {
+      animation-play-state: paused;
+    }
+  }
+}
+@keyframes turnDial {
+  0%,
+  8%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30%,
+  38% {
+    transform: rotate(135deg);
+  }
+  58%,
+  66% {
+    transform: rotate(45deg);
+  }
+  80%,
+  90% {
+    transform: rotate(90deg);
+  }
+}
+@keyframes checkGrant {
+  0%,
+  65%,
+  100% {
+    opacity: 0.35;
+  }
+  75%,
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes permitPath {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes permitRead {
+  from {
+    opacity: 0.15;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 980px) {
+  .securityPage main > .securityHero {
+    min-height: 0;
+  }
+  .securityHero .actions {
+    gap: 8px 16px;
+  }
+  .permissionPath {
+    padding: 34px 12px;
+  }
+  .permissionPath > div:where(:not(.accessWire)) {
+    flex-basis: 29%;
+    font-size: 14px;
+  }
+  .grantPanel {
+    padding: 20px;
+  }
+  .grantTop {
+    font-size: 12px;
+  }
+  .grantActions {
+    justify-content: center;
+  }
+  .securityPage .grantActions button:first-child {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .securityPage main > section,
+  .securityPage main > .securityHero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding-block: 54px;
+  }
+  .securityPage main > .securityHero {
+    padding-block: 44px 26px;
+    gap: 8px;
+  }
+  .securityPage h1 {
+    font-size: clamp(43px, 11.7vw, 72px);
+  }
+  .securityPage h2 {
+    font-size: clamp(34px, 8.8vw, 48px);
+  }
+  .securityPage .securityHero p {
+    margin: 22px 0 26px;
+  }
+  .securityPage .securityHero .actions {
+    font-size: 15px;
+    gap: 10px 16px;
+  }
+  .vaultArt {
+    max-width: 430px;
+    justify-self: center;
+  }
+  .accessLabel {
+    margin-bottom: 17px;
+  }
+  .securityPage .grantReadout p {
+    font-size: 15px;
+  }
+  .grantActions {
+    gap: 6px;
+  }
+  .grantPanel label {
+    font-size: 15px;
+  }
+  .securityPage main > .securityEnd {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 440px) {
+  .permissionPath {
+    flex-direction: column;
+    padding: 22px;
+  }
+  .permissionPath > div:where(:not(.accessWire)) {
+    flex-direction: row;
+    gap: 12px;
+    min-height: 52px;
+    padding: 12px;
+    font-size: 15px;
+  }
+  .permissionPath svg {
+    width: 19px;
+    height: 19px;
+  }
+  .accessWire {
+    flex: none;
+    height: 20px;
+    width: 2px;
+  }
+  .accessWire:before {
+    transform-origin: top;
+    animation-name: permitDown;
+  }
+  .grantReadout {
+    gap: 14px;
+  }
+  .grantTop {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .grantReadout strong {
+    font-size: 21px;
+    gap: 5px;
+  }
+  .grantReadout strong svg {
+    width: 19px;
+  }
+  .securityPage .grantReadout code {
+    font-size: 12px;
+  }
+  .grantDial small {
+    font-size: 11px;
+  }
+  .grantDial span {
+    font-size: 28px;
+  }
+  .grantTicks {
+    font-size: 12px;
+  }
+  .securityPage .securityHero .actions {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .securityPage .securityHero .actions a {
+    gap: 5px;
+  }
+  .securityPage .securityHero .action {
+    padding-inline: 10px;
+  }
+}
+@keyframes permitDown {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

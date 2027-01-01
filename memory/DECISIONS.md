@@ -152,6 +152,64 @@ Keep the evaluator read-only and synthetic. Score source copying separately from
 
 29 Dec 2026 · Preserve the original architecture and targets alongside actual deployment and evidence. Distinguish sample Codex retrieval, hosted access and a verified code change. Human review caught an incorrect generated filename before approval.
 
+30 Dec 2026 · Builder approved explicit ROUND_HALF_EVEN once at final cents for both isolated Orders copies. Preserve all discount code. Keep the original handover and pinned source unchanged.
+
+30 Dec 2026 · Builder approved and separately authorized publication of question one only in the private fictional Orders project. Carry ORD-K17 in the decision text and verify it against project, full SHA and line.
+
+30 Dec 2026 · Builder limited hosted access verification to the current owner and anonymous sessions. Keep signed-in cross-account verification separate from anonymous denial.
+
 30 Dec 2026 · Use matching Git blobs and file modes at the same cited path for branch drift. Keep the original publication pin and approval gates. Separate reset of a simulated check from explicit removal of the sample draft.
 
 31 Dec 2026 · Use Handover questions in the workspace. Preserve existing interview links and storage. Show map load stages from real requests. Give MCP setup its own visible action and keep the private token separate from the copyable agent prompt.
+
+31 Dec 2026 · Keep the interactive ticket on home. Public setup shows a safe configuration before the private grant step. Only the project owner creates grants from the map.
+
+31 Dec 2026 · Collapse page links and account actions at 950px. Use a disclosure with 44px controls, keyboard dismissal and reduced motion.
+
+31 Dec 2026 · Use a fixed mobile overlay with independent scrolling and inert page content while open.
+
+31 Dec 2026 · Keep mobile navigation open until the destination replaces it. Animate incoming content for 220ms only when motion is enabled. Keep same-page anchors native.
+
+31 Dec 2026 · Use Lenis autoRaf on public pages with native touch and keyboard. Release scrolling to the overlay and reduced motion. Keep workspace scrolling native.
+
+31 Dec 2026 · Default to the motion preference. Allow a per-tab scroll override and use Lenis swipe inertia when enabled.
+
+31 Dec 2026 · Use one fictional Orders revision across the homepage. Let visitors compare the diagram without answering the ticket. Show sample responses locally and keep the rounding policy open.
+
+31 Dec 2026 · Keep the homepage hero. Put the video slot directly below it, followed by the handover problem and solution. Link to /walkthrough while the recording is absent.
+
+31 Dec 2026 · Keep pricing.py fixed while context drifts away. Restore the solid connection only after approval. Show still illustrations for reduced motion and short windows.
+
+31 Dec 2026 · Show what survives in Git and where the evidence ends. Use project notes and approved answers to explain how KTPilot supplies missing context to Codex through MCP.
+
+31 Dec 2026 · Lead the second scene with the incoming developer. In the third scene show the GitHub feature map prompting a question during handover.
+
+31 Dec 2026 · Use the Orders service imports for the scroll graph. Clear the graph and prompt before showing review to keep paused frames legible.
+
+31 Dec 2026 · Use native FAQ disclosures and a sample path beside the account CTA. Share the footer across public marketing pages. Keep the smooth scrolling preference available.
+
+31 Dec 2026 · Supersede the footer switch. Default to Lenis on public pages unless reduced motion is requested or the menu is open. Ignore old tab preferences.
+
+31 Dec 2026 · Repeat both hero views using CSS, keeping reduced motion static. Leave the standalone walkthrough controls intact.
+
+31 Dec 2026 · Keep the hero generic and the coupon scenario in the detailed story. Reduced motion shows the connected view.
+
+## Product identity · 31 December 2026
+
+**KTPilot is a codebase context platform that preserves engineering decisions for developers and AI coding agents.**
+
+The builder chose this wording for the product definition. Use it across product work and documentation. GitHub, handovers, feature maps and MCP describe how the platform works.
+
+31 Dec 2026 · Introduce codebase context broadly on How It Works. Use one fictional decision to show GitHub, feature mapping, developer input, publication and read-only retrieval. Keep the source and revision visible in both reader views.
+
+31 Dec 2026 · Play each How It Works diagram once per visit to avoid viewport-edge restarts.
+
+31 Dec 2026 · Use a local Orders preview to show both a cited decision and a missing rule on the MCP page. Keep grant creation in the private feature map.
+
+31 Dec 2026 · Keep Demo out of the main navigation and retain the existing footer and walkthrough entry points.
+
+31 Dec 2026 · Product lets visitors explore fictional evidence directly. How It Works explains the sequence. Both share a one-time viewport animation hook.
+
+31 Dec 2026 · Keep the public Security examples local. Distinguish expiry and revocation from erasure of earlier responses. Only the selected role shows an arrow.
+
+1 Jan 2027 · Public navigation supplies Next Link to Brand. Standalone workspaces keep a native anchor and avoid importing the router.

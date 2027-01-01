@@ -19,8 +19,8 @@ test("Orders tour keeps drafts separate from published evidence without provider
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await page.goto("/");
-  await expect(link("Try the Orders interview")).toBeVisible();
-  await link("Try the Orders interview").click();
+  await expect(link("Try the Orders questions")).toBeVisible();
+  await link("Try the Orders questions").click();
   await page.getByLabel("Your answer").fill("Private dispatch note");
   await expect(
     page.getByText("Saved on this device", { exact: true }),

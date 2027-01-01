@@ -119,6 +119,68 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 
 29 Dec 2026 · Builder authorized the filename correction and overview approval. Six draft questions verified on the separate page. [Challenge checkpoint](../evidence/2026-12-29-challenge.md) reconciles earlier release notes and outstanding proof.
 
+29 Dec 2026 · [Live read-only Codex check](../evidence/2026-12-29-live-mcp.md) completed with zero records. Temporary grant revoked.
+
+29 Dec 2026 · [Hosted MCP positive test](../evidence/2026-12-29-live-mcp.md) retrieved the single authorized publication with the correct revision and source. Temporary access revoked.
+
+30 Dec 2026 · Previous hosted citation result confirmed in local notes. [Orders comparison](../evidence/2026-12-30-orders.md) preserved both first plans and applied reviewed second proposals to separate demo copies. Both passed. Only MCP cited ORD-K17.
+
+30 Dec 2026 · Prior local comparison correctly left hosted parity open. [Hosted follow-up](../evidence/2026-12-30-hosted-orders.md) verified the same source and revision, rejection cases and supervised paired changes. Only the assisted answer cited the payment hold.
+
+30 Dec 2026 · [Hosted verification](../evidence/2026-12-30-product-verification.md) confirmed persistence after the paired run, grounded Ask, practice, GitHub match, two anonymous 401s and sample stale refusal. Local 33 evaluation/language, 57 web and 3 database checks passed. No code release.
+
 30 Dec 2026 · Builder requested fixes and a production release with a main push. [Regression record](../evidence/2026-12-30-fixes.md) covers browser reset, direct interview access and per-file freshness. Confirm deployment and CI independently.
 
+30 Dec 2026 · 8ce237e pushed and deployed. [Live results](../evidence/2026-12-30-fixes.md#release-verification) verified the two resets, interview deep link, real branch drift and anonymous denial. All three CI jobs passed.
+
 31 Dec 2026 · [Workspace clarity](../evidence/2026-12-31-workspace.md) covers handover terminology, loading feedback and MCP discovery. Local only.
+
+31 Dec 2026 · Pushed and deployed a0dcfa8. [Verification](../evidence/2026-12-31-workspace.md) covers signed-in Orders and successful CI.
+
+31 Dec 2026 · Added /product, /how-it-works and /mcp. [Local checks](../evidence/2026-12-31-guides.md) passed on the serial rerun.
+
+31 Dec 2026 · [Mobile menu](../evidence/2026-12-31-menu.md) passed two rounds of focused Chrome checks after early interaction fixes.
+
+31 Dec 2026 · [Full-screen mobile navigation](../evidence/2026-12-31-menu.md#full-screen-overlay) supersedes inline disclosure. 14 browser passes.
+
+31 Dec 2026 · [Public transitions](../evidence/2026-12-31-transitions.md) verified with delayed routing and reduced motion. Production build passed.
+
+31 Dec 2026 · [Lenis and Chrome measurements](../evidence/2026-12-31-scroll.md) verified on the public preview.
+
+31 Dec 2026 · [Preview correction](../evidence/2026-12-31-scroll.md#preview-correction) accounts for reduced motion and touch.
+
+31 Dec 2026 · [Homepage](../evidence/2026-12-31-home.md) adds diagram comparison, sample call path and two agent questions. Build and focused checks passed.
+
+31 Dec 2026 · Moved the checkout exercise to [its own walkthrough](../evidence/2026-12-31-sequence.md). Homepage introduces the product demo, problem and solution.
+
+31 Dec 2026 · [Scroll narrative](../evidence/2026-12-31-motion.md) verified locally on phone and desktop. 60 unit and 22 browser tests passed along with the build.
+
+31 Dec 2026 · [Reframed the scrolling story](../evidence/2026-12-31-git-story.md) around repository context and a documented decision. 60 unit tests, 23 browser tests and build passed.
+
+31 Dec 2026 · [Day one revision](../evidence/2026-12-31-git-story.md#day-one-revision) passed 16 public browser tests.
+
+31 Dec 2026 · [Visual handover sequence](../evidence/2026-12-31-git-story.md#visual-handover-sequence) passed 60 unit tests, 25 browser tests and build.
+
+31 Dec 2026 · [Landing page close](../evidence/2026-12-31-footer.md) passed 60 unit and 26 browser checks plus local production build.
+
+31 Dec 2026 · [Automatic scrolling and white CTA](../evidence/2026-12-31-footer.md#automatic-scrolling-and-white-cta) passed all 18 public browser tests.
+
+31 Dec 2026 · [Corrected CTA and automatic hero](../evidence/2026-12-31-footer.md#cta-correction-and-repeating-hero) passed 18 public checks.
+
+31 Dec 2026 · [Hero comparison](../evidence/2026-12-31-footer.md#hero-comparison) passed 18 public checks.
+
+31 Dec 2026 · Recorded the builder’s [product identity](../evidence/2026-12-31-identity.md) in the contributor guide, project docs and memory. How It Works is next.
+
+31 Dec 2026 · [How It Works](../evidence/2026-12-31-workflow.md) explains the five steps with illustrated code paths and a developer and agent preview. 60 unit and 28 browser checks plus build passed.
+
+31 Dec 2026 · [Scroll flicker fix](../evidence/2026-12-31-workflow.md#scroll-flicker) passed 21 public checks.
+
+31 Dec 2026 · [MCP page redesign](../evidence/2026-12-31-mcp-page.md) passed 60 unit and 30 browser tests plus build.
+
+31 Dec 2026 · [Removed Demo from public navigation](../evidence/2026-12-31-menu.md#remove-demo-from-main-navigation). Three browser tests passed.
+
+31 Dec 2026 · [Interactive Product page](../evidence/2026-12-31-product.md) checked with 32 browser and 60 unit tests, focused regressions and local build.
+
+1 Jan 2027 · [Security page](../evidence/2026-12-31-security.md) verified with 60 unit tests, 33 browser tests and local production build after retry.
+
+1 Jan 2027 · [Release checks](../evidence/2027-01-01-release.md) passed after fixing the standalone workspace and logo type. Builder authorized main and production.
