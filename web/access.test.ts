@@ -260,6 +260,7 @@ test("account pages send both flows and existing sessions to onboarding without 
     session.mockResolvedValueOnce({ userId: null });
     const html = renderToStaticMarkup(await Account({ register }));
     expect(html).not.toContain("accountLoading");
+    expect(html).toContain("Back to home");
     expect(html).not.toContain("Preview onboarding");
     expect(html).toContain('data-login="/onboarding"');
     expect(html).toContain('data-register="/onboarding"');

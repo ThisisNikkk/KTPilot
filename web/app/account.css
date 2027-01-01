@@ -1,0 +1,175 @@
+.accountPage {
+  --gutter: clamp(24px, 4.4vw, 82px);
+  background: #101010;
+  color: #fafafa;
+  font:
+    400 1rem/1.5 "Host Grotesk Variable",
+    sans-serif;
+}
+.accountFrame {
+  max-width: 1600px;
+  margin: auto;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-inline: 1px solid #353535;
+}
+.accountFrame header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px var(--gutter);
+  border-bottom: 1px solid #353535;
+}
+.accountFrame .flightBrand {
+  margin: 0;
+  min-height: 44px;
+}
+.accountBack,
+.accountNotice a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 500;
+  touch-action: manipulation;
+}
+.accountBack {
+  padding-inline: 16px;
+  border: 1px solid #555;
+  border-radius: 5px;
+}
+.accountBack:hover {
+  background: #292929;
+}
+.accountFrame main {
+  display: grid;
+  grid-template-columns: 52% 48%;
+}
+.accountIntro {
+  display: grid;
+  align-content: center;
+  gap: clamp(28px, 6vh, 72px);
+  padding-block: var(--gutter) 32px;
+}
+.accountIntro > div {
+  padding-inline: var(--gutter);
+}
+.accountIntro h1 {
+  font-size: clamp(3rem, 6.8vw, 7rem);
+  font-weight: 550;
+  letter-spacing: -0.057em;
+  line-height: 1;
+}
+.accountIntro span {
+  color: var(--signal);
+  display: block;
+}
+.accountIntro p {
+  max-width: 37ch;
+  margin-top: 24px;
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  color: #bababa;
+}
+.accountIntro > svg {
+  width: 100%;
+  max-height: 34vh;
+}
+.accountPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px 24px;
+  min-width: 0;
+  background: #fafafa;
+  color: #101010;
+}
+.accountNotice {
+  width: min(100%, 25rem);
+}
+.accountNotice h2 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  font-weight: 530;
+}
+.accountNotice p {
+  margin-block: 18px 28px;
+}
+.accountNotice a {
+  width: 100%;
+}
+.accountSample {
+  background: var(--signal);
+  border-radius: 5px;
+  padding: 13px;
+  margin-bottom: 8px;
+}
+.accountSample:hover {
+  background: #ff7528;
+}
+.accountNotice a:not(.accountSample) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.accountNote {
+  max-width: 36ch;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #595959;
+}
+.accountFrame :is(.accountBack, .accountNotice a):active {
+  background: #dcdcdc;
+  color: #101010;
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accountFrame :is(.accountBack, .accountNotice a):active {
+    scale: 0.97;
+  }
+}
+@media (max-width: 900px) {
+  .accountFrame main {
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+  }
+  .accountFrame header {
+    padding-block: 12px;
+  }
+  .accountIntro {
+    padding-block: 28px 32px;
+  }
+  .accountIntro > svg {
+    display: none;
+  }
+  .accountIntro span {
+    display: inline;
+  }
+  .accountIntro h1 {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+  }
+  .accountIntro p {
+    margin-top: 12px;
+    max-width: 48ch;
+  }
+  .accountPanel {
+    padding: 32px 12px;
+    justify-content: flex-start;
+  }
+  .accountNotice {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 480px) {
+  .accountFrame header {
+    padding-inline: 16px;
+  }
+  .accountBack {
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: 0.9rem;
+  }
+}

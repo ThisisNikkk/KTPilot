@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 
+test("account pages offer a keyboard route home on desktop and phone", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 760 });
+    for (const path of ["/sign-in", "/sign-up"]) {
+      await page.goto(path);
+      const back = page.getByRole("link", { name: "Back to home" });
+      await expect(back).toBeInViewport();
+      await expect(back).toHaveAttribute("href", "/");
+      await expect(
+        page.getByRole("link", { name: "Explore sample project" }),
+      ).toHaveAttribute("href", "/demo");
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+      await back.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL("/");
+    }
+  }
+});
+
 test("account routes keep a no-key path into onboarding", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Get started" }).first().click();
@@ -10,7 +34,9 @@ test("account routes keep a no-key path into onboarding", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Create account" }),
   ).toHaveAttribute("href", "/sign-up");
-  await expect(page.getByRole("link", {name:"Preview onboarding"})).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Preview onboarding" }),
+  ).toHaveCount(0);
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByRole("radio", { name: /Explore a sample/ }).check();

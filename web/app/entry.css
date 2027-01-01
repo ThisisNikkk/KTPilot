@@ -60,12 +60,10 @@
   min-width: 0;
   padding: 36px clamp(18px, 4vw, 70px);
 }
-.choices,
-.noAccount {
+.choices {
   width: min(100%, 510px);
 }
-.choices legend,
-.noAccount h2 {
+.choices legend {
   font-size: clamp(1.8rem, 2.7vw, 3.1rem);
   font-weight: 500;
   line-height: 1.1;
@@ -160,7 +158,6 @@
   transition-duration: 0s;
 }
 .choices p,
-.noAccount p,
 .previewLink {
   color: #595959;
 }
@@ -169,7 +166,6 @@
   margin-top: 18px;
 }
 .choices p a,
-.noAccount a,
 .previewLink {
   color: #252525;
   text-decoration: underline;
@@ -177,13 +173,6 @@
 }
 .choices p a {
   white-space: nowrap;
-}
-.noAccount a {
-  display: inline-block;
-  margin-block: 16px;
-}
-.entryBody:has(.noAccount) .previewLink {
-  width: min(100%, 510px);
 }
 .entryBody .cl-rootBox,
 .entryBody .cl-cardBox {
@@ -284,8 +273,7 @@
 @media (max-width: 800px), (pointer: coarse) {
   .choices p a,
   .flightBrand,
-  .previewLink,
-  .noAccount a {
+  .previewLink {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

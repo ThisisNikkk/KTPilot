@@ -179,3 +179,5 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · [Public site release](../evidence/2027-01-01-release.md) passed local release checks.
 
 1 Jan 2027 · Public site live at https://ktpilot.vercel.app from 6d63f14. Follow-up changes only browser test timing and release notes.
+
+1 Jan 2027 · [Account redesign](../evidence/2027-01-01-account.md) verified locally on desktop and phone. Sign-in and sign-up include Back to home. Deployment pending.

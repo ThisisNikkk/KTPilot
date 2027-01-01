@@ -213,3 +213,5 @@ The builder chose this wording for the product definition. Use it across product
 31 Dec 2026 · Keep the public Security examples local. Distinguish expiry and revocation from erasure of earlier responses. Only the selected role shows an arrow.
 
 1 Jan 2027 · Public navigation supplies Next Link to Brand. Standalone workspaces keep a native anchor and avoid importing the router.
+
+1 Jan 2027 · [Account navigation](../evidence/2027-01-01-account.md) uses a direct home link outside Clerk so direct visits and form switches always have an exit. Keep workspace styling and onboarding redirects intact.

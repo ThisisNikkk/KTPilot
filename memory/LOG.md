@@ -186,3 +186,7 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Release checks](../evidence/2027-01-01-release.md) passed after fixing the standalone workspace and logo type. Builder authorized main and production.
 
 1 Jan 2027 · Production verified signed out on eight routes. [Release evidence](../evidence/2027-01-01-release.md) records the CI timing regression and three passing local repetitions.
+
+1 Jan 2027 · [Account pages](../evidence/2027-01-01-account.md) passed 60 frontend unit tests, 63 browser tests and the production build. Checked both signed-out Clerk forms locally without submission.
+
+1 Jan 2027 · Builder authorized main and production for the account redesign. [Local release checks](../evidence/2027-01-01-account.md#release-checks) passed.
