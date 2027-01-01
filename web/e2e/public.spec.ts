@@ -185,6 +185,10 @@ test("mobile menu covers the viewport without moving the page", async ({
   await page.goto("/mcp");
   const nav = page.getByRole("navigation", { name: "Main" });
   const main = page.locator("main");
+  // Measure the resting page after its entrance translation finishes.
+  await main.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map((motion) => motion.finished));
+  });
   const before = await main.boundingBox();
   await nav.getByRole("button", { name: "Open menu" }).click();
   await expect(nav).toHaveCSS("position", "fixed");

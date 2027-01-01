@@ -184,3 +184,5 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Security page](../evidence/2026-12-31-security.md) verified with 60 unit tests, 33 browser tests and local production build after retry.
 
 1 Jan 2027 · [Release checks](../evidence/2027-01-01-release.md) passed after fixing the standalone workspace and logo type. Builder authorized main and production.
+
+1 Jan 2027 · Production verified signed out on eight routes. [Release evidence](../evidence/2027-01-01-release.md) records the CI timing regression and three passing local repetitions.

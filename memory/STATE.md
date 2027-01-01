@@ -177,3 +177,5 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 31 Dec 2026 · [Security page](../evidence/2026-12-31-security.md) available locally with a role comparison and simulated MCP access. No backend change.
 
 1 Jan 2027 · [Public site release](../evidence/2027-01-01-release.md) passed local release checks.
+
+1 Jan 2027 · Public site live at https://ktpilot.vercel.app from 6d63f14. Follow-up changes only browser test timing and release notes.
