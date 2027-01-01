@@ -12,6 +12,7 @@ import {
   ChevronRight,
   RefreshCw,
   GitCommitHorizontal,
+  Check,
 } from "lucide-react";
 import type { Draft, Pin } from "./data";
 import { publicRevision } from "./publicRepo";
@@ -68,6 +69,7 @@ export function Picker({
       setResult({ branches: found.branches });
       if (previous) {
         save({ ...previous, publicPreview: true });
+        setAutomatic({ allowPrivate: false });
         setReview(true);
       }
     } catch (error) {
@@ -86,14 +88,11 @@ export function Picker({
   const [privateRepo, setPrivateRepo] = useState(false);
   const [consent, setConsent] = useState(false);
   const [automatic, setAutomatic] = useState<{ allowPrivate: boolean }>();
+  const [connecting, setConnecting] = useState(false);
+  const [activity, setActivity] = useState("");
   const [review, setReview] = useState(!!item.pin && !chooseRepository);
   const current = result.branches?.find((b) => b.name === branch);
-  async function load(
-    selected?: Repo,
-    pin?: Pin,
-    auto = false,
-    changing = false,
-  ) {
+  async function load(selected?: Repo, pin?: Pin, changing = false) {
     if (!pin) {
       setPrivateRepo(!!selected?.private);
       setConsent(false);
@@ -134,10 +133,8 @@ export function Picker({
         return;
       }
       if (data.pin) {
-        setAutomatic(
-          auto ? { allowPrivate: privateRepo && consent } : undefined,
-        );
         save(data.pin);
+        setAutomatic({ allowPrivate: privateRepo && consent });
         setReview(true);
       }
       setRepo(selected?.full_name ?? "");
@@ -171,24 +168,27 @@ export function Picker({
   const start =
     "/projects/github?start=" + encodeURIComponent(item.id) + "&choose=1";
   const heading = useRef<HTMLHeadingElement>(null);
-  const title = review
-    ? "Prepare analysis"
-    : result.branches
-      ? "Select revision"
-      : matches
-        ? "Choose a repository"
-        : "Connect repository";
+  const pending = connecting || !!automatic;
+  const title = pending
+    ? "Analyzing project"
+    : review
+      ? "Prepare analysis"
+      : result.branches
+        ? "Select revision"
+        : matches
+          ? "Choose a repository"
+          : "Connect repository";
   useEffect(() => {
-    if (!busy) {
+    if (!busy || pending) {
       heading.current?.focus({ preventScroll: true });
       heading.current?.closest("[role=dialog]")?.scrollTo(0, 0);
     }
-  }, [title, busy]);
+  }, [title, busy, pending]);
   return (
     <Dialog.Root
       open
       onOpenChange={(open) => {
-        if (!open && !busy) close();
+        if (!open && !busy && !pending) close();
       }}
     >
       <Dialog.Portal>
@@ -208,7 +208,10 @@ export function Picker({
                 : result.branches || review
                   ? "Offline · Fictional repository"
                   : "Preview · Browser only"}
-            <Dialog.Close disabled={busy} aria-label="Close connection">
+            <Dialog.Close
+              disabled={busy || pending}
+              aria-label="Close connection"
+            >
               <X size={18} />
             </Dialog.Close>
           </div>
@@ -225,8 +228,22 @@ export function Picker({
               </>
             )}
           </Dialog.Description>
+          {pending && (
+            <Flight
+              pin={
+                automatic && item.pin
+                  ? item.pin
+                  : { repo, branch, sha: current?.sha ?? "" }
+              }
+              activity={
+                automatic
+                  ? activity || "Finding relevant files"
+                  : "Connecting repository"
+              }
+            />
+          )}
           {review && item.pin ? (
-            <>
+            <div hidden={pending}>
               <div className="revisionInfo">
                 <strong>
                   <GitBranch size={16} aria-hidden />
@@ -236,6 +253,11 @@ export function Picker({
               </div>
               <Inputs
                 automatic={automatic}
+                reportActivity={setActivity}
+                finished={() => {
+                  setAutomatic(undefined);
+                  setActivity("");
+                }}
                 id={item.id}
                 pin={item.pin}
                 live={live}
@@ -245,15 +267,15 @@ export function Picker({
                   onClick={() => {
                     setReview(false);
                     setSearch("");
-                    void load(undefined, undefined, false, true);
+                    void load(undefined, undefined, true);
                   }}
                 >
                   Change connection
                 </button>
                 <Dialog.Close className="newDraft">Done</Dialog.Close>
               </div>
-            </>
-          ) : busy ? (
+            </div>
+          ) : pending ? null : busy ? (
             <p role="status">Loading connection…</p>
           ) : (
             <>
@@ -390,10 +412,9 @@ export function Picker({
                       {live && (
                         <>
                           <p>
-                            Connect and analyze sends paths and up to 11,500
-                            characters of suggested source excerpts to Groq
-                            once. Five starts per account per hour. Save the
-                            connection alone to select files first.
+                            KTPilot saves this revision and sends file paths and
+                            up to 11,500 characters of selected code to Groq for
+                            analysis. Limit of five starts per hour per account.
                           </p>
                           {privateRepo && (
                             <label className="repoConsent">
@@ -411,31 +432,32 @@ export function Picker({
                   ) : (
                     <p>This repository has no branches.</p>
                   )}
+                  {current && !live && (
+                    <p>
+                      This saves the connection and analyzes suggested files in
+                      this browser.
+                    </p>
+                  )}
                   <div className="wizardButtons repoActions">
                     <button onClick={() => load()}>Back</button>
-                    {current && live && (
-                      <button
-                        className="analyzeNow"
-                        disabled={privateRepo && !consent}
-                        onClick={() =>
-                          load(
-                            undefined,
-                            { repo, branch, sha: current.sha },
-                            true,
-                          )
-                        }
-                      >
-                        Connect and analyze
-                      </button>
-                    )}
                     {current && (
                       <button
                         className="newDraft"
-                        onClick={() =>
-                          load(undefined, { repo, branch, sha: current.sha })
-                        }
+                        disabled={privateRepo && !consent}
+                        onClick={async () => {
+                          setConnecting(true);
+                          try {
+                            await load(undefined, {
+                              repo,
+                              branch,
+                              sha: current.sha,
+                            });
+                          } finally {
+                            setConnecting(false);
+                          }
+                        }}
                       >
-                        Save connection
+                        Connect and analyze <ArrowRight size={17} aria-hidden />
                       </button>
                     )}
                   </div>
@@ -446,5 +468,68 @@ export function Picker({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+function Flight({ pin, activity }: { pin: Pin; activity: string }) {
+  const step =
+    activity === "Connecting repository"
+      ? 0
+      : activity === "Preparing project overview"
+        ? 2
+        : 1;
+  return (
+    <div className="repoFlight">
+      <div className="flightPanel">
+        <svg viewBox="0 0 460 148" aria-hidden="true" fill="none">
+          <g stroke="#565656" strokeWidth="1.5">
+            <path d="M0 100H66L99 67H168L192 91H251L282 60H370L406 24H460M0 36H70L101 67M125 148L182 91H208M269 73L305 109H380L408 137H460M304 60L331 33H367" />
+            <circle cx="229" cy="74" r="61" stroke="#333" />
+            <circle cx="229" cy="74" r="48" strokeDasharray="2 6" />
+          </g>
+          <path
+            className="flightTrace"
+            stroke="#ff711d"
+            strokeWidth="2"
+            strokeLinecap="round"
+            d="M0 100H66L99 67H168L192 91H251L282 60H370L406 24H460"
+          />
+          <g fill="#151515" stroke="#ff8c48" strokeWidth="2">
+            <circle cx="99" cy="67" r="5" />
+            <circle cx="168" cy="67" r="4" />
+            <circle cx="282" cy="60" r="4" />
+            <circle cx="370" cy="60" r="5" />
+          </g>
+          <g className="flightPlane">
+            <path fill="#ff5c00" d="M184 67 274 32 239 120 221 87Z" />
+            <path fill="#ffae76" d="M184 67 274 32 214 79Z" />
+            <path fill="#bc3c00" d="M214 79 274 32 221 87 210 101Z" />
+            <path fill="#ff8437" d="M221 87 274 32 239 120Z" />
+          </g>
+        </svg>
+        <div className="flightRef">
+          <GitBranch size={15} aria-hidden />
+          <span>{pin.branch}</span>
+          <span>{pin.sha.slice(0, 8)}</span>
+        </div>
+      </div>
+      <div className="flightStatus" role="status" aria-atomic="true">
+        <span aria-hidden />
+        {activity}…
+      </div>
+      <ol>
+        {["Connect", "Read files", "Overview"].map((label, i) => (
+          <li
+            key={label}
+            aria-current={step === i ? "step" : undefined}
+            className={i < step ? "complete" : undefined}
+          >
+            {i < step && <Check size={14} aria-hidden />}
+            {label}
+          </li>
+        ))}
+      </ol>
+      <p>Keep this window open. Your overview will appear here for review.</p>
+    </div>
   );
 }

@@ -229,3 +229,5 @@ The builder chose this wording for the product definition. Use it across product
 1 Jan 2027 · [Project dashboard](../evidence/2027-01-01-project-dashboard.md) prioritizes creation when empty and search when drafts exist. Keep browser-only storage and sample links specific to guest previews. Filter drafts locally by name, repository and branch.
 
 1 Jan 2027 · [Repository and deletion](../evidence/2027-01-01-repository.md). Separate authorization, revision selection and analysis consent. Owner-confirmed deletion removes the draft and invalidates project links. Retain history and leave GitHub untouched.
+
+1 Jan 2027 · [One connection action](../evidence/2027-01-01-connect-progress.md) supersedes the separate save option. Offline and public previews analyze in the browser. Signed-in users retain private excerpt consent and approval before question generation.

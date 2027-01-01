@@ -63,7 +63,7 @@ Choose View connection, Review files and Analyze project. The demo reads up to 1
 
 Set `GROQ_API_KEY` in ignored `web/.env.local` and restart Next. Sign in and select a branch through the [GitHub picker](INGESTION.md#github-app-picker). Public URL connections also work without a configured GitHub App. Private repositories require the app and explicit consent for each run.
 
-Choose **Connect and analyze** to verify the commit, prepare a local overview and request one Groq GPT-OSS 120B review. Keep the page open. New selections use up to 120 suggested files. The browser reuses saved inputs and opens an existing review without spending another request. **Save connection** lets you inspect files first. For an existing connection choose **Review files**, run **Analyze project** if needed, then **Analyze with AI** and **Run Groq once**.
+Choose **Connect and analyze** to verify the commit, prepare a local overview and request one Groq GPT-OSS 120B review. Keep the page open. New selections use up to 120 suggested files. The browser reuses saved inputs and opens an existing review without spending another request. Progress follows the connection, file reads and overview. In preview, analysis runs in the browser without Groq. For an existing connection choose **Review files**, run **Analyze project** if needed, then **Analyze with AI** and **Run Groq once**.
 
 The server rechecks ownership, access, revision and paths before sharing numbered excerpts and paths. Notes and uploads stay local. Secret detection is heuristic. Use only approved material. Verify each finding against its cited line before approving. Missing credentials, quota errors and rejected output leave the local draft available. No automatic approval or Codex fallback.
 

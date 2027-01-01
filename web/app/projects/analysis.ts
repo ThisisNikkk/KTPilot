@@ -372,12 +372,13 @@ export async function connectReview(
   save: (s: Snapshot) => Promise<void>,
   explain: (s: Snapshot) => Promise<void>,
   progress: (s: string) => void,
+  live = true,
 ) {
   if (inputs.report) return;
   const report = await analyze(
     id,
     pin,
-    true,
+    live,
     inputs.paths,
     inputs.docs,
     inputs.context,
@@ -385,5 +386,5 @@ export async function connectReview(
   );
   const local = { ...inputs, report };
   await save(local);
-  await explain(local);
+  if (live) await explain(local);
 }

@@ -18,7 +18,8 @@ test("preview connects one fictional branch, persists and prepares without GitHu
   await page.getByRole("button", { name: /example\/orders/ }).click();
   await expect(page.getByLabel("Branch")).toHaveValue("main");
   await page.getByLabel("Branch").selectOption("release/demo");
-  await click("Save connection");
+  await click("Connect and analyze");
+  await expect(page.getByLabel("Project overview")).toBeVisible();
   await expect(page.getByRole("dialog")).toContainText("Prepare analysis");
   await page.reload();
   await click("View connection");
@@ -112,12 +113,6 @@ test("preview looks up public URLs and saves a verified revision", async ({
   await page.getByRole("searchbox").fill("https://github.com/demo/site.git");
   await click("Find repository");
   await expect(page.getByLabel("Branch")).toHaveValue("main");
-  await click("Save connection");
-  await expect(page.getByRole("dialog")).toContainText("d".repeat(40));
-  expect(reads).toBe(2);
-  await page.reload();
-  await click("View connection");
-  await expect(page.getByRole("dialog")).toContainText("demo/site");
   await page.route(
     "**/repos/demo/site/git/trees/" + "d".repeat(40) + "?recursive=1",
     (r) =>
@@ -134,11 +129,6 @@ test("preview looks up public URLs and saves a verified revision", async ({
         },
       }),
   );
-  await click("Review files");
-  await expect(page.getByRole("checkbox")).toHaveCount(1);
-  await expect(
-    page.getByRole("checkbox", { name: /src\/app.ts/ }),
-  ).toBeChecked();
   let attempts = 0;
   await page.route(
     "https://raw.githubusercontent.com/demo/site/" +
@@ -146,11 +136,23 @@ test("preview looks up public URLs and saves a verified revision", async ({
       "/src/app.ts",
     (r) =>
       r.fulfill(
-        ++attempts === 1
+        ++attempts <= 2
           ? { status: 503 }
           : { body: "export function shipOrder() { return true; }" },
       ),
   );
+  await click("Connect and analyze");
+  await expect(page.getByRole("dialog")).toContainText("d".repeat(40));
+  await expect(page.getByRole("dialog")).toContainText("Could not read");
+  expect(reads).toBe(2);
+  await page.reload();
+  await click("View connection");
+  await expect(page.getByRole("dialog")).toContainText("demo/site");
+  await click("Review files");
+  await expect(page.getByRole("checkbox")).toHaveCount(1);
+  await expect(
+    page.getByRole("checkbox", { name: /src\/app.ts/ }),
+  ).toBeChecked();
   await click("Analyze project");
   await expect(page.getByRole("dialog")).toContainText("Could not read");
   await click("Analyze project");

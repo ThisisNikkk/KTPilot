@@ -39,12 +39,15 @@ test("connect once, approve privately, reuse questions and recover from a public
     route.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   let calls = 0;
+  const pinGate = Promise.withResolvers<void>();
+  const aiGate = Promise.withResolvers<void>();
   let isPrivate = true;
   const repo = "example/orders",
     branch = "main",
     sha = "a".repeat(40);
-  await page.route("**/projects/github", (route) => {
+  await page.route("**/projects/github", async (route) => {
     const body = route.request().postDataJSON();
+    if (body.sha && !body.tree) await pinGate.promise;
     if (body.kt) {
       expect(body.kt).toMatchObject({
         approved: true,
@@ -74,6 +77,7 @@ test("connect once, approve privately, reuse questions and recover from a public
       });
     }
     if (body.ai) {
+      await aiGate.promise;
       calls++;
       expect(body).toMatchObject({
         confirmed: true,
@@ -125,9 +129,25 @@ test("connect once, approve privately, reuse questions and recover from a public
   await page.addScriptTag({ content: output[0].output[0].code });
   await page.getByText(repo).click({ timeout: 4000 });
   const connect = page.getByRole("button", { name: "Connect and analyze" });
+  await expect(
+    page.getByRole("button", { name: "Save connection" }),
+  ).toHaveCount(0);
   await expect(connect).toBeDisabled();
   await page.getByRole("checkbox", { name: /private repository/i }).check();
   await connect.click();
+  const status = page.getByRole("status");
+  await expect(status).toContainText("Connecting repository");
+  await expect(
+    page.getByRole("button", { name: "Close connection" }),
+  ).toBeDisabled();
+  pinGate.resolve();
+  await expect(status).toContainText("Preparing project overview");
+  await expect(page.getByRole("button", { name: "Done" })).toBeHidden();
+  await expect(page.getByLabel("Project overview")).toBeHidden();
+  aiGate.resolve();
+  await expect(
+    page.getByRole("heading", { name: "Review project understanding" }),
+  ).toBeFocused();
   await expect(page.getByLabel("Project overview")).toHaveValue(
     "Orders service [1]",
   );

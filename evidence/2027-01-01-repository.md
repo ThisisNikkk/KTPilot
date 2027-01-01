@@ -21,3 +21,5 @@ Checked production privileges before and after migration grant_kt_web_runtime_dr
 Verified remote base and Vercel project. Staged web archive passed npm ci, 63 unit tests and production build. Python venv passed pip check, Ruff, mypy, 96 pytest tests with 13 subtests, 10 unittest tests, CLI exit checks 1 and 0, and both disposable PostgreSQL suites including runtime deletion.
 
 All 68 isolated Playwright tests passed. Remote verification follows publication.
+
+Verified 2f6beb8 on origin/main and Vercel production https://ktpilot.vercel.app. All three [GitHub Actions jobs](https://github.com/ThisisNikkk/KTPilot/actions/runs/53127851345) passed. Live Chrome checked walkthrough, sign-in and projects, then connected an offline sample and canceled and confirmed deletion in a fresh browser-only preview. No signed-in production data was changed. Response summary — grant verified, main pushed and Vercel live.

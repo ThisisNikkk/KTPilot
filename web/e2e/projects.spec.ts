@@ -237,7 +237,8 @@ test("repository steps and confirmed project deletion on mobile", async ({
   expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
     true,
   );
-  await click("Save connection");
+  await click("Connect and analyze");
+  await expect(page.getByLabel("Project overview")).toBeVisible();
   await click("Done");
   await click("Edit draft");
   await page.getByLabel("Project name").fill("Changed");

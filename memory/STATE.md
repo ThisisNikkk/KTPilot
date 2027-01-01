@@ -203,3 +203,5 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · [Connection and deletion](../evidence/2027-01-01-repository.md) available locally. Existing hosted databases need the [draft grant](../web/delete-draft.sql) before release. No hosted change.
 
 1 Jan 2027 · [Production database grant](../evidence/2027-01-01-repository.md#release) applied and verified. The hosted permission prerequisite above is complete.
+
+1 Jan 2027 · [Single connection action](../evidence/2027-01-01-connect-progress.md) available locally on /projects. No deployment.

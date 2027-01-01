@@ -216,3 +216,7 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Connection flow and owner deletion](../evidence/2027-01-01-repository.md) exercised locally with mocked GitHub, SQLite and disposable PostgreSQL.
 
 1 Jan 2027 · [Repository release](../evidence/2027-01-01-repository.md#release). Verified the scoped production draft grant without touching project records.
+
+1 Jan 2027 · [Connect and analyze](../evidence/2027-01-01-connect-progress.md) now shows progress through revision verification, file reads and overview. Tested consent, recovery, saved review reuse and keyboard focus.
+
+1 Jan 2027 · [Combined action release checks](../evidence/2027-01-01-connect-progress.md#release) passed in a clean archive.

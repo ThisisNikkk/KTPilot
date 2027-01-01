@@ -95,7 +95,11 @@ export function Inputs({
   pin,
   live,
   automatic,
+  reportActivity,
+  finished,
 }: {
+  reportActivity: (activity: string) => void;
+  finished: () => void;
   automatic?: { allowPrivate: boolean };
   id: string;
   pin: Pin;
@@ -214,6 +218,7 @@ export function Inputs({
     }
   }
   function showReview() {
+    if (automatic) return;
     requestAnimationFrame(() => {
       result.current?.focus({ preventScroll: true });
       result.current?.scrollIntoView({ block: "start" });
@@ -272,10 +277,14 @@ export function Inputs({
   }
   const started = useRef(false);
   useEffect(() => {
-    if (!live || !automatic || started.current) return;
+    if (!automatic && started.current) {
+      showReview();
+      return;
+    }
+    if (!automatic || started.current) return;
     started.current = true;
-    void run(() => review(automatic));
-  }, []);
+    void run(() => review(automatic)).finally(finished);
+  }, [automatic]);
   async function review(auto?: { allowPrivate: boolean }) {
     const files = (await discover(id, pin, live, setPrivateRepo)).map((e) => ({
       path: e.path,
@@ -326,8 +335,12 @@ export function Inputs({
         pin,
         inputs,
         persistSnapshot,
-        (local) => explain(local.report!, local, auto.allowPrivate),
-        setProgress,
+        async (local) => {
+          reportActivity("Preparing project overview");
+          await explain(local.report!, local, auto.allowPrivate);
+        },
+        reportActivity,
+        live,
       );
   }
   async function attach(files: File[]) {
