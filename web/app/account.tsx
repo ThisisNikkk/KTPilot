@@ -28,7 +28,7 @@ export async function Account({ register }: { register: boolean }) {
     process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY &&
     process.env.CLERK_SECRET_KEY
   );
-  if (enabled && (await auth()).userId) redirect("/onboarding");
+  if (enabled && (await auth()).userId) redirect("/projects");
   return (
     <div className="accountPage">
       <div className="accountFrame">
@@ -98,12 +98,12 @@ export async function Account({ register }: { register: boolean }) {
                   <SignUp
                     routing="hash"
                     forceRedirectUrl="/onboarding"
-                    signInForceRedirectUrl="/onboarding"
+                    signInForceRedirectUrl="/projects"
                   />
                 ) : (
                   <SignIn
                     routing="hash"
-                    forceRedirectUrl="/onboarding"
+                    forceRedirectUrl="/projects"
                     signUpForceRedirectUrl="/onboarding"
                   />
                 )}

@@ -41,7 +41,7 @@ Use [test-first development](TESTING.md) throughout. Cover keyboard, narrow layo
 
 ## Phase 2 refinement · 24 December 2026
 
-The dedicated account routes supersede the initial combined homepage link. Use a dark paper-plane illustration opposite a light form. Both account routes lead to /onboarding. Direct private links retain embedded registration.
+The dedicated account routes supersede the initial combined homepage link. Use a dark paper-plane illustration opposite a light form. Sign-in and active sessions go directly to /projects, even when the project list is empty. New registrations start at /onboarding. Direct private links retain embedded registration.
 
 ## Guided onboarding · 1 January 2027
 

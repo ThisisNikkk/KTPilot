@@ -42,7 +42,7 @@ In Published knowledge, choose **Start Reverse KT** to rehearse three situations
 
 ## Sign in to a private workspace
 
-[Sign in](http://localhost:3000/sign-in) or [create an account](http://localhost:3000/sign-up). New users can select **Get started** in the [tour](http://localhost:3000/onboarding) and use **Next** to learn about feature maps, reviewed decisions and coding agents. **Go to my projects** opens [Your projects](http://localhost:3000/projects). The tour creates no drafts and grants no access. Users with projects or drafts go straight to the dashboard.
+[Sign in](http://localhost:3000/sign-in) to open [Your projects](http://localhost:3000/projects), even if you haven’t created a project yet. When you [create an account](http://localhost:3000/sign-up), select **Get started** in the [tour](http://localhost:3000/onboarding) and use **Next** to learn about feature maps, reviewed decisions and coding agents. **Go to my projects** opens the dashboard. The tour creates no drafts and grants no access.
 
 You can preview the tour without signing in. To explore fictional data, open the [feature map](http://localhost:3000/demo), [questions](http://localhost:3000/demo?intent=transfer) or [approved notes](http://localhost:3000/demo?intent=receive).
 

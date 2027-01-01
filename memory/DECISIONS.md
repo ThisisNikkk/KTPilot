@@ -217,3 +217,5 @@ The builder chose this wording for the product definition. Use it across product
 1 Jan 2027 · [Account navigation](../evidence/2027-01-01-account.md) uses a direct home link outside Clerk so direct visits and form switches always have an exit. Keep workspace styling and onboarding redirects intact.
 
 1 Jan 2027 · [Guided onboarding](../evidence/2027-01-01-onboarding.md) replaces the role picker. Keep the tour in page memory, leave role selection to project creation and preserve existing project redirects.
+
+1 Jan 2027 · [Account redirects](../evidence/2027-01-01-sign-in.md) follow the completed account action. Only registration automatically opens the tour. Existing sessions and sign-ins go to projects.

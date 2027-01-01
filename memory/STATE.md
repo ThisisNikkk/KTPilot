@@ -185,3 +185,7 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · Account redesign fb9479b live on https://ktpilot.vercel.app with both signed-out forms and home links verified. [Release checks](../evidence/2027-01-01-account.md#release-checks) passed.
 
 1 Jan 2027 · [Guided onboarding](../evidence/2027-01-01-onboarding.md) verified locally. A single Get started action leads to three steps and then My Projects. Production still has the previous onboarding.
+
+1 Jan 2027 · [Guided onboarding release](../evidence/2027-01-01-onboarding.md#release-verification) db5adb4 is live. All CI jobs passed.
+
+1 Jan 2027 · [Local sign-in correction](../evidence/2027-01-01-sign-in.md) sends returning users directly to projects even with an empty dashboard. Deployment pending.

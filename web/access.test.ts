@@ -252,9 +252,10 @@ test("Clerk middleware covers both account routes and private workspace only", a
   expect(config.matcher).not.toContain("/demo/:path*");
 });
 
-test("account pages send both flows and existing sessions to onboarding without project reads", async () => {
+test("account pages send sign-ins and active sessions to projects and only new registrations to onboarding", async () => {
   vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test-publishable");
   vi.stubEnv("CLERK_SECRET_KEY", "test-secret");
+  vi.stubEnv("KTPILOT_WEB_ACCESS", "{}");
   const { Account } = await import("./app/account");
   for (const register of [true, false]) {
     session.mockResolvedValueOnce({ userId: null });
@@ -262,10 +263,10 @@ test("account pages send both flows and existing sessions to onboarding without 
     expect(html).not.toContain("accountLoading");
     expect(html).toContain("Back to home");
     expect(html).not.toContain("Preview onboarding");
-    expect(html).toContain('data-login="/onboarding"');
+    expect(html).toContain('data-login="/projects"');
     expect(html).toContain('data-register="/onboarding"');
     await expect(Account({ register })).rejects.toMatchObject({
-      digest: expect.stringContaining(";/onboarding;"),
+      digest: expect.stringContaining(";/projects;"),
     });
   }
   expect(fetchContext).not.toHaveBeenCalled();

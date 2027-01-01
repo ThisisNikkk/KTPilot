@@ -196,3 +196,9 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Tour and keyboard checks](../evidence/2027-01-01-onboarding.md) passed locally with 13 targeted browser tests, 60 unit tests and a production build.
 
 1 Jan 2027 · Builder approved the local tour and authorized main and Vercel. [Release checks](../evidence/2027-01-01-onboarding.md#release-verification) passed including all 64 browser tests.
+
+1 Jan 2027 · Verified [db5adb4 on main and Vercel](../evidence/2027-01-01-onboarding.md#release-verification). Desktop and mobile tour checks passed after load. One early click missed before load.
+
+1 Jan 2027 · [Sign-in redirects](../evidence/2027-01-01-sign-in.md) verified on both local account routes with 60 unit tests and TypeScript.
+
+1 Jan 2027 · Builder authorized main and Vercel for the sign-in fix. [Local release checks](../evidence/2027-01-01-sign-in.md#release-checks) passed.
