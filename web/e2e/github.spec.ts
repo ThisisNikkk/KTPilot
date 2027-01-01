@@ -7,7 +7,7 @@ test("preview connects one fictional branch, persists and prepares without GitHu
   await page.getByRole("button", { name: "New project" }).click();
   await page.getByLabel("Project name").fill("Example");
   await page.getByLabel("Description").fill("Example");
-  await page.getByLabel("My role").selectOption("transfer");
+  await expect(page.getByLabel("My role")).toHaveCount(0);
   const click = async (name: string) =>
     page.getByRole("button", { name, exact: true }).click({ timeout: 4000 });
   await click("Review project");
@@ -85,7 +85,7 @@ test("preview looks up public URLs and saves a verified revision", async ({
   await click("New project");
   await page.getByLabel("Project name").fill("Example");
   await page.getByLabel("Description").fill("Example");
-  await page.getByLabel("My role").selectOption("transfer");
+  await expect(page.getByLabel("My role")).toHaveCount(0);
   await click("Review project");
   await click("Create project");
   const connect = page.getByRole("button", { name: "Connect repository" });

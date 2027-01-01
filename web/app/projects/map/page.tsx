@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { Session } from "../../workspace/session";
 import Explorer from "./explorer";
+import { ProjectAccess } from "../project-access";
 import "./map.css";
 export const metadata = {
   title: "Feature map · KTPilot",
@@ -19,7 +20,7 @@ export default async function Page({
     process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
   ) {
     const { userId } = await auth();
-    if (!userId) return <a href="/sign-in">Sign in to view this project</a>;
+    if (!userId) return <ProjectAccess signedOut />;
     return (
       <ClerkProvider dynamic>
         <Session owner={userId}>

@@ -1,4 +1,5 @@
 import type { Pin } from "../data";
+import { ProjectAccessError } from "../access-error";
 import type { Question } from "../analysis";
 export type Answer = { text: string; skipped: boolean };
 export type Fields = {
@@ -59,6 +60,8 @@ export async function requestInterview(body: object): Promise<Interview> {
     body: JSON.stringify(body),
     cache: "no-store",
   });
+  if (response.status === 401 || response.status === 403)
+    throw new ProjectAccessError(response.status);
   if (!response.ok)
     throw Error(
       response.status === 429
@@ -71,11 +74,7 @@ export async function requestInterview(body: object): Promise<Interview> {
               ? "Service unavailable. Check configuration or retry. Saved approvals are retained."
               : response.status === 409
                 ? "Another change was saved. Copy your unsaved text before reloading."
-                : response.status === 403
-                  ? "Access unavailable. Check the invitation, account and pinned revision."
-                  : response.status === 401
-                    ? "Sign in and reopen the handover link."
-                    : "Could not save or load the handover. Check your connection and try again.",
+                : "Could not save or load the handover. Check your connection and try again.",
     );
   return response.json();
 }

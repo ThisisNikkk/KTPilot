@@ -202,3 +202,13 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Sign-in redirects](../evidence/2027-01-01-sign-in.md) verified on both local account routes with 60 unit tests and TypeScript.
 
 1 Jan 2027 · Builder authorized main and Vercel for the sign-in fix. [Local release checks](../evidence/2027-01-01-sign-in.md#release-checks) passed.
+
+1 Jan 2027 · Verified 1d91753 on main and Vercel, including both [production redirect configurations](../evidence/2027-01-01-sign-in.md#release-checks).
+
+1 Jan 2027 · [Project field removal](../evidence/2027-01-01-project-fields.md) passed 61 unit tests and six focused browser checks. Local preview opened for the builder.
+
+1 Jan 2027 · [Two-field wizard](../evidence/2027-01-01-project-fields.md#two-field-wizard) verified locally including legacy preview saves and GitHub connection checks.
+
+1 Jan 2027 · [Project access screen](../evidence/2027-01-01-project-access.md) passed 62 unit and 11 browser checks plus build locally.
+
+1 Jan 2027 · [Projects dashboard](../evidence/2027-01-01-project-dashboard.md). Applied the supplied Taste and Apple Design guides to the empty state, project rows and creation dialog. Added keyboard-accessible search and checked desktop and narrow mobile layouts with fictional data.

@@ -99,7 +99,6 @@ test("map API denies guests and stores an owner review for the correct pin", asy
       role: "transfer",
     });
     const pin = { repo: "example/shop", sha: "d".repeat(40), branch: "main" };
-    await attachVerifiedPin("owner", id, pin);
     const post = (data = {}) =>
       POST(
         new Request("http://localhost/projects/map/api", {
@@ -111,6 +110,8 @@ test("map API denies guests and stores an owner review for the correct pin", asy
           body: JSON.stringify({ id, ...data }),
         }),
       );
+    expect((await post()).status).toBe(409);
+    await attachVerifiedPin("owner", id, pin);
     const review = {
       edited: "Shop",
       overview: "Shop",

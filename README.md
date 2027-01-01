@@ -28,7 +28,7 @@ See [frontend checks](AGENTS.md#frontend-checks) and [verification](evidence/202
 
 ## Create a KT project
 
-See the [21 decisions and implementation phases](TRANSFER.md). In [Your projects](http://localhost:3000/projects), choose New project, enter details, review and save. Reopen drafts with Edit draft. No repository is connected yet. Signed-out previews store fictional drafts in this browser only. Signed-in drafts use local server storage and remain separate. The dashboard links to assigned workspaces and both public samples.
+See the [21 decisions and implementation phases](TRANSFER.md). In [Your projects](http://localhost:3000/projects), choose **New project** and enter a name and description. Review and save the draft before connecting a repository. Reopen it with **Edit draft**. Signed-out previews store fictional drafts in this browser only. Signed-in drafts are stored separately on the server.
 
 For a signed-in project, choose **Connect and analyze**, review the pinned overview and choose **Approve overview** to start [KT question generation](TRANSFER.md#phase-5-kt-questions). Grant separate permission for private excerpts. The shared server Groq account allows five combined review and question starts per user per rolling hour.
 

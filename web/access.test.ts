@@ -228,6 +228,7 @@ test("private onboarding intent selects a view only after authorization", async 
       await Page({ searchParams: Promise.resolve({ project, intent }) }),
     );
   expect(await show("transfer", "reports")).toContain("No project access");
+  expect(await show("transfer", "reports")).toContain("Back to My Projects");
   expect(fetchContext).not.toHaveBeenCalled();
   clientAuth.mockReturnValue({ isLoaded: true, userId: "user_allowed" });
   for (const [intent, title] of [
@@ -288,6 +289,24 @@ test("direct workspace login keeps selected intent and offers a matching sample"
     expect(html).toContain("KTPilot home");
   }
   expect(fetchContext).not.toHaveBeenCalled();
+});
+
+test("signed-out project links offer sign-in and a way back without showing private details", async () => {
+  vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "test-publishable");
+  vi.stubEnv("CLERK_SECRET_KEY", "test-secret");
+  session.mockResolvedValue({ userId: null });
+  const params = {
+    searchParams: Promise.resolve({ id: "private-id", project: "private-id" }),
+  };
+  const map = await import("./app/projects/map/page");
+  const interview = await import("./app/projects/interview/page");
+  const knowledge = await import("./app/projects/knowledge/page");
+  for (const route of [map, interview, knowledge]) {
+    const html = renderToStaticMarkup(await route.default(params));
+    expect(html).toContain('href="/sign-in"');
+    expect(html).toContain("Back to My Projects");
+    expect(html).not.toContain("private-id");
+  }
 });
 
 test("project dashboard receives Clerk session checks", async () => {

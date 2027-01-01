@@ -6,6 +6,12 @@ import {
   ArrowUpRight,
   Box,
   FileText,
+  Search,
+  Monitor,
+  ShoppingBag,
+  Sheet,
+  BookOpen,
+  MessagesSquare,
   Pencil,
   Folder,
   GitBranch,
@@ -16,9 +22,12 @@ import {
   Check,
 } from "lucide-react";
 import { Brand, SkipLink } from "../brand";
-import { draft, fields, roles, type Draft } from "./data";
+import { draft, fields, type Draft } from "./data";
 import { persist } from "./action";
 import { Picker } from "./picker";
+
+import type { Summary } from "./interview/model";
+import { ProjectFolder } from "./project-art";
 
 const previewKey = "ktpilot.preview.projects.v1";
 function readPreview(): Draft[] {
@@ -27,44 +36,6 @@ function readPreview(): Draft[] {
     .parse(JSON.parse(localStorage.getItem(previewKey) ?? "[]"));
 }
 
-function Branches() {
-  return (
-    <svg className="branches" viewBox="0 0 420 190" aria-hidden="true">
-      <g stroke="#696969" strokeWidth="1.5" fill="none">
-        <path d="M0 96H420M64 96L156 42H420M100 96L192 150H420M259 42L351 96L259 150" />
-        <path
-          className="pulseLine"
-          stroke="#ff5c00"
-          strokeWidth="3"
-          d="M0 96H100L192 150H259L351 96H420"
-        />
-      </g>
-      {[
-        [64, 96],
-        [156, 42],
-        [259, 42],
-        [351, 96],
-        [100, 96],
-        [192, 150],
-        [259, 150],
-      ].map(([x, y], i) => (
-        <g key={i} transform={`translate(${x},${y})`}>
-          <path
-            d="M-16 -9 0 -18 16 -9 0 0Z"
-            fill={i < 3 ? "#ddd" : "#ffaa73"}
-          />
-          <path
-            d="M-16 -9 0 0V18L-16 9Z"
-            fill={i < 3 ? "#868686" : "#ff5c00"}
-          />
-          <path d="M16 -9 0 0V18L16 9Z" fill={i < 3 ? "#505050" : "#c43f00"} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-import type { Summary } from "./interview/model";
 type Props = {
   interviews?: Summary[];
   owner?: string;
@@ -79,6 +50,9 @@ export default function Dashboard({
   projects = [],
   account,
 }: Props) {
+  const [query, setQuery] = useState("");
+  const search = useRef<HTMLInputElement>(null);
+  const create = useRef<HTMLButtonElement>(null);
   const [items, setItems] = useState(initial);
   const [chooseRepository, setChooseRepository] = useState(false);
   const [connection, setConnection] = useState<Draft>();
@@ -124,13 +98,14 @@ export default function Dashboard({
     try {
       const record = owner
         ? await persist(owner, { ...data, id: active?.id })
-        : { ...data, pin: active?.pin, id: active?.id ?? crypto.randomUUID() };
+        : { ...active, ...data, id: active?.id ?? crypto.randomUUID() };
       const next = [
         record,
         ...(owner ? items : readPreview()).filter((d) => d.id !== record.id),
       ];
       if (!owner) localStorage.setItem(previewKey, JSON.stringify(next));
       setItems(next);
+      setQuery("");
       setMessage(
         record.name +
           " saved as a draft." +
@@ -141,88 +116,112 @@ export default function Dashboard({
       setBusy(false);
     }
   }
+  const term = query.trim().toLowerCase();
+  const visible = items.filter(
+    ({ name, pin }) =>
+      !term ||
+      [name, pin?.repo, pin?.branch].some((value) =>
+        value?.toLowerCase().includes(term),
+      ),
+  );
+  const empty =
+    !items.length && !interviews.length && !projects.length && !error;
+  const newProject = (
+    <button
+      ref={create}
+      className="newDraft"
+      disabled={!ready}
+      onClick={(e) => open(e.currentTarget, null)}
+    >
+      <Plus size={19} aria-hidden />
+      New project
+    </button>
+  );
   return (
-    <div className="projectsPage">
+    <div className="projectsPage projectDesk">
       <SkipLink />
-      <div className="projectsHead">
+      <header className="projectsHead">
         <Brand className="wordmark" />
-        {!owner && <a href="/onboarding?choose=1">Onboarding</a>}
+        {!owner && <a href="/onboarding?choose=1">Quick tour</a>}
         {account ?? (
-          <a href="/sign-in">
-            Sign in <ArrowUpRight size={16} />
+          <a className="deskSignIn" href="/sign-in">
+            Sign in <ArrowUpRight size={16} aria-hidden />
           </a>
         )}
-      </div>
-      <main id="content" tabIndex={-1}>
-        <div className="projectsHero">
-          <div>
-            <h1>Your projects</h1>
-            <p>
-              {owner
-                ? "Pick up a handover or start a new project."
-                : "Preview mode · Drafts stay in this browser. Use fictional details only."}
-            </p>
-            <button
-              className="newDraft"
-              disabled={!ready}
-              onClick={(e) => open(e.currentTarget, null)}
-            >
-              <Plus size={19} />
-              New project
-            </button>
-          </div>
-          <Branches />
+      </header>
+      <main id="content" tabIndex={-1} className="projectsList">
+        <div className="deskTitle">
+          <h1>
+            Your projects<span aria-hidden>.</span>
+          </h1>
+          {!empty && newProject}
         </div>
-        <div className="projectsList">
-          {error && <p role="alert">{error}</p>}
-          <div role="status">{message}</div>
-          {(!owner || interviews.length > 0) && (
-            <>
-              <h2>Handover questions</h2>
-              <p>
-                Explain why the code works this way for the next developer. You
-                can skip questions and come back later. Only published answers
-                reach coding agents.
-              </p>
-            </>
-          )}
-          {interviews.map((i) => (
-            <div className="projectRow" key={i.id}>
-              <FileText />
+        {!owner && (
+          <div className="previewNotice">
+            <Monitor size={17} aria-hidden />
+            <strong>Preview mode</strong>
+            <span>Saved in this browser only.</span>
+          </div>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <div role="status">{message}</div>
+        <section aria-labelledby="draftsTitle" className="deskDrafts">
+          <div className={empty ? "sr-only" : "draftToolbar"}>
+            <h2 id="draftsTitle">Project drafts</h2>
+            {items.length > 0 && (
+              <>
+                <span className="draftTotal" aria-live="polite">
+                  {term ? visible.length + " of " : ""}
+                  {items.length}
+                </span>
+                <div className="draftSearch">
+                  <Search size={18} aria-hidden />
+                  <input
+                    ref={search}
+                    type="search"
+                    aria-label="Search projects"
+                    placeholder="Search projects"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                  {query && (
+                    <button
+                      aria-label="Clear search"
+                      onClick={() => {
+                        setQuery("");
+                        search.current?.focus();
+                      }}
+                    >
+                      <X size={17} />
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+          {empty ? (
+            <div className="deskWelcome">
               <div>
-                <strong>{i.name}</strong>
-                <small>
-                  {i.owner ? "Owner" : "Invited developer"} ·{" "}
-                  {i.sha.slice(0, 8)}
-                </small>
+                <h3>No drafts yet.</h3>
+                <p>
+                  {owner
+                    ? "Create a project, then connect GitHub to see how your code fits together."
+                    : "Try creating a project with fictional details. You can connect a sample repository next."}
+                </p>
+                {newProject}
               </div>
-              <div>
-                {i.progress}
-                {i.waiting && <small>Waiting for invitation acceptance</small>}
-              </div>
-              <a className="newDraft" href={"/projects/interview?id=" + i.id}>
-                Continue answering
-              </a>
+              <ProjectFolder />
             </div>
-          ))}
-          {!owner && (
-            <div className="sampleLinks">
-              <a href="/projects/interview?sample=orders">
-                <u>Try sample questions</u>
-              </a>
-              <a href="/projects/knowledge?sample=orders">
-                <u>Explore published sample</u>
-              </a>
+          ) : !error && !items.length ? (
+            <p>No drafts yet. Start with a name and a short description.</p>
+          ) : null}
+          {term && !visible.length && (
+            <div className="noMatches">
+              <h3>No matching projects</h3>
+              <p>Try a different project name, repository or branch.</p>
             </div>
           )}
-          <h2>Project drafts</h2>
-          {ready && !items.length && (
-            <p className="emptyDraft">
-              No drafts yet. Start with a name, a short description and your
-              role.
-            </p>
-          )}
-          {items.map((item) => (
+          {visible.map((item) => (
             <article className="draftCard" key={item.id}>
               <div className="draftHeading">
                 <div className="draftIdentity">
@@ -231,14 +230,15 @@ export default function Dashboard({
                   </span>
                   <div>
                     <h3>{item.name}</h3>
-                    <small>{roles[item.role]}</small>
+                    <p>{item.description}</p>
                   </div>
                 </div>
                 {item.pin ? (
                   <div className="draftRepo">
                     <strong>{item.pin.repo}</strong>
                     <small>
-                      <GitBranch size={15} /> {item.pin.branch}
+                      <GitBranch size={15} /> {item.pin.branch}{" "}
+                      <code>{item.pin.sha.slice(0, 8)}</code>
                     </small>
                   </div>
                 ) : (
@@ -289,48 +289,92 @@ export default function Dashboard({
               </div>
             </article>
           ))}
-          {projects.length > 0 && (
-            <>
-              <h2>Assigned projects</h2>
-              {projects.map((name) => (
-                <a
-                  className="projectRow"
-                  key={name}
-                  href={"/workspace?project=" + name}
-                >
-                  <Box />
-                  <strong>{name === "orders" ? "Orders" : "Reports"}</strong>
-                  <span>Private workspace</span>
-                  <span>
-                    Open project <ArrowRight size={17} />
-                  </span>
+        </section>
+        {interviews.length > 0 && (
+          <section className="deskGroup">
+            <h2>Handover questions</h2>
+            <p>
+              Resume where you left off. Only published answers reach coding
+              agents.
+            </p>
+            {interviews.map((i) => (
+              <div className="projectRow" key={i.id}>
+                <FileText />
+                <div>
+                  <strong>{i.name}</strong>
+                  <small>
+                    {i.owner ? "Owner" : "Invited developer"} ·{" "}
+                    {i.sha.slice(0, 8)}
+                  </small>
+                </div>
+                <div>
+                  {i.progress}
+                  {i.waiting && (
+                    <small>Waiting for invitation acceptance</small>
+                  )}
+                </div>
+                <a className="newDraft" href={"/projects/interview?id=" + i.id}>
+                  Continue answering
                 </a>
-              ))}
-            </>
-          )}
-          {!owner && (
-            <>
-              <h2>Sample projects</h2>
-              {["orders", "reports"].map((name, i) => (
-                <a
-                  className="projectRow"
-                  key={name}
-                  href={"/demo?project=" + name}
-                >
-                  <Box />
-                  <div>
-                    <strong>{i ? "Reports" : "Orders"}</strong>
-                    <small>{i ? "CSV export flow" : "Checkout flow"}</small>
-                  </div>
-                  <span>Fictional sample</span>
-                  <span>
-                    Explore <ArrowUpRight size={17} />
-                  </span>
-                </a>
-              ))}
-            </>
-          )}
-        </div>
+              </div>
+            ))}
+          </section>
+        )}
+        {projects.length > 0 && (
+          <section className="deskGroup">
+            <h2>Assigned projects</h2>
+            {projects.map((name) => (
+              <a
+                className="projectRow"
+                key={name}
+                href={"/workspace?project=" + name}
+              >
+                <Box />
+                <strong>{name === "orders" ? "Orders" : "Reports"}</strong>
+                <span>Private workspace</span>
+                <span>
+                  Open project <ArrowRight size={17} />
+                </span>
+              </a>
+            ))}
+          </section>
+        )}
+        {!owner && (
+          <section
+            className="deskGroup sampleGroup"
+            aria-labelledby="sampleTitle"
+          >
+            <h2 id="sampleTitle">Sample projects</h2>
+            <div className="sampleShelf">
+              <a href="/demo?project=orders">
+                <ShoppingBag aria-hidden />
+                <div>
+                  <h3>Orders</h3>
+                  <p>Trace a checkout from cart to payment.</p>
+                </div>
+                <ArrowUpRight size={20} aria-hidden />
+              </a>
+              <a href="/demo?project=reports">
+                <Sheet aria-hidden />
+                <div>
+                  <h3>Reports</h3>
+                  <p>Follow a CSV export through the code.</p>
+                </div>
+                <ArrowUpRight size={20} aria-hidden />
+              </a>
+            </div>
+            <div className="sampleLinks">
+              <a href="/projects/interview?sample=orders">
+                <MessagesSquare size={17} aria-hidden />
+                Try sample questions
+              </a>
+              <a href="/projects/knowledge?sample=orders">
+                <BookOpen size={17} aria-hidden />
+                Explore published sample
+              </a>
+            </div>
+          </section>
+        )}
       </main>
       {connection && (
         <Picker
@@ -361,10 +405,13 @@ export default function Dashboard({
         <Dialog.Portal>
           <Dialog.Overlay className="shade" />
           <Dialog.Content
-            className="draftWizard"
+            className="draftWizard projectWizard"
             onCloseAutoFocus={(e) => {
               e.preventDefault();
-              opener.current?.focus();
+              (opener.current?.isConnected
+                ? opener.current
+                : create.current
+              )?.focus();
             }}
           >
             {active !== undefined && (
@@ -393,18 +440,13 @@ function Wizard({
   const [data, setData] = useState({
     name: item?.name ?? "",
     description: item?.description ?? "",
-    role: item?.role ?? "",
-    domain: item?.domain ?? "",
-    notes: item?.notes ?? "",
   });
   const title = useRef<HTMLHeadingElement>(null);
   function update(key: keyof typeof data) {
     return {
       value: data[key],
       onChange: (
-        e: React.ChangeEvent<
-          HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-        >,
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
       ) => setData({ ...data, [key]: e.target.value }),
     };
   }
@@ -423,7 +465,7 @@ function Wizard({
         if (busy) return;
         const result = fields.safeParse(data);
         if (!result.success) {
-          setError("Enter a project name, description and role.");
+          setError("Enter a project name and description.");
           return;
         }
         if (!review) {
@@ -452,16 +494,13 @@ function Wizard({
       <Dialog.Description>
         {preview
           ? "Fictional preview · Saved in this browser only."
-          : "Private draft · Your role does not change project access."}
+          : "This draft is private to you."}
       </Dialog.Description>
       {review ? (
         <div className="draftReview">
           {Object.entries({
             "Project name": data.name,
             Description: data.description,
-            "My role": roles[data.role as Draft["role"]],
-            "Business domain": data.domain,
-            "Additional notes": data.notes,
           }).map(
             ([key, value]) =>
               value && (
@@ -490,25 +529,6 @@ function Wizard({
               rows={3}
               {...update("description")}
             />
-          </label>
-          <label>
-            My role
-            <select required {...update("role")}>
-              <option value="">Choose your role</option>
-              {Object.entries(roles).map(([id, label]) => (
-                <option value={id} key={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Business domain (optional)
-            <input maxLength={100} {...update("domain")} />
-          </label>
-          <label>
-            Additional notes (optional)
-            <textarea rows={2} maxLength={3000} {...update("notes")} />
           </label>
         </div>
       )}

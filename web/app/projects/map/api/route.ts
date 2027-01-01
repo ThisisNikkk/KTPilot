@@ -52,7 +52,8 @@ export async function POST(req: Request) {
   if (!z.uuid().safeParse(body?.id).success) return deny(400);
   const { owner, drafts } = await loadProjects();
   const project = drafts.find((d) => d.id === body.id);
-  if (!owner || !project?.pin) return deny(403);
+  if (!owner || !project) return deny(403);
+  if (!project.pin) return deny(409);
   const { id, pin: current, name } = project;
   if (body.action === "issue" || body.action === "revoke") {
     if (body.confirmed !== true || body.revision !== current.sha)

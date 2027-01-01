@@ -1,4 +1,35 @@
 import { test, expect } from "@playwright/test";
+test("denied project links hide project details and offer a keyboard route back", async ({
+  page,
+}) => {
+  await page.route("**/projects/map/api", (r) =>
+    r.fulfill({ status: 403, json: { error: "Private repo name" } }),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, suffix] of [
+    [1280, ""],
+    [360, "&view=questions"],
+    [320, "&version=1"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto(
+      "/projects/map?id=00000000-0000-4000-8000-000000000001" + suffix,
+    );
+    await expect(
+      page.getByRole("heading", { name: "Access denied" }),
+    ).toBeVisible();
+    await expect(page.locator("body")).not.toContainText("Private repo name");
+    await expect(page.getByRole("button", { name: "Retry" })).toHaveCount(0);
+    const back = page.getByRole("link", { name: "Back to My Projects" });
+    await expect(back).toBeInViewport();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await back.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/projects");
+  }
+});
 test("connected project map traces impact, filters priorities and links evidence", async ({
   page,
 }) => {

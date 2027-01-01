@@ -189,3 +189,13 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · [Guided onboarding release](../evidence/2027-01-01-onboarding.md#release-verification) db5adb4 is live. All CI jobs passed.
 
 1 Jan 2027 · [Local sign-in correction](../evidence/2027-01-01-sign-in.md) sends returning users directly to projects even with an empty dashboard. Deployment pending.
+
+1 Jan 2027 · [Sign-in fix](../evidence/2027-01-01-sign-in.md#release-checks) live at 1d91753 with all CI jobs passing.
+
+1 Jan 2027 · [Simplified project wizard](../evidence/2027-01-01-project-fields.md) available locally. New and existing drafts no longer display a handover role.
+
+1 Jan 2027 · Local creation, editing and review show only project name and description. [Verification](../evidence/2027-01-01-project-fields.md#two-field-wizard).
+
+1 Jan 2027 · [Project access preview](../evidence/2027-01-01-project-access.md) available locally at /projects/access-denied. Deployment pending.
+
+1 Jan 2027 · [Redesigned projects dashboard](../evidence/2027-01-01-project-dashboard.md) available locally at /projects. No release.

@@ -46,7 +46,6 @@ test("connected draft offers the map and connection without a published knowledg
           name: "Demo",
           description: "Example",
           domain: "",
-          role: "manage",
           notes: "",
           pin: { branch: "main", repo: "example/demo", sha: "a".repeat(40) },
         },
@@ -54,6 +53,9 @@ test("connected draft offers the map and connection without a published knowledg
     }),
   );
   expect(html).toContain("Feature map");
+  expect(html).toContain("Example");
+  expect(html).toContain("aaaaaaaa");
+  expect(html).not.toContain("Saved in this browser only.");
   expect(html).toContain("Explore files, dependencies and impact");
   expect(html).toContain("Review files or change the repository");
   expect(html).toMatch(/Edit draft<\/button>/);

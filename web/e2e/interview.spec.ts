@@ -187,4 +187,12 @@ test("signed-in editor keeps unsaved text on failure, retries and scopes invitat
   await page.getByRole("button", { name: "Accept invitation" }).click();
   await expect(page.getByLabel("Your answer")).toHaveValue("Wait for QA");
   await expect(page.getByLabel("Developer email")).toHaveCount(0);
+  await page.route("**/projects/interview/api", (r) =>
+    r.fulfill({ status: 403, json: {} }),
+  );
+  await page.goto(url);
+  await page.addScriptTag({ content: bundle[0].output[0].code });
+  await expect(
+    page.getByRole("link", { name: "Back to My Projects" }),
+  ).toHaveAttribute("href", "/projects");
 });

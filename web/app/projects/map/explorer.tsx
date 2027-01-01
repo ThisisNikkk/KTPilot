@@ -15,6 +15,8 @@ import {
   Maximize2,
 } from "lucide-react";
 import { Brand } from "../../brand";
+import { ProjectAccess } from "../project-access";
+import { ProjectAccessError } from "../access-error";
 import {
   PanelsTopLeft,
   Box,
@@ -59,6 +61,8 @@ async function post(url: string, data: object) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
+  if (url === "/projects/map/api" && (res.status === 403 || res.status === 401))
+    throw new ProjectAccessError(res.status);
   const result = await res.json();
   if (result.authorize)
     throw new ConnectionRequired("Reconnect GitHub to load this map.");
@@ -78,6 +82,7 @@ export default function Explorer({
     [error, fail] = useState(""),
     [busy, work] = useState("Loading saved files and dependencies…");
   const [reconnect, setReconnect] = useState(false);
+  const [denied, setDenied] = useState<ProjectAccessError>();
   const started = useRef(false);
   function authorizeMap(rebuild: boolean) {
     const params = new URLSearchParams({ start: id, map: "1" });
@@ -137,6 +142,11 @@ export default function Explorer({
         set(current);
       }
     } catch (e) {
+      if (e instanceof ProjectAccessError) {
+        set(undefined);
+        setDenied(e);
+        return;
+      }
       setReconnect(e instanceof ConnectionRequired);
       fail(e instanceof Error ? e.message : "Could not open this project.");
     } finally {
@@ -155,6 +165,7 @@ export default function Explorer({
       void load(result === "rebuild", result);
     }
   }, []);
+  if (denied) return <ProjectAccess signedOut={denied.status === 401} />;
   if (questionsOnly) {
     const questions = data?.review?.questions?.length
       ? data.review.questions

@@ -5,7 +5,7 @@ Agreed 25 December 2026. This is a plan, not a release record. See [current stat
 ## The 21 decisions
 
 1. Either developer can initiate a project. Start with project details, connect source, add optional documents, review the analysis, then interview the knowledge owner.
-2. Require name, description and role (transfer, receive or manage). Domain and notes are optional. Discover the stack from evidence and allow corrections. Role describes intent and never grants permissions.
+2. Require a project name and description. Discover the stack from evidence and allow corrections. [Updated 1 January 2027](evidence/2027-01-01-project-fields.md).
 3. One repository per project. Keep questions, permissions, evidence and Codex retrieval separate. Identify external calls without inferring another service’s business rules.
 4. Browse authorized repositories or paste a URL to locate one. Default to the provider’s default branch, allow a different branch and pin the exact commit. GitHub first, Bitbucket if time permits.
 5. Accept optional PDF, Markdown, plain text and directly entered context. Keep source locations. Defer richer formats and transcription.
@@ -16,7 +16,7 @@ Agreed 25 December 2026. This is a plan, not a release record. See [current stat
 10. Keep original wording alongside structured drafts. Allow review anytime and a final batch review. Require explicit approval of the exact text before publication.
 11. Deliver an interactive workspace, Markdown handover and read-only Codex MCP context from approved evidence.
 12. Manual revision checks warn about possibly stale knowledge. Preserve prior approvals. A code change alone cannot revise a business decision.
-13. Returning users see accessible projects, role, real progress and next actions. Cover draft, analysis, project review, interview, waiting for answers, approval, published and needs review as those stages ship.
+13. Returning users see accessible projects, real progress and next actions. Cover draft, analysis, project review, interview, waiting for answers, approval, published and needs review as those stages ship.
 14. Ask KTPilot uses the same project-scoped evidence as Codex, with clickable citations, unknowns, conflicts and stale warnings.
 15. Offer 3–5 Reverse KT situations with evidence-backed feedback and suggested review. No employee grades or automatic sign-off.
 16. Prioritize a complete core workflow for the hackathon. Keep the fictional no-key fallback usable throughout.

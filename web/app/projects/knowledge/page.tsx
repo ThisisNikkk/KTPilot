@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { Session } from "../../workspace/session";
 import Workspace from "./workspace";
+import { ProjectAccess } from "../project-access";
 import "@fontsource-variable/host-grotesk";
 import "../projects.css";
 import "./knowledge.css";
@@ -43,11 +44,5 @@ export default async function Page({
         </ClerkProvider>
       );
   }
-  return (
-    <main className="projectsPage knowledge">
-      <h1>Published knowledge</h1>
-      <p>Sign in with an authorized account and reopen the project.</p>
-      <a href="/sign-in">Sign in</a> · <a href="/projects">Your projects</a>
-    </main>
-  );
+  return <ProjectAccess signedOut />;
 }

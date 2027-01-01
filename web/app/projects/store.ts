@@ -26,8 +26,11 @@ export async function loadProjects() {
 export async function saveDraft(owner: string, input: unknown) {
   const { userId } = await auth();
   if (!userId || userId !== owner) throw Error("Session changed");
-  const value = draft.omit({ pin: true }).partial({ id: true }).parse(input);
-  const record: Draft = { ...value, id: value.id ?? crypto.randomUUID() };
+  const value = draft
+    .pick({ id: true, name: true, description: true })
+    .partial({ id: true })
+    .parse(input);
+  let record: Draft = { ...value, id: value.id ?? crypto.randomUUID() };
   await database(async (db) => {
     if (value.id) {
       const row = await db
@@ -35,7 +38,7 @@ export async function saveDraft(owner: string, input: unknown) {
         .get(value.id, userId);
       if (!row) throw Error("Draft unavailable");
       const previous = draft.parse(JSON.parse(String(row.body)));
-      if (previous.pin) record.pin = previous.pin;
+      record = { ...previous, ...record };
     }
     const body = JSON.stringify(record);
     if (value.id) {

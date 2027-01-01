@@ -3,6 +3,7 @@ import { LockKeyhole } from "lucide-react";
 import { Session } from "./session";
 import { accountTheme } from "../account";
 import { EntryShell } from "../entry-shell";
+import { ProjectAccess } from "../projects/project-access";
 import Workspace from "../workspace";
 import { readWorkspace } from "../server/workspace";
 
@@ -36,10 +37,6 @@ function Notice({
 }
 
 const notices = {
-  denied: [
-    "No project access",
-    "Ask your project owner to assign this Clerk account to a project.",
-  ],
   review: [
     "Handover needs review",
     "The current evidence could not be verified. No decisions are shown.",
@@ -98,6 +95,8 @@ export default async function Page({
             Explore sample
           </a>
         </EntryShell>
+      ) : data.status === "denied" ? (
+        <ProjectAccess account={<UserButton />} />
       ) : data.status === "ready" ? (
         <Session owner={data.userId}>
           <Workspace

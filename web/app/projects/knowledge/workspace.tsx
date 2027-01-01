@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { Download, ArrowUpRight, Search, RefreshCw } from "lucide-react";
 import { Brand, SkipLink } from "../../brand";
+import { ProjectAccess } from "../project-access";
+import { ProjectAccessError } from "../access-error";
 import { sampleInterviewKey } from "../interview/sample-key";
 import { Practice } from "./practice";
 import { sample, offlineAnswer } from "./sample";
@@ -24,6 +26,8 @@ async function request(scope: Scope, data: object) {
     body: JSON.stringify({ ...scope, ...data }),
     cache: "no-store",
   });
+  if (res.status === 403 || res.status === 401)
+    throw new ProjectAccessError(res.status);
   if (!res.ok)
     throw Error(
       res.status === 429
@@ -34,9 +38,7 @@ async function request(scope: Scope, data: object) {
             ? "Check the question and approved material for sensitive text."
             : res.status === 502
               ? "Groq returned an invalid citation or response. No answer was shown."
-              : res.status === 403 || res.status === 401
-                ? "Access unavailable. Check your account and invitation."
-                : "Could not load verified knowledge. Check the connection and server configuration.",
+              : "Could not load verified knowledge. Check the connection and server configuration.",
     );
   return res;
 }
@@ -104,6 +106,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [session, restart] = useState(0);
   const [error, fail] = useState("");
+  const [denied, setDenied] = useState<ProjectAccessError>();
   async function run(label: string, action: () => Promise<void>) {
     setReconnect(false);
     work(label);
@@ -111,6 +114,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
     try {
       await action();
     } catch (e) {
+      if (e instanceof ProjectAccessError) return setDenied(e);
       fail(e instanceof Error ? e.message : "Request failed.");
     } finally {
       work("");
@@ -247,6 +251,7 @@ export default function Workspace({ scope }: { scope?: Scope }) {
       );
     });
   }
+  if (denied) return <ProjectAccess signedOut={denied.status === 401} />;
   const records = kb?.records ?? [];
   const shown = records.filter(
     (r) =>

@@ -2,6 +2,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { Session } from "../../workspace/session";
 import InterviewRoom from "./room";
+import { ProjectAccess } from "../project-access";
 import "@fontsource-variable/host-grotesk";
 import "../projects.css";
 import "./room.css";
@@ -29,19 +30,14 @@ export default async function Page({
       return (
         <ClerkProvider dynamic>
           <Session owner={userId}>
-            <InterviewRoom id={id} join={join === "1"} />
+            <InterviewRoom
+              key={JSON.stringify([id, join])}
+              id={id}
+              join={join === "1"}
+            />
           </Session>
         </ClerkProvider>
       );
   }
-  return (
-    <main className="projectsPage interview">
-      <h1>Handover questions</h1>
-      <p>
-        Sign in with the invited account, then reopen your link. A configured
-        account is required.
-      </p>
-      <a href="/sign-in">Sign in</a> · <a href="/projects">Your projects</a>
-    </main>
-  );
+  return <ProjectAccess signedOut />;
 }

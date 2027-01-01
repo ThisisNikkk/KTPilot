@@ -219,3 +219,11 @@ The builder chose this wording for the product definition. Use it across product
 1 Jan 2027 · [Guided onboarding](../evidence/2027-01-01-onboarding.md) replaces the role picker. Keep the tour in page memory, leave role selection to project creation and preserve existing project redirects.
 
 1 Jan 2027 · [Account redirects](../evidence/2027-01-01-sign-in.md) follow the completed account action. Only registration automatically opens the tour. Existing sessions and sign-ins go to projects.
+
+1 Jan 2027 · [Project details](../evidence/2027-01-01-project-fields.md) supersede intent selection at project creation. Require name and description only. Ignore legacy draft roles on read and omit them on save. Preserve authorization and ownership.
+
+1 Jan 2027 · Collect only name and description. Preserve legacy domain and notes behind the scenes when editing existing drafts.
+
+1 Jan 2027 · [Access screens](../evidence/2027-01-01-project-access.md) separate sign-in from project denial and preserve GitHub recovery. The owner's unconnected map returns 409.
+
+1 Jan 2027 · [Project dashboard](../evidence/2027-01-01-project-dashboard.md) prioritizes creation when empty and search when drafts exist. Keep browser-only storage and sample links specific to guest previews. Filter drafts locally by name, repository and branch.

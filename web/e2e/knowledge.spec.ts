@@ -188,4 +188,12 @@ test("signed-in workspace tailors a local review and keeps responses off the net
   await expect(page.getByLabel("Your approach")).toHaveCount(0);
   expect(starts).toBe(1);
   expect(requests.join(" ")).not.toContain("Private learner response");
+  await page.route("**/projects/knowledge/api", (r) =>
+    r.fulfill({ status: 403, json: {} }),
+  );
+  await page.goto("http://fixture.test/");
+  await page.addScriptTag({ content: bundle[0].output[0].code });
+  await expect(
+    page.getByRole("link", { name: "Back to My Projects" }),
+  ).toHaveAttribute("href", "/projects");
 });

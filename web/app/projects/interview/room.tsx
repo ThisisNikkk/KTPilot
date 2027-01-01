@@ -1,6 +1,8 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import ReviewPanel from "./review-panel";
+import { ProjectAccess } from "../project-access";
+import { ProjectAccessError } from "../access-error";
 import { progress, requestInterview, type Interview } from "./model";
 import { sampleInterviewKey as key } from "./sample-key";
 
@@ -54,6 +56,7 @@ export default function InterviewRoom({
   join?: boolean;
 }) {
   const [session, set] = useState<Interview>();
+  const [denied, setDenied] = useState<ProjectAccessError>();
   const [error, fail] = useState("");
   const [busy, lock] = useState(false);
   async function load() {
@@ -66,6 +69,7 @@ export default function InterviewRoom({
           : example(),
       );
     } catch (e) {
+      if (e instanceof ProjectAccessError) return setDenied(e);
       fail(e instanceof Error ? e.message : "Questions unavailable.");
     } finally {
       lock(false);
@@ -74,6 +78,7 @@ export default function InterviewRoom({
   useEffect(() => {
     if (!join) void load();
   }, []);
+  if (denied) return <ProjectAccess signedOut={denied.status === 401} />;
   return (
     <div className="projectsPage">
       <header className="projectsHead">

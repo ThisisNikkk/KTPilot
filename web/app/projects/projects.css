@@ -9,18 +9,14 @@
   min-height: 100dvh;
 }
 .projectsHead,
-.projectsHero,
 .projectsList {
   padding-inline: max(5vw, calc((100vw - 1180px) / 2));
 }
-.projectsHead,
-.projectsHero {
+.projectsHead {
   display: flex;
   align-items: center;
   background: #101010;
   color: white;
-}
-.projectsHead {
   gap: 26px;
   padding-block: 17px;
   border-bottom: 1px solid #373737;
@@ -40,26 +36,6 @@
 .projectsHead a:hover {
   color: #ff884a;
 }
-.projectsHero {
-  justify-content: space-between;
-  gap: 20px;
-  padding-block: 48px;
-}
-.projectsHero h1 {
-  font-size: clamp(42px, 5vw, 72px);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.055em;
-}
-.projectsHero p {
-  color: #ccc;
-  margin: 14px 0 26px;
-  max-width: 48ch;
-}
-.branches {
-  width: 40%;
-  background: radial-gradient(#393939 0.9px, transparent 1px) center/18px 18px;
-}
 .newDraft {
   background: #ff5c00;
   color: #101010;
@@ -71,22 +47,18 @@
   background: #ff803f;
 }
 .projectsList {
-  padding-block: 6px 70px;
+  padding-block: clamp(32px, 4.2vw, 60px) 70px;
 }
 .projectsList h2 {
   font-size: 26px;
   font-weight: 520;
-  margin: 36px 0 16px;
+  margin-bottom: 16px;
 }
 .projectsList [role="status"]:not(:empty) {
   margin-top: 22px;
   border-left: 3px solid #ff5c00;
   padding-left: 14px;
   overflow-wrap: anywhere;
-}
-.emptyDraft {
-  padding: 24px 0;
-  border-block: 1px solid #ddd;
 }
 .projectRow {
   display: grid;
@@ -208,12 +180,8 @@
   .projectsHead svg {
     width: 24px;
   }
-  .projectsHead a:last-child svg,
-  .branches {
+  .projectsHead a:last-child svg {
     display: none;
-  }
-  .projectsHero {
-    padding-block: 32px;
   }
   .projectRow {
     grid-template-columns: 24px 1fr auto;
@@ -241,15 +209,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .pulseLine {
-    stroke-dasharray: 600;
-    animation: connectProjects 0.8s var(--ease);
-  }
-  @keyframes connectProjects {
-    from {
-      stroke-dashoffset: 600;
-    }
-  }
   .draftWizard,
   .draftFields,
   .draftReview {
@@ -469,7 +428,208 @@
   color: #873400;
 }
 
+.projectDesk {
+  background: #fafafa;
+}
+.projectDesk .projectsHead {
+  font-weight: 500;
+}
+.projectDesk .deskSignIn {
+  border: 1px solid #515151;
+  border-radius: 5px;
+  padding-inline: 16px;
+}
+.deskTitle,
+.draftToolbar,
+.previewNotice,
+.draftSearch,
+.sampleShelf a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.deskTitle {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.deskTitle h1 {
+  font-size: clamp(2.6rem, 4.6vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  font-weight: 550;
+}
+.deskTitle h1 span {
+  color: var(--signal);
+}
+.previewNotice {
+  margin-top: 14px;
+  color: #595959;
+  font-size: 0.95rem;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.previewNotice strong {
+  font-weight: 550;
+  color: #202020;
+}
+.previewNotice span {
+  border-left: 1px solid #ccc;
+  padding-left: 10px;
+  margin-left: 2px;
+}
+.deskDrafts {
+  margin-top: 32px;
+}
+.deskWelcome {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  background: #111;
+  color: white;
+  border-radius: 10px;
+  padding: 18px 3% 18px 5%;
+  gap: 4%;
+}
+.deskWelcome > div {
+  padding-block: 32px;
+}
+.deskWelcome h3 {
+  font-weight: 500;
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  letter-spacing: -0.048em;
+  line-height: 1.06;
+}
+.deskWelcome p {
+  max-width: 39ch;
+  margin: 16px 0 28px;
+  color: #c5c5c5;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+}
+.projectFolder {
+  width: 100%;
+  max-height: 310px;
+}
+.draftToolbar {
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.draftToolbar h2 {
+  margin: 0;
+}
+.draftTotal {
+  font: 0.85rem var(--mono);
+  color: #555;
+  padding: 3px 8px;
+  background: #eee;
+  border-radius: 4px;
+}
+.draftSearch {
+  margin-left: auto;
+  padding-left: 14px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  color: #555;
+  width: min(100%, 310px);
+  gap: 9px;
+}
+.draftSearch input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  color: #151515;
+}
+.draftSearch input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.draftSearch:focus-within {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.draftSearch input:focus {
+  outline: none;
+}
+.draftSearch button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+}
+.noMatches {
+  padding: 48px 16px;
+  text-align: center;
+  border-block: 1px solid #ddd;
+}
+.noMatches h3 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+}
+.draftIdentity p {
+  margin-top: 5px;
+  color: #595959;
+  font-size: 0.94rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.draftRepo code {
+  font: 0.8rem var(--mono);
+  margin-left: 6px;
+}
+.deskGroup {
+  margin-top: 44px;
+}
+.deskGroup > p {
+  margin-bottom: 20px;
+}
+.sampleShelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.sampleShelf a {
+  border-radius: 9px;
+  border: 1px solid #ddd;
+  background: white;
+  padding: 22px;
+  gap: 18px;
+}
+.sampleShelf a > svg:first-child {
+  padding: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f2f2f2;
+}
+.sampleShelf a > svg:last-child {
+  margin-left: auto;
+}
+.sampleShelf h3 {
+  font-size: 1.27rem;
+  font-weight: 550;
+}
+.sampleShelf p {
+  font-size: 0.96rem;
+  margin-top: 4px;
+  color: #606060;
+}
+.sampleShelf a:hover {
+  border-color: #999;
+}
+.sampleShelf a:hover > svg:first-child {
+  background: #fff0e6;
+  color: #b23d00;
+}
+.sampleLinks a {
+  gap: 8px;
+  font-weight: 500;
+  font-size: 0.96rem;
+}
+.sampleLinks a:hover {
+  color: #aa3900;
+}
 .sampleLinks {
+  margin-top: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 22px;
@@ -482,11 +642,11 @@
 
 .draftCard {
   border: 1px solid #dcdcdc;
-  border-radius: 14px;
+  border-radius: 10px;
+  background: white;
   padding: clamp(16px, 2vw, 26px);
   margin-bottom: 18px;
   overflow-wrap: anywhere;
-  box-shadow: 0 3px 10px #00000006;
 }
 .draftHeading {
   display: grid;
@@ -529,6 +689,7 @@
 }
 .draftRepo small {
   display: flex;
+  flex-wrap: wrap;
   gap: 5px;
 }
 .draftEdit {
@@ -572,12 +733,12 @@
   background: #f6f6f6;
 }
 .draftCard :focus-visible {
-  outline: 3px solid #154da3;
+  outline: 3px solid #bb4000;
   outline-offset: 3px;
 }
 @media (max-width: 760px) {
   .draftHeading {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
   }
   .draftRepo {
@@ -599,7 +760,182 @@
     gap: 10px;
   }
   .draftChoices {
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 16px;
+    gap: 10px;
+  }
+}
+@media (min-width: 1000px) {
+  .projectDesk .draftCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: clamp(12px, 1.5vw, 24px);
+    padding: 22px 24px;
+    margin-bottom: 12px;
+  }
+  .projectDesk .draftHeading {
+    display: contents;
+  }
+  .projectDesk .draftChoices {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+  }
+  .projectDesk .draftChoices > * {
+    font-size: 0.94rem;
+    font-weight: 550;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .projectDesk .draftChoices > * > svg:first-child {
+    width: 17px;
+  }
+  .projectDesk .draftChoices > * > svg:last-child {
+    display: none;
+  }
+  .projectDesk .draftChoices small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.projectWizard {
+  padding: 18px clamp(20px, 4vw, 36px) 28px;
+  border-radius: 12px;
+}
+.projectWizard h2 {
+  font-size: clamp(1.9rem, 4vw, 2.35rem);
+  letter-spacing: -0.045em;
+}
+.projectWizard .draftProgress {
+  margin-bottom: 8px;
+}
+.projectWizard .draftFields label {
+  margin-top: 20px;
+}
+.projectWizard .draftFields :is(input, textarea) {
+  border-color: #c3c3c3;
+  border-radius: 6px;
+  padding: 12px;
+}
+.projectWizard .draftFields textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.projectWizard .wizardButtons {
+  margin-top: 24px;
+}
+.projectDesk :is(a, button),
+.projectWizard button {
+  touch-action: manipulation;
+}
+.projectDesk :is(a, button):active,
+.projectWizard button:active {
+  opacity: 0.8;
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folderSheets {
+    transition: transform 0.35s var(--ease);
+  }
+  .deskWelcome:is(:focus-within, :hover) .folderSheets {
+    transform: translateY(-9px);
+  }
+  .deskWelcome .flightPath {
+    animation: projectTrail 0.85s var(--ease);
+  }
+  @keyframes projectTrail {
+    from {
+      stroke-dashoffset: 66;
+    }
+  }
+  .sampleShelf a:hover > svg:last-child {
+    transform: translate(2px, -2px);
+  }
+  .sampleShelf svg {
+    transition:
+      transform 0.25s var(--ease),
+      background 0.2s,
+      color 0.2s;
+  }
+  .projectDesk :is(button, a):active {
+    scale: 0.98;
+  }
+}
+@media (max-width: 760px) {
+  .deskWelcome {
+    grid-template-columns: 100%;
+    padding: 16px 24px 26px;
+    gap: 0;
+  }
+  .projectFolder {
+    grid-row: 1;
+    max-height: 172px;
+  }
+  .deskWelcome > div {
+    padding: 18px 0 0;
+  }
+  .deskWelcome p {
+    margin: 12px 0 22px;
+  }
+  .deskWelcome .newDraft {
+    width: 100%;
+    justify-content: center;
+  }
+  .deskDrafts,
+  .deskGroup {
+    margin-top: 26px;
+  }
+  .sampleShelf {
+    grid-template-columns: 100%;
+    gap: 10px;
+  }
+  .sampleShelf a {
+    padding: 16px;
+    gap: 12px;
+  }
+  .draftSearch {
+    width: 100%;
+  }
+  .projectDesk .deskSignIn {
+    padding-inline: 10px;
+  }
+  .previewNotice {
+    font-size: 0.87rem;
+    gap: 6px;
+  }
+  .previewNotice span {
+    padding-left: 7px;
+  }
+  .projectDesk .projectRow {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+  .projectDesk .projectRow > :last-child {
+    grid-row: auto;
+    grid-column: 2;
+    justify-self: start;
+  }
+  .projectWizard .wizardButtons {
+    bottom: -28px;
+  }
+}
+@media (max-width: 420px) {
+  .draftChoices > * > svg:last-child {
+    display: none;
+  }
+  .draftChoices > * {
+    font-size: 1rem;
+  }
+  .previewNotice {
+    font-size: 0.82rem;
+  }
+  .projectDesk .projectsHead {
     gap: 10px;
   }
 }
