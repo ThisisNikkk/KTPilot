@@ -199,3 +199,7 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · [Project access preview](../evidence/2027-01-01-project-access.md) available locally at /projects/access-denied. Deployment pending.
 
 1 Jan 2027 · [Redesigned projects dashboard](../evidence/2027-01-01-project-dashboard.md) available locally at /projects. No release.
+
+1 Jan 2027 · [Connection and deletion](../evidence/2027-01-01-repository.md) available locally. Existing hosted databases need the [draft grant](../web/delete-draft.sql) before release. No hosted change.
+
+1 Jan 2027 · [Production database grant](../evidence/2027-01-01-repository.md#release) applied and verified. The hosted permission prerequisite above is complete.

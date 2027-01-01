@@ -129,3 +129,15 @@ export function saveObservation(
     return observation;
   });
 }
+
+export async function deleteDraft(owner: string, id: string) {
+  const { userId } = await auth();
+  if (!userId || userId !== owner) throw Error("Session changed");
+  const project = draft.shape.id.parse(id);
+  await database(async (db) => {
+    const deleted = await db
+      .prepare("DELETE FROM drafts WHERE id=? AND owner=?")
+      .run(project, userId);
+    if (!deleted.changes) throw Error("Draft unavailable");
+  });
+}

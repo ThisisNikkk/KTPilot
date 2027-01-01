@@ -208,3 +208,49 @@ test("draft repository stays near the row center with room for actions", async (
     320,
   );
 });
+
+test("repository steps and confirmed project deletion on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/projects");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "ktpilot.preview.projects.v1",
+      JSON.stringify([
+        { id: crypto.randomUUID(), name: "Dispatch", description: "Shipping" },
+      ]),
+    ),
+  );
+  await page.reload();
+  const click = async (name: string) =>
+    page.getByRole("button", { name, exact: true }).click({ timeout: 3000 });
+  await click("Connect repository");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Dispatch", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Choose a repository")).toBeVisible();
+  await dialog.getByRole("button", { name: /example\/orders/ }).click();
+  await expect(
+    dialog.getByText("example/orders", { exact: true }),
+  ).toBeVisible();
+  await expect(dialog.getByLabel("Branch")).toHaveValue("main");
+  expect(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(
+    true,
+  );
+  await click("Save connection");
+  await click("Done");
+  await click("Edit draft");
+  await page.getByLabel("Project name").fill("Changed");
+  await click("Delete project");
+  await expect(dialog).toContainText("Dispatch");
+  await expect(dialog).toContainText("GitHub");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await click("Cancel");
+  await expect(page.getByLabel("Project name")).toHaveValue("Changed");
+  await click("Delete project");
+  await click("Delete project");
+  await expect(page.getByText("No drafts yet.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "New project" })).toBeFocused();
+  await page.reload();
+  await expect(page.getByText("No drafts yet.")).toBeVisible();
+});

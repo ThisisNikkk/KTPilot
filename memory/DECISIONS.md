@@ -227,3 +227,5 @@ The builder chose this wording for the product definition. Use it across product
 1 Jan 2027 · [Access screens](../evidence/2027-01-01-project-access.md) separate sign-in from project denial and preserve GitHub recovery. The owner's unconnected map returns 409.
 
 1 Jan 2027 · [Project dashboard](../evidence/2027-01-01-project-dashboard.md) prioritizes creation when empty and search when drafts exist. Keep browser-only storage and sample links specific to guest previews. Filter drafts locally by name, repository and branch.
+
+1 Jan 2027 · [Repository and deletion](../evidence/2027-01-01-repository.md). Separate authorization, revision selection and analysis consent. Owner-confirmed deletion removes the draft and invalidates project links. Retain history and leave GitHub untouched.

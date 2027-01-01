@@ -56,16 +56,29 @@ async function discover(
     );
   return tree.parse(data).tree.filter((e) => e.type !== "tree");
 }
-export function storage(key: string, value?: Snapshot) {
+export function clearProjectInputs(live: boolean, id: string) {
+  // Keys include the repository, branch and pinned commit after this prefix.
+  const prefix = JSON.stringify([live, id]).slice(0, -1) + ",";
+  return storage(IDBKeyRange.bound(prefix, prefix + "\uffff"));
+}
+export function storage(key: string | IDBKeyRange, value?: Snapshot) {
   return new Promise<Snapshot | undefined>((resolve, reject) => {
     const open = indexedDB.open("ktpilot-inputs", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("inputs");
     open.onerror = () => reject(Error("Browser storage unavailable."));
     open.onsuccess = () => {
       const db = open.result;
-      const tx = db.transaction("inputs", value ? "readwrite" : "readonly");
+      const tx = db.transaction(
+        "inputs",
+        value || typeof key !== "string" ? "readwrite" : "readonly",
+      );
       const store = tx.objectStore("inputs");
-      const req = value ? store.put(value, key) : store.get(key);
+      const req =
+        typeof key !== "string"
+          ? store.delete(key)
+          : value
+            ? store.put(value, key)
+            : store.get(key);
       tx.oncomplete = () => {
         db.close();
         resolve(value ?? req.result);

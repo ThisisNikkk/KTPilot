@@ -1,6 +1,18 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useState } from "react";
-import { X, GitBranch } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import {
+  X,
+  GitBranch,
+  ArrowRight,
+  ArrowUpRight,
+  FolderGit2,
+  BookMarked,
+  ShieldCheck,
+  Folder,
+  ChevronRight,
+  RefreshCw,
+  GitCommitHorizontal,
+} from "lucide-react";
 import type { Draft, Pin } from "./data";
 import { publicRevision } from "./publicRepo";
 import { Inputs } from "./inputs";
@@ -158,6 +170,20 @@ export function Picker({
   );
   const start =
     "/projects/github?start=" + encodeURIComponent(item.id) + "&choose=1";
+  const heading = useRef<HTMLHeadingElement>(null);
+  const title = review
+    ? "Prepare analysis"
+    : result.branches
+      ? "Select revision"
+      : matches
+        ? "Choose a repository"
+        : "Connect repository";
+  useEffect(() => {
+    if (!busy) {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.closest("[role=dialog]")?.scrollTo(0, 0);
+    }
+  }, [title, busy]);
   return (
     <Dialog.Root
       open
@@ -167,7 +193,13 @@ export function Picker({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="shade" />
-        <Dialog.Content className="draftWizard draftFields repoPicker">
+        <Dialog.Content
+          className="draftWizard draftFields projectWizard repoPicker"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            heading.current?.focus();
+          }}
+        >
           <div className="draftProgress">
             {live
               ? "GitHub · Read only"
@@ -180,28 +212,28 @@ export function Picker({
               <X size={18} />
             </Dialog.Close>
           </div>
-          <Dialog.Title>
-            {review
-              ? "Prepare analysis"
-              : result.branches
-                ? "Select revision"
-                : item.pin && result.repos
-                  ? "Choose repository"
-                  : "Connect repository"}
+          <Dialog.Title tabIndex={-1} ref={heading}>
+            {title}
           </Dialog.Title>
-          <Dialog.Description>
-            {item.name} ·{" "}
-            {review
-              ? "Saved revision"
-              : repo || "Choose one repository for this handover."}
+          <Dialog.Description className="repoTrail">
+            <Folder size={16} aria-hidden />
+            <span>{item.name}</span>
+            {(review || repo) && (
+              <>
+                <ChevronRight size={15} aria-hidden />
+                <strong>{review ? item.pin?.repo : repo}</strong>
+              </>
+            )}
           </Dialog.Description>
           {review && item.pin ? (
             <>
-              <strong>{item.pin.repo}</strong>
-              <p>
-                <GitBranch size={15} /> {item.pin.branch}
-              </p>
-              <code>{item.pin.sha}</code>
+              <div className="revisionInfo">
+                <strong>
+                  <GitBranch size={16} aria-hidden />
+                  {item.pin.branch}
+                </strong>
+                <code>{item.pin.sha}</code>
+              </div>
               <Inputs
                 automatic={automatic}
                 id={item.id}
@@ -238,18 +270,29 @@ export function Picker({
               )}
               {result.authorize && (
                 <>
-                  <p>
-                    Authorize KTPilot to list repositories shared with the
-                    GitHub App. You can limit access when installing it.
+                  <div className="githubIntro">
+                    <FolderGit2 size={32} aria-hidden />
+                    <div>
+                      <strong>Choose what to share</strong>
+                      <p>
+                        KTPilot can only list repositories you share with the
+                        GitHub App. Pick one to connect to this project.
+                      </p>
+                    </div>
+                  </div>
+                  <p className="repoPrivacy">
+                    <ShieldCheck size={18} aria-hidden />
+                    KTPilot can read your code but can’t change it.
                   </p>
-                  <a className="newDraft" href={start}>
-                    Connect GitHub
+                  <a className="newDraft githubStart" href={start}>
+                    Connect GitHub <ArrowRight size={19} aria-hidden />
                   </a>
                 </>
               )}
               {matches && (
                 <>
                   <form
+                    className="repoSearch"
                     onSubmit={(e) => {
                       e.preventDefault();
                       if (publicLookup) void lookup();
@@ -271,7 +314,7 @@ export function Picker({
                     </label>
                     {publicLookup && (
                       <button className="newDraft" disabled={!search.trim()}>
-                        Find repository
+                        Find repository <ArrowRight size={17} aria-hidden />
                       </button>
                     )}
                   </form>
@@ -282,14 +325,18 @@ export function Picker({
                     </p>
                   )}
                   {failure && <p role="alert">{failure}</p>}
-                  {!live && !!matches.length && <p>Offline samples</p>}
+                  {!live && !!matches.length && (
+                    <h3 className="repoSamples">Offline samples</h3>
+                  )}
                   <div className="repoChoices">
                     {matches.map((r) => (
                       <button key={r.full_name} onClick={() => load(r)}>
-                        {r.full_name}
+                        <BookMarked size={18} aria-hidden />
+                        <span>{r.full_name}</span>
                         <small>
                           {!live ? "Sample" : r.private ? "Private" : "Public"}
                         </small>
+                        <ChevronRight size={16} aria-hidden />
                       </button>
                     ))}
                   </div>
@@ -302,14 +349,18 @@ export function Picker({
                 </>
               )}
               {result.install && (
-                <p>
+                <div className="githubManage">
                   <a href={result.install} target="_blank" rel="noreferrer">
-                    Install or manage GitHub access ↗
+                    Install or manage GitHub access{" "}
+                    <ArrowUpRight size={16} aria-hidden />
                   </a>
-                </p>
+                </div>
               )}
               {!publicLookup && matches && (
-                <button onClick={() => load()}>Refresh repositories</button>
+                <button className="repoRefresh" onClick={() => load()}>
+                  <RefreshCw size={16} aria-hidden />
+                  Refresh repositories
+                </button>
               )}
               {result.branches && (
                 <>
@@ -329,8 +380,13 @@ export function Picker({
                           ))}
                         </select>
                       </label>
-                      <p>Commit to use for analysis</p>
-                      <code>{current.sha}</code>
+                      <div className="revisionInfo">
+                        <strong>
+                          <GitCommitHorizontal size={17} aria-hidden />
+                          Pinned commit
+                        </strong>
+                        <code>{current.sha}</code>
+                      </div>
                       {live && (
                         <>
                           <p>
@@ -340,7 +396,7 @@ export function Picker({
                             connection alone to select files first.
                           </p>
                           {privateRepo && (
-                            <label>
+                            <label className="repoConsent">
                               <input
                                 type="checkbox"
                                 checked={consent}
@@ -355,11 +411,11 @@ export function Picker({
                   ) : (
                     <p>This repository has no branches.</p>
                   )}
-                  <div className="wizardButtons">
+                  <div className="wizardButtons repoActions">
                     <button onClick={() => load()}>Back</button>
                     {current && live && (
                       <button
-                        className="newDraft"
+                        className="analyzeNow"
                         disabled={privateRepo && !consent}
                         onClick={() =>
                           load(

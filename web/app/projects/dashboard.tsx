@@ -13,6 +13,7 @@ import {
   BookOpen,
   MessagesSquare,
   Pencil,
+  Trash2,
   Folder,
   GitBranch,
   Network,
@@ -23,7 +24,8 @@ import {
 } from "lucide-react";
 import { Brand, SkipLink } from "../brand";
 import { draft, fields, type Draft } from "./data";
-import { persist } from "./action";
+import { persist, removeProject } from "./action";
+import { clearProjectInputs } from "./inputs";
 import { Picker } from "./picker";
 
 import type { Summary } from "./interview/model";
@@ -112,6 +114,28 @@ export default function Dashboard({
           (record.pin ? "" : " GitHub connection is pending."),
       );
       setActive(undefined);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove(item: Draft) {
+    setBusy(true);
+    try {
+      const next = (owner ? items : readPreview()).filter(
+        (d) => d.id !== item.id,
+      );
+      if (owner) await removeProject(owner, item.id);
+      else localStorage.setItem(previewKey, JSON.stringify(next));
+      setItems(next);
+      setQuery("");
+      setActive(undefined);
+      setMessage(item.name + " deleted.");
+      void clearProjectInputs(!!owner, item.id).catch(() =>
+        setMessage(
+          item.name +
+            " deleted. Could not clear saved inputs from this browser.",
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -415,7 +439,13 @@ export default function Dashboard({
             }}
           >
             {active !== undefined && (
-              <Wizard item={active} busy={busy} save={save} preview={!owner} />
+              <Wizard
+                item={active}
+                busy={busy}
+                save={save}
+                remove={remove}
+                preview={!owner}
+              />
             )}
           </Dialog.Content>
         </Dialog.Portal>
@@ -426,16 +456,19 @@ export default function Dashboard({
 
 function Wizard({
   item,
+  remove,
   busy,
   save,
   preview,
 }: {
   item: Draft | null;
+  remove: (item: Draft) => Promise<void>;
   busy: boolean;
   save: (data: Omit<Draft, "id">) => Promise<void>;
   preview: boolean;
 }) {
   const [review, setReview] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState({
     name: item?.name ?? "",
@@ -458,6 +491,50 @@ function Wizard({
       title.current?.closest("[role=dialog]")?.scrollTo(0, 0);
     });
   }
+  if (deleting && item)
+    return (
+      <div className="deleteConfirm">
+        <Trash2 aria-hidden size={26} />
+        <Dialog.Title>Delete project?</Dialog.Title>
+        <Dialog.Description>
+          <strong>{item.name}</strong> will be removed from{" "}
+          {preview ? "this browser" : "your projects"}. This can’t be undone.
+        </Dialog.Description>
+        <p>
+          {!preview &&
+            "Shared links will stop working. Review records are retained. "}
+          Your GitHub repository won’t change.
+        </p>
+        {error && <p role="alert">{error}</p>}
+        <div className="wizardButtons">
+          <button
+            autoFocus
+            disabled={busy}
+            onClick={() => {
+              setError("");
+              setDeleting(false);
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            className="confirmDelete"
+            disabled={busy}
+            onClick={async () => {
+              try {
+                await remove(item);
+              } catch {
+                setError(
+                  "Could not delete this project. Check your session and try again.",
+                );
+              }
+            }}
+          >
+            {busy ? "Deleting…" : "Delete project"}
+          </button>
+        </div>
+      </div>
+    );
   return (
     <form
       onSubmit={async (e) => {
@@ -537,6 +614,18 @@ function Wizard({
         {review ? (
           <button type="button" disabled={busy} onClick={() => step(false)}>
             Back
+          </button>
+        ) : item ? (
+          <button
+            className="deleteProject"
+            type="button"
+            onClick={() => {
+              setError("");
+              setDeleting(true);
+            }}
+          >
+            <Trash2 size={16} aria-hidden />
+            Delete project
           </button>
         ) : (
           <Dialog.Close type="button">Cancel</Dialog.Close>

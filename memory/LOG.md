@@ -212,3 +212,7 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Project access screen](../evidence/2027-01-01-project-access.md) passed 62 unit and 11 browser checks plus build locally.
 
 1 Jan 2027 · [Projects dashboard](../evidence/2027-01-01-project-dashboard.md). Applied the supplied Taste and Apple Design guides to the empty state, project rows and creation dialog. Added keyboard-accessible search and checked desktop and narrow mobile layouts with fictional data.
+
+1 Jan 2027 · [Connection flow and owner deletion](../evidence/2027-01-01-repository.md) exercised locally with mocked GitHub, SQLite and disposable PostgreSQL.
+
+1 Jan 2027 · [Repository release](../evidence/2027-01-01-repository.md#release). Verified the scoped production draft grant without touching project records.

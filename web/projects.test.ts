@@ -51,3 +51,36 @@ test("draft persistence validates each session, isolates accounts and never gran
     rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test("delete project checks ownership and revokes the pinned map grant", async () => {
+  const temp = mkdtempSync(join(tmpdir(), "ktpilot-delete-"));
+  try {
+    vi.stubEnv("KTPILOT_DRAFT_DB", join(temp, "drafts.sqlite"));
+    const { saveDraft, attachVerifiedPin, loadProjects, deleteDraft } =
+      await import("./app/projects/store");
+    const { grant, resolveGrant } = await import("./app/projects/map/grant");
+    auth.mockResolvedValue({ userId: "alice" });
+    const { id } = await saveDraft("alice", {
+      name: "Orders",
+      description: "Checkout",
+    });
+    const pin = { repo: "example/orders", branch: "main", sha: "a".repeat(40) };
+    await attachVerifiedPin("alice", id, pin);
+    const token = await grant("alice", id, pin, false);
+    expect(await resolveGrant(token!)).toBe("alice");
+    auth.mockResolvedValue({ userId: "bob" });
+    await expect(deleteDraft("alice", id)).rejects.toThrow();
+    await expect(deleteDraft("bob", id)).rejects.toThrow();
+    auth.mockResolvedValue({ userId: null });
+    await expect(deleteDraft("alice", id)).rejects.toThrow();
+    auth.mockResolvedValue({ userId: "alice" });
+    expect((await loadProjects()).drafts).toHaveLength(1);
+    await deleteDraft("alice", id);
+    expect((await loadProjects()).drafts).toEqual([]);
+    expect(await resolveGrant(token!)).toBeNull();
+    await expect(deleteDraft("alice", id)).rejects.toThrow();
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(temp, { recursive: true, force: true });
+  }
+});

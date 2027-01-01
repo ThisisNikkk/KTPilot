@@ -939,3 +939,233 @@
     gap: 10px;
   }
 }
+
+/* Repository connection */
+.repoPicker {
+  width: min(560px, 94vw);
+  padding-inline: clamp(18px, 4vw, 34px);
+}
+.repoPicker h2 {
+  line-height: 1.12;
+}
+.repoPicker svg,
+.deleteProject svg {
+  flex: none;
+}
+.repoPicker .repoTrail,
+.repoPrivacy,
+.revisionInfo strong,
+.repoRefresh,
+.deleteProject {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.repoPicker .repoTrail {
+  flex-wrap: wrap;
+  color: #555;
+  margin: 12px 0 24px;
+  font-size: 0.94rem;
+}
+.repoTrail strong {
+  color: #171717;
+  font-weight: 550;
+}
+.githubIntro {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  border-radius: 10px;
+  padding: 24px;
+  background:
+    radial-gradient(circle, #ffffff12 1px, transparent 1px) 0 0/17px 17px,
+    #121212;
+  color: white;
+}
+.githubIntro svg {
+  color: #ff792d;
+}
+.githubIntro strong {
+  font-size: 1.23rem;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.githubIntro p {
+  color: #ddd;
+  margin: 6px 0 0;
+  line-height: 1.55;
+}
+.repoPicker .repoPrivacy {
+  margin: 20px 0;
+  color: #494949;
+}
+.repoPrivacy svg {
+  color: #b13c00;
+}
+.repoPicker .githubStart,
+.githubManage a,
+.repoSearch .newDraft {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  justify-content: center;
+}
+.repoPicker .githubStart {
+  justify-content: space-between;
+  min-height: 52px;
+}
+.githubManage a,
+.repoRefresh {
+  font-size: 0.94rem;
+  color: #444;
+  margin: 8px auto 0;
+}
+.githubManage a:hover,
+.repoRefresh:hover {
+  color: #a33800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.repoSearch input,
+.repoPicker select {
+  border-radius: 6px;
+  border-color: #bbb;
+  padding: 12px;
+  margin-top: 7px;
+}
+.repoSearch button {
+  width: 100%;
+}
+.repoPicker button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+.repoSamples {
+  margin: 24px 0 8px;
+  font-size: 1rem;
+  font-weight: 550;
+}
+.repoChoices:not(:empty) {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin: 10px 0 0;
+}
+.repoChoices button {
+  padding: 15px;
+  gap: 10px;
+}
+.repoChoices button:first-child {
+  border: 0;
+}
+.repoChoices button:focus-visible {
+  outline-offset: -3px;
+}
+.repoChoices button span {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.repoChoices button svg:first-child {
+  color: #ad3b00;
+}
+.revisionInfo {
+  background: #f6f6f6;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+.revisionInfo strong {
+  font-size: 0.95rem;
+  font-weight: 550;
+}
+.revisionInfo code {
+  background: none;
+  margin: 6px 0 0;
+  padding: 0;
+  color: #555;
+  word-break: break-all;
+}
+.repoPicker .repoConsent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.repoPicker .repoConsent input {
+  margin: 0;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: #aa3b00;
+}
+.repoPicker .wizardButtons {
+  position: static;
+  flex-wrap: wrap;
+  font-size: 0.94rem;
+}
+.repoActions button:first-child {
+  margin-right: auto;
+}
+.analyzeNow {
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 10px 13px;
+}
+.analyzeNow:hover:not(:disabled) {
+  background: #f3f3f3;
+}
+.deleteProject,
+.deleteConfirm > svg {
+  color: #ad241d;
+}
+.deleteProject {
+  font-size: 0.94rem;
+}
+.deleteProject:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.deleteConfirm {
+  overflow-wrap: anywhere;
+  padding-top: 12px;
+}
+.deleteConfirm h2 {
+  margin: 12px 0;
+}
+.confirmDelete {
+  background: #b5231a;
+  color: white;
+  font-weight: 550;
+  padding: 12px 18px;
+  border-radius: 6px;
+}
+.confirmDelete:hover {
+  background: #931910;
+}
+@media (max-width: 520px) {
+  .githubIntro {
+    padding: 18px;
+    gap: 12px;
+    flex-direction: column;
+  }
+  .repoPicker .repoTrail {
+    margin-bottom: 18px;
+  }
+  .repoChoices button {
+    padding: 13px 10px;
+    gap: 6px;
+    font-size: 0.94rem;
+  }
+  .repoActions:has(.analyzeNow),
+  .wizardButtons:has(.deleteProject) {
+    flex-direction: column;
+    align-items: stretch;
+    position: static;
+  }
+  .repoActions:has(.analyzeNow) button:first-child {
+    margin: 0;
+  }
+  .wizardButtons:has(.deleteProject) button {
+    justify-content: center;
+  }
+}

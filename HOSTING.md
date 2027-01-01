@@ -6,7 +6,7 @@ Use fictional data. The demo uses development Clerk accounts and the shared Groq
 
 ## Database
 
-For a **new database only**, run [hosted.sql](web/hosted.sql) once inside a transaction as the operator. The existing KTPilot database already has this schema. Leave kt_web outside the Data API exposed schemas. Use a separate unprivileged login inheriting kt_web_runtime. The application checks Clerk identities and project scope server-side. The runtime has no update or delete permission on approvals and publications. Never use the database owner URL in Vercel.
+For a **new database only**, run [hosted.sql](web/hosted.sql) once inside a transaction as the operator. For an existing database, apply [the draft deletion grant](web/delete-draft.sql) as the operator before deploying project deletion. Only the drafts table gains DELETE permission. Removing the draft breaks the joins used for shared access. Map snapshots, revision checks, interview and review history remain stored. Leave kt_web outside the Data API exposed schemas. Use a separate unprivileged login inheriting kt_web_runtime. The application checks Clerk identities and project scope server-side. The runtime has no update or delete permission on approvals and publications. Never use the database owner URL in Vercel.
 
 Use the [Supabase transaction pooler](https://supabase.com/docs/guides/database/connecting-to-postgres) with TLS, the project CA and prepared statements disabled. Set these production variables in the KTPilot project only.
 

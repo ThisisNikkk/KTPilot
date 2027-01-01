@@ -18,3 +18,4 @@ grant select,insert,update on drafts,revision_checks,interviews to kt_web_runtim
 grant select,insert,update,delete on github_grants,groq_starts,kt_reviews to kt_web_runtime;
 grant select,insert on kt_publications,kt_approvals to kt_web_runtime;
 grant usage on all sequences in schema kt_web to kt_web_runtime;
+grant delete on kt_web.drafts to kt_web_runtime;

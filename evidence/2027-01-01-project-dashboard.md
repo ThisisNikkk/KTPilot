@@ -13,3 +13,5 @@ In the isolated no-key web copy, npm run e2e -- projects.spec.ts github.spec.ts 
 ## Release checks
 
 Previous reply reported the local dashboard. Builder authorized main and Vercel production. Same model and tools plus Vercel CLI. Reviewed staged changes and verified the remote base and target. Clean staged web archive on Node 26 passed npm ci, 62 unit tests, build and 67 Playwright tests. Project venv passed pip check, Ruff, mypy, 96 pytest tests with 13 subtests, 10 unittest tests, CLI exit checks 1 and 0 and both disposable PostgreSQL suites. Remote verification follows the push.
+
+Verified 50b2200 on origin/main and production https://ktpilot.vercel.app. All three [GitHub Actions jobs](https://github.com/ThisisNikkk/KTPilot/actions/runs/53125064074) passed. Signed-out Chrome checked the live two-field preview form, sign-in prompt for a fictional direct map link and denial page return link. Walkthrough and sign-in returned 200. No live login. Response summary — pushed and deployed the projects release.

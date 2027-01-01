@@ -33,3 +33,14 @@ test("Postgres preserves reservations, drafts and session grants across workers"
   await other.clearGrant("session");
   expect(await grants.readGrant("session")).toBeUndefined();
 });
+
+test("delete project with the hosted runtime role", async () => {
+  const { saveDraft, deleteDraft, loadProjects } =
+    await import("./app/projects/store");
+  const { id } = await saveDraft("worker", {
+    name: "Shipping",
+    description: "Fees",
+  });
+  await deleteDraft("worker", id);
+  expect((await loadProjects()).drafts.some((d) => d.id === id)).toBe(false);
+});
