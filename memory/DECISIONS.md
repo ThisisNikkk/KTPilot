@@ -215,3 +215,5 @@ The builder chose this wording for the product definition. Use it across product
 1 Jan 2027 · Public navigation supplies Next Link to Brand. Standalone workspaces keep a native anchor and avoid importing the router.
 
 1 Jan 2027 · [Account navigation](../evidence/2027-01-01-account.md) uses a direct home link outside Clerk so direct visits and form switches always have an exit. Keep workspace styling and onboarding redirects intact.
+
+1 Jan 2027 · [Guided onboarding](../evidence/2027-01-01-onboarding.md) replaces the role picker. Keep the tour in page memory, leave role selection to project creation and preserve existing project redirects.

@@ -1,8 +1,8 @@
 import { EntryShell } from "../entry-shell";
-import { Choices } from "./choices";
+import { Tour } from "./tour";
 import { redirect } from "next/navigation";
 import { loadProjects } from "../projects/store";
-export const metadata = { title: "Choose a handover · KTPilot" };
+export const metadata = { title: "Get started · KTPilot" };
 export default async function Onboarding({
   searchParams,
 }: {
@@ -23,9 +23,9 @@ export default async function Onboarding({
           Welcome to <span>KTPilot.</span>
         </>
       }
-      detail="Every handover has two sides. Choose where to start today. You can switch views in the workspace."
+      detail="Keep the reasoning behind your code close to the files it explains."
     >
-      <Choices />
+      <Tour />
     </EntryShell>
   );
 }

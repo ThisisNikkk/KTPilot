@@ -33,7 +33,7 @@ Reserve cinematic movement for lost connections and their return. A press respon
 | Phase | Scope |
 | --- | --- |
 | 1 | Public story at /, Product and How it works anchors, Demo at /demo, Security at /security and shared brand elements. Both demos use versioned fictional data without accounts, keys or live AI. Reuse the existing Orders and Reports explorer for self-paced investigation. Sign in and Get started use the existing combined Clerk entry at /workspace. |
-| 2 | Dedicated /sign-in and /sign-up journeys and intent-based onboarding. Offer Transfer knowledge, Receive knowledge and Explore a sample. Account creation never confers membership. |
+| 2 | Dedicated /sign-in and /sign-up journeys and a guided introduction to KTPilot. Account creation never confers membership. |
 | 3 | Unify workspace navigation, typography, colours, knowledge explorer, feature maps and evidence panels. Preserve access checks and source fidelity. |
 | 4 | Cross-browser, responsive, accessibility and motion refinements. Recheck the complete journey and existing behaviour. |
 
@@ -41,7 +41,11 @@ Use [test-first development](TESTING.md) throughout. Cover keyboard, narrow layo
 
 ## Phase 2 refinement · 24 December 2026
 
-The dedicated account routes now supersede the initial combined homepage link. Use a dark paper-plane illustration opposite a light form. Both account routes lead to /onboarding. Its three choices are public to preview. Transfer opens recorded questions and Receive opens approved notes. Each offers a fictional alternative. Explore a sample opens the map. Direct private links retain embedded registration. The selected direction changes the opening view only.
+The dedicated account routes supersede the initial combined homepage link. Use a dark paper-plane illustration opposite a light form. Both account routes lead to /onboarding. Direct private links retain embedded registration.
+
+## Guided onboarding · 1 January 2027
+
+Start with one action, **Get started**. Show how developers map a feature, capture a decision and share approved context with a coding agent. Keep the current step visible and let people go back. Finish with **Go to my projects**. A new account starts without any sample drafts. People with projects or drafts go directly to the dashboard unless they explicitly revisit the tour.
 
 ## Phase 3 workspace
 

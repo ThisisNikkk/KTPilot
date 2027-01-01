@@ -42,7 +42,9 @@ In Published knowledge, choose **Start Reverse KT** to rehearse three situations
 
 ## Sign in to a private workspace
 
-[Sign in](http://localhost:3000/sign-in) or [create an account](http://localhost:3000/sign-up) to reach [onboarding](http://localhost:3000/onboarding). You can also preview the choices without an account. **Transfer knowledge** opens recorded questions for review. **Receive knowledge** opens approved notes. Use **Try with sample data** for either direction or **Explore a sample project** to start on the feature map. The web views are read-only. Registration alone grants no private access.
+[Sign in](http://localhost:3000/sign-in) or [create an account](http://localhost:3000/sign-up). New users can select **Get started** in the [tour](http://localhost:3000/onboarding) and use **Next** to learn about feature maps, reviewed decisions and coding agents. **Go to my projects** opens [Your projects](http://localhost:3000/projects). The tour creates no drafts and grants no access. Users with projects or drafts go straight to the dashboard.
+
+You can preview the tour without signing in. To explore fictional data, open the [feature map](http://localhost:3000/demo), [questions](http://localhost:3000/demo?intent=transfer) or [approved notes](http://localhost:3000/demo?intent=receive).
 
 Open [the private explorer](http://localhost:3000/workspace) after [setting up Clerk and FastAPI](BACKEND.md#private-web-explorer). A Clerk session identifies the user. A server-side access list selects the projects they can read. The inspector and Handover tab display approved Supabase notes, with original quotes, reviewers and outstanding questions. The graph and recorded analysis questions still use the pinned example code. The homepage and /demo remain public.
 

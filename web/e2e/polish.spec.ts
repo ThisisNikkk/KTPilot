@@ -25,7 +25,7 @@ test("mobile navigation and reading controls have generous touch targets", async
       ".tools button,.tools a,.zoom button,.switch button,.meta button",
     ],
     ["/demo?intent=transfer", ".readingIndex a,.question a,.question button"],
-    ["/onboarding", ".choices p a"],
+    ["/onboarding", ".tourActions button"],
   ]) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);

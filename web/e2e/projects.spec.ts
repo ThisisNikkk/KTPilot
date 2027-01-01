@@ -4,9 +4,15 @@ test("create, review and resume a preview project without connecting a repositor
   page,
 }) => {
   await page.goto("/onboarding");
-  await page
-    .getByRole("link", { name: "Your projects" })
-    .click({ timeout: 4500 });
+  await page.getByRole("button", { name: "Get started" }).focus();
+  for (const label of ["Get started", "Next", "Next"]) {
+    await expect(page.getByRole("button", { name: label })).toBeFocused();
+    await page.keyboard.press("Enter");
+  }
+  await expect(
+    page.getByRole("link", { name: "Go to my projects" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(
     page.getByRole("heading", { name: "Your projects" }),
   ).toBeVisible();

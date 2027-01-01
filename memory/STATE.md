@@ -181,3 +181,7 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · Public site live at https://ktpilot.vercel.app from 6d63f14. Follow-up changes only browser test timing and release notes.
 
 1 Jan 2027 · [Account redesign](../evidence/2027-01-01-account.md) verified locally on desktop and phone. Sign-in and sign-up include Back to home. Deployment pending.
+
+1 Jan 2027 · Account redesign fb9479b live on https://ktpilot.vercel.app with both signed-out forms and home links verified. [Release checks](../evidence/2027-01-01-account.md#release-checks) passed.
+
+1 Jan 2027 · [Guided onboarding](../evidence/2027-01-01-onboarding.md) verified locally. A single Get started action leads to three steps and then My Projects. Production still has the previous onboarding.

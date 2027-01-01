@@ -190,3 +190,9 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Account pages](../evidence/2027-01-01-account.md) passed 60 frontend unit tests, 63 browser tests and the production build. Checked both signed-out Clerk forms locally without submission.
 
 1 Jan 2027 · Builder authorized main and production for the account redesign. [Local release checks](../evidence/2027-01-01-account.md#release-checks) passed.
+
+1 Jan 2027 · [Account release](../evidence/2027-01-01-account.md#release-checks) fb9479b verified on main and Vercel. All three CI jobs passed.
+
+1 Jan 2027 · [Tour and keyboard checks](../evidence/2027-01-01-onboarding.md) passed locally with 13 targeted browser tests, 60 unit tests and a production build.
+
+1 Jan 2027 · Builder approved the local tour and authorized main and Vercel. [Release checks](../evidence/2027-01-01-onboarding.md#release-verification) passed including all 64 browser tests.

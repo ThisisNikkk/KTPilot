@@ -1,5 +1,41 @@
 import { expect, test } from "@playwright/test";
 
+test("guided onboarding reaches projects without choosing a role or creating a draft", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/onboarding");
+  const start = page.getByRole("button", { name: "Get started" });
+  await expect(start).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await start.focus();
+  await page.keyboard.press("Enter");
+  const next = page.getByRole("button", { name: "Next" });
+  await expect(
+    page.getByRole("heading", { name: "Map a feature" }),
+  ).toBeVisible();
+  await next.click();
+  await expect(
+    page.getByRole("heading", { name: "Capture a decision" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByText("Step 1 of 3")).toBeVisible();
+  await next.click();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Give your agent context" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+  await page.getByRole("link", { name: "Go to my projects" }).click();
+  await expect(page).toHaveURL("/projects");
+  await expect(page.getByText(/No drafts yet/)).toBeVisible();
+  await expect(page.locator(".draftCard")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "New project" })).toBeEnabled();
+});
+
 test("account pages offer a keyboard route home on desktop and phone", async ({
   page,
 }) => {
@@ -39,43 +75,29 @@ test("account routes keep a no-key path into onboarding", async ({ page }) => {
   ).toHaveCount(0);
   await page.goto("/onboarding");
   await expect(page).toHaveURL(/\/onboarding$/);
-  await page.getByRole("radio", { name: /Explore a sample/ }).check();
-  await page.getByRole("link", { name: "Open sample project" }).click();
+  await expect(page.getByRole("button", { name: "Get started" })).toBeVisible();
+  await page.goto("/sign-in");
+  await page.getByRole("link", { name: "Explore sample project" }).click();
   await expect(
     page.getByRole("heading", { name: "Checkout flow" }),
   ).toBeVisible();
 });
 
-test("choose either handover direction by keyboard on a narrow screen", async ({
+test("both handover directions remain available through direct sample links on phones", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/onboarding");
-  const transfer = page.getByRole("radio", { name: /Transfer knowledge/ });
-  await transfer.focus();
-  await page.keyboard.press("Space");
-  await expect(
-    page.getByRole("link", { name: "Review questions" }),
-  ).toHaveAttribute("href", "/workspace?intent=transfer");
-  await page.keyboard.press("ArrowDown");
-  await expect(
-    page.getByRole("radio", { name: /Receive knowledge/ }),
-  ).toBeChecked();
-  await expect(
-    page.getByRole("link", { name: "Read handover" }),
-  ).toHaveAttribute("href", "/workspace?intent=receive");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    360,
-  );
-  await page.getByRole("link", { name: "Try with sample data" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Handover", exact: true }),
-  ).toBeVisible();
-  await page.goto("/onboarding");
-  await transfer.check();
-  await page.getByRole("link", { name: "Try with sample data" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Questions", exact: true }),
-  ).toBeVisible();
+  for (const [intent, title] of [
+    ["receive", "Handover"],
+    ["transfer", "Questions"],
+  ]) {
+    await page.goto("/demo?intent=" + intent);
+    await expect(
+      page.getByRole("heading", { name: title, exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(360);
+  }
 });

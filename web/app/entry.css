@@ -60,119 +60,118 @@
   min-width: 0;
   padding: 36px clamp(18px, 4vw, 70px);
 }
-.choices {
+.introTour {
   width: min(100%, 510px);
+  --route-size: 64px;
 }
-.choices legend {
-  font-size: clamp(1.8rem, 2.7vw, 3.1rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.045em;
-  margin-bottom: 32px;
+.tourRoute {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: clamp(32px, 6vh, 64px);
+  position: relative;
 }
-.choices fieldset {
-  min-width: 0;
+.tourRoute::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--route-size) / 2);
+  inset-inline: 15%;
+  border-top: 2px dashed #ccc;
 }
-.choices label {
+.tourRoute > div {
+  position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 20px;
-  align-items: center;
-  border: 1px solid #d3d3d3;
-  padding: 22px;
-  cursor: pointer;
-  margin-bottom: 12px;
-  border-radius: 6px;
-  transition:
-    background 0.2s,
-    border-color 0.2s,
-    transform 0.3s var(--ease);
+  justify-items: center;
+  gap: 10px;
+  min-width: 24%;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #555;
 }
-.choices label:hover {
-  border-color: #999;
-}
-.choices span {
-  color: #575757;
-  font-size: 0.98rem;
-  line-height: 1.4;
-}
-.choices strong {
-  display: block;
-  color: #111;
-  font-weight: 550;
-  font-size: 1.2rem;
-  letter-spacing: -0.025em;
-  margin-bottom: 3px;
-}
-.choices label:has(:checked) {
-  background: #fff5ef;
-  border-color: #ff5c00;
-  box-shadow: inset 0 0 0 0.5px #ff5c00;
-}
-.choices label:has(:checked) svg {
-  color: #c43f00;
-}
-.choices input {
-  cursor: pointer;
-  appearance: none;
+.tourRoute svg {
+  width: var(--route-size);
+  height: var(--route-size);
+  padding: calc(var(--route-size) * 0.27);
+  border: 1px solid #d5d5d5;
+  background: #fafafa;
   border-radius: 50%;
-  border: 1.5px solid #999;
-  width: 19px;
-  height: 19px;
-  background: white;
 }
-.choices input:checked {
-  border-color: #d54800;
-  background: #ff5c00;
-  box-shadow: inset 0 0 0 3px white;
+.tourRoute [data-reached="true"] svg {
+  background: #101010;
+  color: white;
+  border-color: #101010;
+}
+.tourRoute [data-active="true"] svg {
+  background: var(--signal);
+  color: #101010;
+  border-color: var(--signal);
+}
+.tourCopy small {
+  color: var(--accent);
+  font-weight: 550;
+  font-size: 0.95rem;
+}
+.tourCopy h2 {
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  margin-block: 12px 18px;
+  text-wrap: balance;
+}
+.tourCopy p {
+  color: #555;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  min-height: 6em;
+}
+.tourActions {
+  display: flex;
+  gap: 16px;
+  margin-top: 28px;
+}
+.tourActions > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  font-weight: 550;
+  border-radius: 5px;
+  padding: 12px;
+  touch-action: manipulation;
+}
+.tourActions button:hover {
+  background: #eee;
+}
+.tourActions .go {
+  flex: 1;
+  justify-content: space-between;
+  padding-inline: 20px;
+  background: var(--signal);
+}
+.tourActions .go:hover {
+  background: #ff7933;
+}
+.tourActions > :active {
+  scale: 0.98;
+  transition-duration: 0s;
 }
 .entryShell :focus-visible {
   outline-color: #c43f00;
 }
-.choices .go {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: #ff5c00;
-  border-radius: 5px;
-  margin-top: 18px;
-  padding: 15px 20px;
-  font-weight: 550;
-  transition:
-    background 0.18s,
-    transform 0.32s var(--ease);
-}
-.choices .go:hover {
-  background: #ff7933;
-}
-.choices .go svg {
-  transition: transform 0.32s var(--ease);
-}
-.choices .go:hover svg {
-  transform: translateX(4px);
-}
-.choices label:active,
-.choices .go:active {
-  transform: scale(0.987);
-  transition-duration: 0s;
-}
-.choices p,
-.previewLink {
-  color: #595959;
-}
-.choices p {
-  font-size: 0.92rem;
-  margin-top: 18px;
-}
-.choices p a,
 .previewLink {
   color: #252525;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.choices p a {
-  white-space: nowrap;
+@media (prefers-reduced-motion: no-preference) {
+  .tourCopy {
+    animation: tourAppear 0.24s var(--ease);
+  }
+  @keyframes tourAppear {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
 }
 .entryBody .cl-rootBox,
 .entryBody .cl-cardBox {
@@ -233,21 +232,29 @@
   .entryBody {
     padding: 32px 18px;
   }
-  .choices legend {
+  .introTour {
+    --route-size: 50px;
+  }
+  .tourRoute {
     margin-bottom: 22px;
   }
-  .choices label {
-    padding: 16px 13px;
-    gap: 13px;
+  .tourActions {
+    gap: 8px;
+    margin-top: 20px;
   }
-  .choices strong {
-    font-size: 1.06rem;
+  .tourActions > *,
+  .tourActions .go {
+    padding-inline: 10px;
   }
-  .choices span {
-    font-size: 0.9rem;
+  .entryShell:has(.introTour) .flight {
+    gap: 12px;
+    padding-block: 12px 20px;
   }
-  .choices p {
-    min-height: 3em;
+  .entryShell:has(.introTour) .introCopy p {
+    display: none;
+  }
+  .entryBody:has(.introTour) {
+    padding-block: 24px;
   }
 }
 @media (max-width: 420px) {
@@ -260,26 +267,16 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .choices * {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-@media (forced-colors: active) {
-  .choices input {
-    appearance: auto;
+  .tourActions > * {
+    transition: none;
+    scale: none;
   }
 }
 @media (max-width: 800px), (pointer: coarse) {
-  .choices p a,
   .flightBrand,
   .previewLink {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-  .choices p a {
-    display: flex;
-    width: fit-content;
   }
 }
