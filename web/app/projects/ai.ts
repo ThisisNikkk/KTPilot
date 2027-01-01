@@ -2,6 +2,7 @@ import { reserveAnalysis } from "./store";
 import { z } from "zod";
 import { runGroq } from "./groq";
 import { sensitive } from "./analysis";
+import type { Graph } from "./map/model";
 const statement = z
   .string()
   .trim()
@@ -25,6 +26,7 @@ const output = z.object({
 export async function understand(
   files: { path: string; text: string }[],
   owner: string,
+  graph?: Graph,
 ) {
   const safe = files.filter(
     (f) =>
@@ -34,23 +36,74 @@ export async function understand(
       !sensitive.test(f.path),
   );
   if (!safe.length) throw Error("No safe files");
-  const quota = Math.floor(11500 / safe.length);
-  const sources = safe
-    .map(({ path, text }, index) => {
-      let budget = Math.min(4000, quota);
-      const lines: string[] = [];
-      for (const [i, line] of text.split(/\r?\n/).entries()) {
-        if (!line.trim()) continue;
-        const excerpt = i + 1 + "|" + line.slice(0, 300);
-        if (excerpt.length > budget) continue;
-        lines.push(excerpt);
-        budget -= excerpt.length + 3;
-      }
-      return { source: index + 1, path, lines };
-    })
-    .filter((s) => s.lines.length);
-  while (sources.length && Buffer.byteLength(JSON.stringify(sources)) > 16000)
-    sources.pop();
+  // Take the strongest line from each file before spending budget on context.
+  // Preserve original line numbers and exact prefixes for citation validation.
+  const candidates = safe.map(({ path, text }, index) => {
+    const node = graph?.nodes.find((n) => n.path === path);
+    const anchors = new Set(node?.operations.map((op) => op.line));
+    for (const edge of graph?.edges ?? [])
+      if (
+        edge.from === path &&
+        ["calls", "renders", "loads"].includes(edge.kind)
+      )
+        anchors.add(edge.line);
+    const buckets: string[][] = [[], [], [], [], []];
+    for (const [i, raw] of text.split(/\r?\n/).entries()) {
+      const line = raw.trim();
+      if (!line || /^[{}();,]+$/.test(line)) continue;
+      const rank = anchors.has(i + 1)
+        ? 0
+        : /^(import\b|\/\/|\*|\/\*|["']use (client|server))/.test(line)
+          ? 4
+          : node?.line === i + 1 ||
+              /^(export |async |def |class |function |# )/.test(line)
+            ? 1
+            : /\b(await|return|throw|catch|if|fetch|redirect)\b/.test(line)
+              ? 2
+              : 3;
+      if (buckets[rank].length < 120)
+        buckets[rank].push(i + 1 + "|" + raw.slice(0, 300));
+    }
+    return {
+      source: index + 1,
+      path,
+      queue: buckets.flat(),
+      lines: [] as string[],
+      remaining: 4000,
+    };
+  });
+  let chars = 11500,
+    bytes = 15998;
+  for (let round = 0; round < 120 && chars > 0 && bytes > 0; round++) {
+    for (const file of candidates) {
+      const line = file.queue[round];
+      if (!line || line.length > Math.min(chars, file.remaining)) continue;
+      const cost =
+        Buffer.byteLength(JSON.stringify(line)) +
+        1 +
+        (file.lines.length
+          ? 0
+          : Buffer.byteLength(
+              JSON.stringify({
+                source: file.source,
+                path: file.path,
+                lines: [],
+              }),
+            ));
+      if (cost > bytes) continue;
+      bytes -= cost;
+      chars -= line.length;
+      file.remaining -= line.length;
+      file.lines.push(line);
+    }
+  }
+  const sources = candidates
+    .filter((f) => f.lines.length)
+    .map(({ source, path, lines }) => ({
+      source,
+      path,
+      lines: lines.sort((a, b) => parseInt(a, 10) - parseInt(b, 10)),
+    }));
   const payload = JSON.stringify(sources);
   if (!sources.length || Buffer.byteLength(payload) > 16000)
     throw Error("Invalid payload");

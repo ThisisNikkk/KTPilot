@@ -428,3 +428,291 @@
     display: none;
   }
 }
+
+/* The diagram and its arrows share the same coordinate space. */
+.studio .graphFrame {
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  min-height: 100%;
+  width: max-content;
+  align-items: center;
+  justify-content: center;
+}
+.fileGraph {
+  position: relative;
+  flex: none;
+}
+.graphWires {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  fill: none;
+}
+.graphWires path {
+  stroke: #626262;
+  stroke-width: 1.5;
+}
+.graphWires path.lit {
+  stroke: #ff853e;
+  stroke-width: 2.25;
+}
+.studio .fileGraph .mapCard {
+  position: absolute;
+  margin: 0;
+  min-height: 0;
+  justify-content: flex-start;
+  background: #202020;
+  border: 1.5px solid #535353;
+  box-shadow: 0 5px 20px #0004;
+  border-radius: 12px;
+  gap: 12px;
+  padding: 14px;
+}
+.studio .fileGraph .mapCard[aria-pressed="true"] {
+  background: #ff650d;
+  border-color: #ff873d;
+  box-shadow:
+    0 0 0 5px #ff650d22,
+    0 8px 28px #0005;
+}
+.studio .fileGraph .mapCard:hover {
+  border-color: #ff8e4d;
+}
+.studio .fileGraph .mapCard b {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.studio .fileGraph .mapCard small {
+  font-size: 12px;
+}
+.studio .fileGraph .mapCard code {
+  font-size: 13px;
+}
+.studio .entireGraph .mapCard {
+  padding: 8px;
+  gap: 8px;
+}
+.studio .entireGraph .mapCard code {
+  display: none;
+}
+.studio .entireGraph .mapCard b {
+  font-size: 16px;
+}
+.studio .mapBottom small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px 16px;
+}
+.edgeKey {
+  color: #ddd;
+}
+.studio .mapList .mapCard {
+  width: 100%;
+  margin: 0;
+  justify-content: flex-start;
+}
+.studio .mapList {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 224px), 1fr));
+}
+.graphEmpty {
+  display: grid;
+  justify-items: center;
+  color: #ccc;
+  padding: 0 12px 18px;
+}
+.studio .graphEmpty button {
+  color: #ff9c60;
+}
+.mapLoading svg {
+  margin: 0 auto 10px;
+  max-width: 410px;
+}
+.mapLoading circle {
+  fill: #161616;
+  stroke: #ff8b4c;
+  stroke-width: 2;
+}
+.mapLoading .loaderCore {
+  stroke: #494949;
+}
+.mapLoading polygon {
+  stroke: none;
+}
+.repoMap .mapLoading h1 {
+  font-weight: 550;
+  font-size: clamp(28px, 3.2vw, 40px);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.mapLoading h1 span {
+  color: var(--orange);
+}
+.repoMap .mapLoading p {
+  font-size: 15px;
+}
+@media (max-width: 860px) {
+  .studio .mapBottom small {
+    display: none;
+  }
+  .studio .mapTitle > div:first-child {
+    max-width: 100%;
+  }
+  .studio .mapTitle > div:last-child {
+    display: flex;
+  }
+  .studio .mapTitle button {
+    min-height: 36px;
+    padding: 6px 14px;
+  }
+  .studio .mapTools {
+    padding-top: 0;
+  }
+  .studio .mapTitle small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mapLoading path {
+    stroke-dasharray: 80 24;
+    animation: wireTrace 2s linear infinite;
+  }
+  @keyframes wireTrace {
+    to {
+      stroke-dashoffset: -104;
+    }
+  }
+  .fileGraph .mapCard {
+    transition:
+      background 0.16s,
+      border-color 0.16s,
+      box-shadow 0.16s;
+  }
+  .fileGraph .mapCard:active {
+    scale: 0.975;
+  }
+}
+.studio .entireGraph .mapCard {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #1b1b1b;
+  border-color: #555;
+}
+.studio .entireGraph .mapCard svg {
+  background: none;
+  padding: 0;
+  width: 52%;
+  height: 52%;
+  color: #ccc;
+}
+.studio .entireGraph .mapCard.neighbor {
+  border-color: #ff8949;
+  background: #331f15;
+}
+.studio .entireGraph .neighbor svg {
+  color: #ff995c;
+}
+.studio .entireGraph .mapCard[aria-pressed="true"] svg {
+  color: #141414;
+}
+.studio .entireGraph .mapCard span {
+  position: absolute;
+  top: calc(100% + 4px);
+  display: none;
+  pointer-events: none;
+  background: #131313;
+  border: 1px solid #505050;
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.studio .entireGraph .mapCard span small {
+  display: none;
+}
+.studio .entireGraph .mapCard b {
+  font-size: 14px;
+  max-width: 120px;
+}
+.studio
+  .entireGraph
+  .mapCard:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  z-index: 2;
+}
+.studio
+  .entireGraph
+  .mapCard:is(:hover, :focus-visible, [aria-pressed="true"], .neighbor)
+  span {
+  display: block;
+  color: white;
+}
+.studio .entireGraph .mapCard[aria-pressed="true"] span {
+  color: #ff985d;
+}
+.studio .entireGraph .mapCard:is(:hover, :focus-visible) {
+  z-index: 3;
+}
+.studio .entireGraph .mapCard:is(:hover, :focus-visible) span {
+  background: #fff;
+  color: #111;
+}
+.entireGraph .graphWires path:not(.lit) {
+  opacity: 0.58;
+}
+.entireGraph .graphWires path.lit {
+  stroke-width: 3;
+}
+.entireGraph {
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  .studio .entireGraph .mapCard.neighbor:not(:focus-visible, :hover) span {
+    display: none;
+  }
+}
+.studio .studioIntro {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: #474747;
+  font-size: 14px;
+}
+.studioIntro span + span {
+  border-left: 1px solid #d0d0d0;
+  padding-left: 14px;
+}
+.mapDetails .mapEvidence h3 {
+  margin-top: 6px;
+}
+.mapEvidence strong {
+  font-size: 14px;
+  color: #963b00;
+}
+.mapEvidence p {
+  margin-block: 6px;
+}
+.studio .mapEvidence pre {
+  margin-bottom: 0;
+}
+.mapEvidence small {
+  display: block;
+  margin: 6px 0 20px;
+}
+.studio .mapDetails summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.studio .mapDetails summary:hover {
+  color: #983900;
+}
+@media (max-width: 420px) {
+  .studio .mapTabs button {
+    padding-inline: 8px;
+  }
+  .studio .mapDetails {
+    padding-right: 0;
+  }
+}

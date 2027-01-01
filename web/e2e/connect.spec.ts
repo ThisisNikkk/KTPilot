@@ -155,6 +155,14 @@ test("connect once, approve privately, reuse questions and recover from a public
     page.getByRole("button", { name: "Approve overview" }),
   ).toBeVisible();
   expect(calls).toBe(1);
+  await page
+    .getByRole("button", { name: "Reanalyze with AI" })
+    .click({ timeout: 2500 });
+  await expect(
+    page.getByRole("button", { name: "Run Groq once" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  expect(calls).toBe(1);
   await page.getByLabel("Project overview").fill("Dispatch after payment.");
   await page
     .getByRole("checkbox", { name: /private excerpts for questions/i })
@@ -162,6 +170,9 @@ test("connect once, approve privately, reuse questions and recover from a public
   await page.getByRole("button", { name: "Approve overview" }).click();
   await expect(page.getByText("When is dispatch blocked?")).toBeVisible();
   await expect(page.getByText("The hold rule is missing.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Reanalyze with AI" }),
+  ).toHaveCount(0);
   expect(calls).toBe(2);
   await expect(
     page.getByRole("button", { name: "Answer handover questions" }),

@@ -220,3 +220,5 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Connect and analyze](../evidence/2027-01-01-connect-progress.md) now shows progress through revision verification, file reads and overview. Tested consent, recovery, saved review reuse and keyboard focus.
 
 1 Jan 2027 · [Combined action release checks](../evidence/2027-01-01-connect-progress.md#release) passed in a clean archive.
+
+1 Jan 2027 · [Feature map and AI overview](../evidence/2027-01-01-map-graph.md) tested locally with fictional sources. Added directed navigation, a full network, loading feedback, pinned evidence and an opt-in rerun for unapproved AI drafts.

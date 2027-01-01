@@ -231,3 +231,5 @@ The builder chose this wording for the product definition. Use it across product
 1 Jan 2027 · [Repository and deletion](../evidence/2027-01-01-repository.md). Separate authorization, revision selection and analysis consent. Owner-confirmed deletion removes the draft and invalidates project links. Retain history and leave GitHub untouched.
 
 1 Jan 2027 · [One connection action](../evidence/2027-01-01-connect-progress.md) supersedes the separate save option. Offline and public previews analyze in the browser. Signed-in users retain private excerpt consent and approval before question generation.
+
+1 Jan 2027 · [Map and overview](../evidence/2027-01-01-map-graph.md). Count each directed file pair once and retain all supporting observations in Evidence. Use static analysis for links. Prioritize implementation lines across files within the existing Groq limits. Keep model inferences separate from static evidence and require fresh private consent for reanalysis.

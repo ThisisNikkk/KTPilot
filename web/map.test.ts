@@ -303,3 +303,31 @@ test("MCP capability is read only, expiring, project scoped and revocable", asyn
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("grouped app routes, root components and package imports have accurate map labels", async () => {
+  const { extract } = await import("./app/projects/map/extract");
+  const graph = extract([
+    {
+      path: "app/(root)/(home)/page.tsx",
+      text: 'import Room from "@/components/Room";\nimport React from "react";\nexport default function Home(){return <Room/>}',
+    },
+    {
+      path: "components/Room.tsx",
+      text: "export default function Room(){return null}",
+    },
+    { path: "react.ts", text: "export const fake=true" },
+    {
+      path: "app/(root)/meeting/[id]/page.tsx",
+      text: "export default function Join(){}",
+    },
+  ]);
+  expect(graph.nodes.map((n) => n.title)).toMatchObject([
+    "/",
+    "Room",
+    "fake",
+    "/meeting/[id]",
+  ]);
+  expect(graph.nodes[1].kind).toBe("Component");
+  expect(graph.nodes[0].external).toContain("react");
+  expect(graph.edges.map((e) => e.kind)).toEqual(["imports", "renders"]);
+});

@@ -605,9 +605,11 @@ export async function POST(request: Request) {
           )),
         );
       }
+      let analysisGraph;
       if (input.map === true || (input.ai === true && input.kt === undefined)) {
         const { extract } = await import("../map/extract");
         const graph = extract(files, cached, edges);
+        analysisGraph = graph;
         if (!(await snapshot(user.userId, input.id, saved, { graph })))
           return json({ error: "Revision changed." }, 409);
         if (input.map === true) return json({ mapped: graph.nodes.length });
@@ -617,7 +619,7 @@ export async function POST(request: Request) {
           const report =
             input.kt !== undefined
               ? await generateQuestions(files, user.userId, input.kt)
-              : await understand(files, user.userId);
+              : await understand(files, user.userId, analysisGraph);
           if (report === "invalid")
             return json(
               {

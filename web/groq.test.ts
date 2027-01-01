@@ -30,13 +30,11 @@ test("only Groq receives the analysis and quota failures do not retry", async ()
 });
 
 test("KT questions use only the shared Groq endpoint with strict question output", async () => {
-  const send = vi
-    .fn()
-    .mockResolvedValue(
-      Response.json({
-        choices: [{ message: { content: '{"questions":[]}' } }],
-      }),
-    );
+  const send = vi.fn().mockResolvedValue(
+    Response.json({
+      choices: [{ message: { content: '{"questions":[]}' } }],
+    }),
+  );
   vi.stubGlobal("fetch", send);
   vi.stubEnv("GROQ_API_KEY", "fixture");
   try {
@@ -50,6 +48,25 @@ test("KT questions use only the shared Groq endpoint with strict question output
       strict: true,
       schema: { required: ["questions"] },
     });
+  } finally {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
+test("overview prompt accepts sparse evidence and distinguishes imports from behavior", async () => {
+  const send = vi
+    .fn()
+    .mockResolvedValue(
+      Response.json({ choices: [{ message: { content: "{}" } }] }),
+    );
+  vi.stubGlobal("fetch", send);
+  vi.stubEnv("GROQ_API_KEY", "fixture");
+  try {
+    await runGroq("[]");
+    const prompt = JSON.parse(send.mock.calls[0][1].body).messages[0].content;
+    expect(prompt).toContain("An import alone");
+    expect(prompt).not.toContain("4 to 8");
   } finally {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();

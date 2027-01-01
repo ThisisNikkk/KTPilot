@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
+import { diagram, fileLinks, entry, networkLayout } from "./diagram";
 import {
   ArrowUpRight,
   Network,
@@ -31,7 +32,7 @@ import {
 } from "lucide-react";
 import "./compare.css";
 import { mapBrief } from "./brief";
-import { impact, delta, type Graph, type Unit } from "./model";
+import { impact, delta, labelUnit, type Graph, type Unit } from "./model";
 import type { Review, Question } from "../analysis";
 import type { Pin } from "../data";
 import { sourceLink, type Knowledge } from "../knowledge/model";
@@ -260,25 +261,36 @@ export default function Explorer({
         busy ? (
           <div className="mapLoading" role="status">
             <div>
+              <svg aria-hidden="true" viewBox="0 0 440 186">
+                <path d="M8 93H88C145 93 125 40 173 40H248C310 40 288 93 354 93H432 M88 93C145 93 125 146 173 146H248C310 146 288 93 354 93 M88 93H354" />
+                {[
+                  [88, 93],
+                  [173, 40],
+                  [248, 146],
+                  [354, 93],
+                ].map(([cx, cy]) => (
+                  <circle key={cx} cx={cx} cy={cy} r="7" />
+                ))}
+                <circle cx="220" cy="93" r="39" className="loaderCore" />
+                <polygon
+                  points="194,90 247,66 226,120 217,102"
+                  fill="#ff600d"
+                />
+                <polygon points="194,90 247,66 211,97" fill="#ffb47e" />
+                <polygon
+                  points="211,97 247,66 217,102 209,110"
+                  fill="#b43600"
+                />
+              </svg>
+              <h1>
+                Building your feature map<span>.</span>
+              </h1>
               <p>{busy}</p>
               {data && (
                 <code>
                   {data.pin.repo} · {data.pin.sha.slice(0, 8)}
                 </code>
               )}
-              <svg aria-hidden="true" viewBox="0 0 500 160">
-                <path d="M250 46V110 M80 110V78H420V110" />
-                {[250, 80, 250, 420].map((x, i) => (
-                  <rect
-                    key={i}
-                    x={x - 65}
-                    y={i ? 110 : 4}
-                    width="130"
-                    height="42"
-                    rx="6"
-                  />
-                ))}
-              </svg>
             </div>
           </div>
         ) : (
@@ -365,7 +377,7 @@ export default function Explorer({
 function Board({
   modern,
   data,
-  g,
+  g: raw,
   refresh,
   busy,
 }: {
@@ -376,30 +388,36 @@ function Board({
   busy: boolean;
 }) {
   const { pin, knowledge, review, interviews } = data;
+  const g = useMemo(() => ({ ...raw, nodes: raw.nodes.map(labelUnit) }), [raw]);
+  const links = useMemo(() => fileLinks(g), [g]);
   const requested = new URLSearchParams(location.search).get("file");
-  const [path, select] = useState(
-    (
-      g.nodes.find((n) => n.path === requested) ??
-      g.nodes.find((n) => n.title === "/") ??
-      g.nodes[0]
-    ).path,
-  );
+  const [selection, select] = useState(() => entry(g, requested).path);
+  const node = g.nodes.find((n) => n.path === selection) ?? entry(g, null);
+  const path = node.path;
   const [tab, open] = useState("Overview"),
     [list, show] = useState(false),
+    [network, setNetwork] = useState(false),
     [q, filter] = useState(""),
     [scale, zoom] = useState(0.8),
     [notice, notify] = useState("");
   const search = useRef<HTMLInputElement>(null),
     canvas = useRef<HTMLDivElement>(null);
-  const [columns, resize] = useState(1);
+  const [viewport, resize] = useState({ width: 900, height: 540 });
+  const columns = Math.max(1, Math.floor((viewport.width / scale - 32) / 220));
+  const overview = useMemo(
+    () => (network ? networkLayout(g.nodes, links, viewport) : null),
+    [network, g, links, viewport],
+  );
+  const layout =
+    overview ?? diagram(g.nodes, links, node, viewport.width < 740);
   useEffect(() => {
     const target = canvas.current!;
     const observer = new ResizeObserver(() =>
-      resize(Math.max(1, Math.floor((target.clientWidth / scale - 32) / 220))),
+      resize({ width: target.clientWidth, height: target.clientHeight }),
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [scale]);
+  }, []);
   useEffect(() => {
     if (!list && !q) {
       const el = canvas.current;
@@ -415,7 +433,7 @@ function Board({
         );
       }
     }
-  }, [columns, scale, list, q, path]);
+  }, [viewport, scale, list, q, path, network, g]);
   const drag = useRef<number[]>([]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
@@ -427,7 +445,6 @@ function Board({
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
   }, []);
-  const node = g.nodes.find((n) => n.path === path) ?? g.nodes[0];
   const upstream = impact(g, path),
     downstream = impact(g, path, true);
   const parents = g.nodes.filter((n) =>
@@ -451,17 +468,34 @@ function Board({
       .includes(q.toLowerCase()),
   );
   const priority = (n: Unit) => impact(g, n.path).length;
-  const ranked = [...g.nodes].sort((a, b) => priority(b) - priority(a));
+  const ranked =
+    tab === "KT priorities"
+      ? [...g.nodes].sort((a, b) => priority(b) - priority(a))
+      : [];
   function choose(n: Unit) {
     const url = new URL(location.href);
     url.searchParams.set("file", n.path);
     history.replaceState(history.state, "", url);
     select(n.path);
     notify("");
+    if (modern && (list || q)) {
+      zoom(0.8);
+      show(false);
+      setNetwork(false);
+      open("Overview");
+      requestAnimationFrame(() =>
+        canvas.current
+          ?.querySelector<HTMLButtonElement>(".mapCard[aria-pressed=true]")
+          ?.focus({ preventScroll: true }),
+      );
+    }
     filter("");
-    canvas.current?.scrollTo(0, 0);
+    if (!modern) canvas.current?.scrollTo(0, 0);
+    document.querySelector(".studio .mapDetails")?.scrollTo(0, 0);
   }
   function title(n: Unit) {
+    if (modern && n.kind === "Layout" && n.title === "RootLayout")
+      return n.path.split("/").at(-2)?.replace(/[()]/g, "") + " layout";
     return modern && n.title === "/" ? "Home page" : n.title;
   }
   function icon(n: Unit) {
@@ -479,8 +513,8 @@ function Board({
                 : FileCode2;
     return <Icon size={19} />;
   }
-  function card(n: Unit) {
-    const edge = g.edges
+  function card(n: Unit, position?: { x: number; y: number }) {
+    const edge = links
       .filter(
         (e) =>
           (e.from === path && e.to === n.path) ||
@@ -490,7 +524,17 @@ function Board({
     return (
       <button
         key={n.path}
-        className="mapCard"
+        className={"mapCard" + (edge ? " neighbor" : "")}
+        style={
+          position
+            ? {
+                left: position.x,
+                top: position.y,
+                width: layout.nodeWidth,
+                height: layout.nodeHeight,
+              }
+            : undefined
+        }
         title={n.path}
         aria-label={n.path}
         aria-pressed={n.path === path}
@@ -499,7 +543,21 @@ function Board({
         {modern ? icon(n) : <FileCode2 size={19} />}
         <span>
           <small>
-            {n.kind} {edge && " · " + edge.kind}
+            {n.kind}{" "}
+            {edge &&
+              !network &&
+              " · " +
+                (edge.to === path
+                  ? edge.kind
+                  : ((
+                      {
+                        renders: "rendered",
+                        calls: "called",
+                        imports: "imported",
+                        loads: "loaded",
+                        "re-exports": "re-exported",
+                      } as Record<string, string>
+                    )[edge.kind] ?? edge.kind))}
           </small>
           <b>{title(n)}</b>
           <code>
@@ -539,7 +597,7 @@ function Board({
           </svg>
           {items.slice(0, size).map((n, i) => (
             <div key={n.path} className="mapColumn">
-              {items.filter((_, j) => j % size === i).map(card)}
+              {items.filter((_, j) => j % size === i).map((n) => card(n))}
             </div>
           ))}
         </div>
@@ -603,6 +661,7 @@ function Board({
               aria-pressed={true}
               onClick={() => {
                 show(false);
+                setNetwork(false);
                 filter("");
                 open("Overview");
                 canvas.current?.focus();
@@ -662,21 +721,36 @@ function Board({
               )}
               <small>
                 {modern && <GitBranch size={13} />} {pin.branch} ·{" "}
-                {pin.sha.slice(0, 8)} · {g.nodes.length} files ·{" "}
-                {g.edges.length} links
+                {pin.sha.slice(0, 8)} · {g.nodes.length} files · {links.length}{" "}
+                links
               </small>
             </div>
             <div>
               <button
-                aria-pressed={!list}
+                aria-pressed={!list && !network && !q}
                 onClick={() => {
                   show(false);
+                  setNetwork(false);
+                  zoom(0.8);
                   filter("");
                 }}
               >
                 <Network size={16} /> Map
               </button>
-              <button aria-pressed={list} onClick={() => show(true)}>
+              {modern && (
+                <button
+                  aria-pressed={network && !list && !q}
+                  onClick={() => {
+                    setNetwork(true);
+                    show(false);
+                    filter("");
+                    zoom(0.8);
+                  }}
+                >
+                  <Layers size={16} /> Network
+                </button>
+              )}
+              <button aria-pressed={list || !!q} onClick={() => show(true)}>
                 <List size={16} /> List
               </button>
             </div>
@@ -748,8 +822,75 @@ function Board({
           >
             {list || q ? (
               <div className="mapList">
-                {matches.map(card)}
+                {matches.map((n) => card(n))}
                 {!matches.length && "No matching files"}
+              </div>
+            ) : modern ? (
+              <div className="graphFrame">
+                <div
+                  className={network ? "fileGraph entireGraph" : "fileGraph"}
+                  style={{
+                    zoom: scale,
+                    width: layout.width,
+                    height: layout.height,
+                  }}
+                >
+                  <svg
+                    className="graphWires"
+                    aria-hidden="true"
+                    width={layout.width}
+                    height={layout.height}
+                  >
+                    <defs>
+                      {["active", "quiet"].map((tone) => (
+                        <marker
+                          id={"tip-" + tone}
+                          key={tone}
+                          markerWidth="9"
+                          markerHeight="9"
+                          refX="8"
+                          refY="4.5"
+                          orient="auto"
+                          markerUnits="userSpaceOnUse"
+                        >
+                          <polygon
+                            points="0,0 9,4.5 0,9"
+                            fill={tone === "active" ? "#ff853e" : "#858585"}
+                          />
+                        </marker>
+                      ))}
+                    </defs>
+                    {layout.wires.map(({ from, to, d, kind }, i) => {
+                      const active = from === path || to === path;
+                      return (
+                        <path
+                          key={i}
+                          d={d}
+                          data-from={from}
+                          data-to={to}
+                          className={active ? "lit" : undefined}
+                          markerEnd={
+                            "url(#tip-" + (active ? "active" : "quiet") + ")"
+                          }
+                        >
+                          <title>{from + " " + kind + " " + to}</title>
+                        </path>
+                      );
+                    })}
+                  </svg>
+                  {layout.points.map((p) => card(p.unit, p))}
+                </div>
+                {!layout.wires.length && (
+                  <div className="graphEmpty">
+                    No local links found{" "}
+                    {network ? "in this selection." : "for this file."}
+                    {!network && links.length > 0 && (
+                      <button onClick={() => setNetwork(true)}>
+                        View full network <ArrowUpRight size={15} />
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <div style={{ zoom: scale }} className="mapTree">
@@ -782,41 +923,66 @@ function Board({
             )}
           </div>
           <div className="mapBottom">
-            <button
-              aria-label="Zoom out"
-              onClick={() => zoom(Math.max(0.3, scale - 0.1))}
-            >
-              <ZoomOut size={17} />
-            </button>
-            <output aria-label="Map zoom">{Math.round(scale * 100)}%</output>
-            <button
-              aria-label="Zoom in"
-              onClick={() => zoom(Math.min(2, scale + 0.1))}
-            >
-              <ZoomIn size={17} />
-            </button>
-            <button
-              aria-label="Fit map"
-              onClick={() =>
-                zoom(
-                  Math.min(
-                    1,
-                    (canvas.current?.clientWidth ?? 700) /
-                      (Math.min(
-                        4,
-                        Math.max(parents.length, children.length, 1),
-                      ) *
-                        220 +
-                        32),
-                  ),
-                )
-              }
-            >
-              <Maximize2 size={17} />
-            </button>
-            <small>
-              {g.skipped} skipped · {g.unresolved} unresolved · static evidence
-            </small>
+            {modern && (list || q) ? (
+              <small>
+                {matches.length} matching files · Select a file to trace its
+                links
+              </small>
+            ) : (
+              <>
+                <button
+                  aria-label="Zoom out"
+                  onClick={() => zoom(Math.max(0.1, scale - 0.1))}
+                >
+                  <ZoomOut size={17} />
+                </button>
+                <output aria-label="Map zoom">
+                  {Math.round(scale * 100)}%
+                </output>
+                <button
+                  aria-label="Zoom in"
+                  onClick={() => zoom(Math.min(2, scale + 0.1))}
+                >
+                  <ZoomIn size={17} />
+                </button>
+                <button
+                  aria-label="Fit map"
+                  onClick={() =>
+                    modern
+                      ? zoom(
+                          Math.min(
+                            1,
+                            viewport.width / layout.width,
+                            viewport.height / layout.height,
+                          ),
+                        )
+                      : zoom(
+                          Math.min(
+                            1,
+                            (canvas.current?.clientWidth ?? 700) /
+                              (Math.min(
+                                4,
+                                Math.max(parents.length, children.length, 1),
+                              ) *
+                                220 +
+                                32),
+                          ),
+                        )
+                  }
+                >
+                  <Maximize2 size={17} />
+                </button>
+                <small>
+                  {modern && (
+                    <span className="edgeKey">
+                      {network ? "All files" : "Direct links"} · Source →
+                      dependency
+                    </span>
+                  )}
+                  {g.skipped} skipped · {g.unresolved} unresolved
+                </small>
+              </>
+            )}
           </div>
         </section>
         <aside>
@@ -833,11 +999,18 @@ function Board({
               ? [
                   "Overview",
                   "Impact",
-                  ...(["Overview", "Impact"].includes(tab) ? [] : [tab]),
+                  "Evidence",
+                  ...(["Overview", "Impact", "Evidence"].includes(tab)
+                    ? []
+                    : [tab]),
                 ]
               : ["Overview", "Impact", "Questions", "Handover", "Progress"]
             ).map((t) => (
-              <button key={t} aria-pressed={tab === t} onClick={() => open(t)}>
+              <button
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => (modern ? inspect(t) : open(t))}
+              >
                 {t}
               </button>
             ))}
@@ -846,15 +1019,16 @@ function Board({
             {tab === "Overview" && (
               <>
                 {modern && (
-                  <p className="studioIntro">
-                    {title(node)} uses {children.length} local{" "}
-                    {children.length === 1 ? "file" : "files"}.{" "}
-                    {parents.length
-                      ? parents.length +
-                        (parents.length === 1 ? " file uses" : " files use") +
-                        " it directly."
-                      : "No other mapped file directly references it."}
-                  </p>
+                  <div className="studioIntro">
+                    <span>
+                      Used by {parents.length}{" "}
+                      {parents.length === 1 ? "file" : "files"}
+                    </span>
+                    <span>
+                      Uses {children.length}{" "}
+                      {children.length === 1 ? "file" : "files"}
+                    </span>
+                  </div>
                 )}
                 {claims.map((c, i) => (
                   <p key={i}>
@@ -906,11 +1080,49 @@ function Board({
                     <p>{node.external.join(", ")}</p>
                   </>
                 )}
+              </>
+            )}
+            {tab === "Evidence" && (
+              <section className="mapEvidence">
+                <h3>AI findings</h3>
+                {claims.length === 0 && <p>No AI findings cite this file.</p>}
+                {claims.map((claim, i) => (
+                  <article key={i}>
+                    <strong>
+                      {claim.kind === "Inferred"
+                        ? "AI inference"
+                        : "AI observation"}
+                    </strong>
+                    <p>{claim.claim}</p>
+                    <a href={sourceLink(pin, path, claim.line)}>
+                      {path}:{claim.line} <ArrowUpRight size={14} />
+                    </a>
+                    <pre>{claim.quote}</pre>
+                  </article>
+                ))}
+                {review?.ai && (
+                  <small>
+                    The model reviewed excerpts from {review.ai.coverage}{" "}
+                    {review.ai.coverage === 1 ? "file" : "files"}. Check each
+                    claim against the pinned code.
+                  </small>
+                )}
+              </section>
+            )}
+            {(tab === "Evidence" || (!modern && tab === "Overview")) && (
+              <>
                 <h3>Relationship evidence</h3>
+                {modern && (
+                  <p>
+                    {parents.length + children.length
+                      ? "These links come from static code analysis. Expand a link to see the source line."
+                      : "No direct links were found in the mapped files."}
+                  </p>
+                )}
                 {g.edges
                   .filter((e) => e.from === path || e.to === path)
                   .map((e, i) => (
-                    <details key={i}>
+                    <details key={e.from + ":" + e.to + ":" + i}>
                       <summary>
                         {e.from === path
                           ? e.kind + " " + e.to

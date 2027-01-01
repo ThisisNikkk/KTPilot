@@ -178,7 +178,9 @@ The impact object traces incoming calls and separates direct, indirect and condi
 
 ## Connected feature maps
 
-From My Projects, open **Feature map** on a pinned draft. The graph centers on one file. Select a direct neighbor or use List and search to move elsewhere. Impact follows static links in either direction. Inspect Relationship evidence to check the original line at the pinned commit.
+From My Projects, open **Feature map** on a pinned draft. **Map** centers on one file with arrows pointing to its dependencies. **Network** shows all mapped files and highlights the selected file’s direct links. Each directed pair counts once even if several source lines support it. Use **List** or search to jump to a file. **Impact** follows static links in either direction. **Evidence** separates AI observations and inferences from the source lines supporting each link at the pinned commit.
+
+For an existing map, choose **Project options → Rebuild map** to refresh static links. This does not rerun the model. To refresh a saved, unapproved AI overview, open **Review files** from the connection and choose **Reanalyze with AI**. Private excerpts require consent for each run. The overview prioritizes code such as calls and rendered components within the existing excerpt limit. Verify claims against their citations.
 
 The map covers up to 120 eligible files. JavaScript and TypeScript use syntax trees. Python and Java import hints are approximate. SQL and documentation excerpts do not establish runtime behavior. Rebuilding the same selection can reuse identical Git blobs. Files removed from the selection can also appear in the change list. KT priorities use the number of potential dependents. This measure alone cannot establish business importance.
 

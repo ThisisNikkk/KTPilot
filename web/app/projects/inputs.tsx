@@ -548,7 +548,7 @@ export function Inputs({
                     " files. Check each interpretation against its cited line."
                   : "Local analysis · No code was executed."}
               </p>
-              {live && !report.ai?.provider && (
+              {live && (!report.ai?.provider || !report.approved) && (
                 <div className="aiReview">
                   {!confirmAI ? (
                     <button
@@ -559,7 +559,9 @@ export function Inputs({
                         setAIError("");
                       }}
                     >
-                      Analyze with AI
+                      {report.ai?.provider
+                        ? "Reanalyze with AI"
+                        : "Analyze with AI"}
                     </button>
                   ) : (
                     <>
@@ -593,6 +595,7 @@ export function Inputs({
                         </button>
                         <button
                           className="newDraft"
+                          disabled={privateRepo && !allowPrivate}
                           onClick={() => run(() => explain(report))}
                         >
                           Run Groq once

@@ -18,11 +18,35 @@ export type Edge = {
   quote: string;
 };
 export type Graph = {
+  format?: number;
   nodes: Unit[];
   edges: Edge[];
   skipped: number;
   unresolved: number;
 };
+// Apply the same display rules to maps saved before route groups were normalized.
+export function labelUnit<T extends Pick<Unit, "kind" | "title" | "path">>(
+  unit: T,
+): T {
+  const { path, kind } = unit;
+  if (kind === "Page" && /^(src\/)?app\//.test(path)) {
+    const parts = path
+      .replace(/^(src\/)?app\//, "")
+      .split("/")
+      .slice(0, -1);
+    return {
+      ...unit,
+      title:
+        "/" +
+        parts
+          .filter((p) => !/^\([^)]+\)$/.test(p) && !p.startsWith("@"))
+          .join("/"),
+    };
+  }
+  if (kind === "Module" && /(^|\/)components\/.*\.[jt]sx$/.test(path))
+    return { ...unit, kind: "Component" };
+  return unit;
+}
 export function impact(g: Graph, path: string, down = false) {
   const seen = new Set([path]);
   for (const p of seen)

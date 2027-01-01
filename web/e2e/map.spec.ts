@@ -75,6 +75,18 @@ test("connected project map traces impact, filters priorities and links evidence
           },
         ],
         review: {
+          ai: {
+            coverage: 2,
+            findings: [
+              {
+                path: "Cart.ts",
+                kind: "Inferred",
+                line: 1,
+                claim: "Cart may render the order controls.",
+                quote: "export function Cart({",
+              },
+            ],
+          },
           questions: [
             {
               path: "Cost.ts",
@@ -136,6 +148,18 @@ test("connected project map traces impact, filters priorities and links evidence
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   const nav = page.getByRole("navigation", { name: "Project views" });
   await expect(nav).toBeVisible();
+  const evidence = page
+    .getByRole("complementary")
+    .getByRole("button", { name: "Evidence", exact: true });
+  await evidence.click({ timeout: 3000 });
+  await expect(page.getByRole("complementary")).toContainText("AI inference");
+  await expect(page.getByRole("complementary")).toContainText(
+    "export function Cart({",
+  );
+  await expect(page.getByRole("complementary")).toContainText(
+    "Relationship evidence",
+  );
+  await btn("Overview").click();
   const connect = page.getByRole("button", { name: "Connect MCP" });
   const desktop = page.viewportSize()!;
   await page.setViewportSize({ width: 360, height: 740 });
@@ -474,4 +498,132 @@ test("map loading text stays light on the dark canvas with reduced motion", asyn
     .filter({ hasText: "Loading saved files" });
   await expect(loading.locator("path")).toHaveCSS("animation-name", "none");
   await expect(loading.locator("p")).toHaveCSS("color", "rgb(255, 255, 255)");
+});
+
+test("graph opens connected routes, traces every pair and restores map from List", async ({
+  page,
+}) => {
+  const home = "app/(root)/(home)/page.tsx",
+    room = "components/Room.tsx";
+  const paths = ["readme.md", home, room, "lib/api.ts", "User.tsx", "Auth.tsx"];
+  const nodes = paths.map((path, i) => ({
+    path,
+    title: ["Intro", "/(root)/(home)", "Room", "api", "User", "Auth"][i],
+    kind: i === 1 ? "Page" : "Module",
+    line: 1,
+    code: "export {}",
+    hash: path,
+    symbols: [],
+    external: [],
+    operations: [],
+  }));
+  const edges = [
+    [1, 2],
+    [1, 2],
+    [2, 3],
+    [1, 4],
+    [1, 5],
+    [4, 3],
+  ].map(([a, b], i) => ({
+    from: paths[a],
+    to: paths[b],
+    kind: i === 1 ? "renders" : "imports",
+    line: i + 1,
+    quote: "import",
+  }));
+  const id = "00000000-0000-4000-8000-000000000001";
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/projects/map/api", async (r) => {
+    await gate.promise;
+    await r.fulfill({
+      json: {
+        id,
+        name: "Meetings",
+        used: 0,
+        interviews: [],
+        knowledge: { records: [] },
+        pin: { repo: "demo/meetings", branch: "main", sha: "a".repeat(40) },
+        graph: { nodes, edges, skipped: 0, unresolved: 0 },
+      },
+    });
+  });
+  await page.goto("/projects/map?id=" + id);
+  await expect
+    .soft(page.getByRole("status"))
+    .toContainText("Building your feature map", { timeout: 1500 });
+  gate.resolve();
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await expect(btn(home)).toHaveAttribute("aria-pressed", "true");
+  await expect(btn(home)).toContainText("Home page");
+  const wires = page.locator(".mapScroll path[data-from][marker-end]");
+  await expect(wires).toHaveCount(3);
+  await expect(page.locator(".mapTitle")).toContainText("5 links");
+  await btn("Network").click();
+  await expect(wires).toHaveCount(5);
+  await expect(btn("readme.md")).toBeVisible();
+  await btn("List").click();
+  await page.getByLabel("Search map").fill("Room");
+  await btn(room).click();
+  await expect(btn("Map")).toHaveAttribute("aria-pressed", "true");
+  await expect(wires).toHaveCount(2);
+  await expect(btn(room)).toContainText("Component");
+  await page.setViewportSize({ width: 360, height: 760 });
+  await expect(btn(room)).toBeInViewport();
+  await expect(wires).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+});
+
+test("dense network fits every connected file without a vertical stack", async ({
+  page,
+}) => {
+  const id = "00000000-0000-4000-8000-000000000001";
+  const nodes = Array.from({ length: 48 }, (_, i) => ({
+    path: "file" + i + ".ts",
+    title: "File" + i,
+    kind: "Module",
+    line: 1,
+    code: "export {}",
+    hash: String(i),
+    symbols: [],
+    external: [],
+    operations: [],
+  }));
+  const edges = nodes.flatMap((n, i) =>
+    [1, 4].map((skip) => ({
+      from: n.path,
+      to: nodes[(i + skip) % nodes.length].path,
+      kind: "imports",
+      line: 1,
+      quote: "import",
+    })),
+  );
+  await page.route("**/projects/map/api", (r) =>
+    r.fulfill({
+      json: {
+        id,
+        name: "Shop",
+        used: 0,
+        interviews: [],
+        knowledge: { records: [] },
+        pin: { repo: "demo/shop", branch: "main", sha: "b".repeat(40) },
+        graph: { nodes, edges, skipped: 0, unresolved: 0 },
+      },
+    }),
+  );
+  await page.goto("/projects/map?id=" + id);
+  await page.getByRole("button", { name: "Network", exact: true }).click();
+  const canvas = page.locator(".mapScroll");
+  await expect(canvas.locator(".mapCard")).toHaveCount(48);
+  await expect(canvas.locator("path[data-from]")).toHaveCount(96);
+  expect(
+    await canvas.evaluate(
+      (el) =>
+        el.scrollHeight <= el.clientHeight + 1 &&
+        el.scrollWidth <= el.clientWidth + 1,
+    ),
+  ).toBe(true);
+  await canvas.getByRole("button", { name: "file34.ts", exact: true }).click();
+  await expect(page.locator("aside h2")).toHaveText("File34");
 });

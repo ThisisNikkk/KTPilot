@@ -502,3 +502,49 @@ test("configured local grants survive module restart encrypted and session scope
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("overview samples implementation beyond imports in a 48-file selection with exact citations", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-context-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const { extract } = await import("./app/projects/map/extract");
+    const files = Array.from({ length: 48 }, (_, i) => ({
+      path: "lib/task" + i + ".ts",
+      text:
+        'import { helper } from "library";\n'.repeat(18) +
+        "export async function task" +
+        i +
+        '(){\n  return fetch("/api/task' +
+        i +
+        '");\n}',
+    }));
+    model.mockResolvedValueOnce({
+      findings: [
+        {
+          claim: "Task 47 requests its endpoint.",
+          kind: "Observed",
+          source: 48,
+          line: 20,
+        },
+      ],
+      gaps: [],
+    });
+    const result = await understand(files, "fiction", extract(files));
+    expect(result?.findings[0]).toMatchObject({
+      path: "lib/task47.ts",
+      line: 20,
+      quote: '  return fetch("/api/task47");',
+    });
+    const payload = model.mock.calls.at(-1)![0];
+    expect(Buffer.byteLength(payload)).toBeLessThanOrEqual(16000);
+    const lines: string[] = JSON.parse(payload).flatMap(
+      (s: { lines: string[] }) => s.lines,
+    );
+    expect(lines.filter((l) => l.includes("return fetch"))).toHaveLength(48);
+    expect(lines.join("").length).toBeLessThanOrEqual(11500);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

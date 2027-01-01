@@ -3,7 +3,7 @@ import ts from "typescript";
 import { posix } from "node:path";
 import { createHash } from "node:crypto";
 import { sensitive } from "../analysis";
-import type { Graph, Edge, Unit } from "./model";
+import { labelUnit, type Graph, type Edge, type Unit } from "./model";
 
 export function extract(
   files: { path: string; text: string }[],
@@ -36,6 +36,14 @@ export function extract(
       names: string[],
       kind = "imports",
     ) {
+      if (
+        /\.[cm]?[jt]sx?$/.test(path) &&
+        !spec.startsWith(".") &&
+        !spec.startsWith("@/")
+      ) {
+        external.add(spec);
+        return;
+      }
       const roots = spec.startsWith(".")
         ? [posix.join(base, spec)]
         : spec.startsWith("@/")
@@ -56,6 +64,7 @@ export function extract(
             "/index.ts",
             "/index.tsx",
             "/index.js",
+            "/index.jsx",
             "/__init__.py",
           ].map((ext) => stem + ext),
         ].find((p) => paths.has(p));
@@ -144,7 +153,7 @@ export function extract(
             });
           if (
             call &&
-            /^(fetch|axios\.|db\.|prisma\.|supabase\.)/.test(name) &&
+            /^(fetch$|axios\.|db\.|prisma\.|supabase\.)/.test(name) &&
             operations.length < 12
           )
             operations.push({
@@ -205,7 +214,8 @@ export function extract(
     });
   }
   return {
-    nodes,
+    format: 2,
+    nodes: nodes.map(labelUnit),
     edges: edges.filter((e) => paths.has(e.to)),
     skipped: files.length - valid.length,
     unresolved,
@@ -219,6 +229,7 @@ export function plan(
   const empty = { read: paths, cached: [] as Unit[], edges: [] as Edge[] };
   if (
     !graph ||
+    graph.format !== 2 ||
     graph.nodes.length !== paths.length ||
     graph.nodes.some((n) => !paths.includes(n.path))
   )
