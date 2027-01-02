@@ -211,3 +211,7 @@ Transfer Phase 1 is on main. Phases 2 and 3 plus account refinements are local. 
 1 Jan 2027 · [Map release](../evidence/2027-01-01-map-graph.md#release) deployed at 3adacd6. Live review found a claim extending beyond its cited line. Draft unapproved.
 
 2 Jan 2027 · [Local overview changes](../evidence/2027-01-01-overview-accuracy.md) preserve short conditional branches and link multi-line evidence. The same model recovered the registration destination on four local live calls. The production draft and deployment remain unchanged.
+
+2 Jan 2027 · [Overview release](../evidence/2027-01-01-overview-accuracy.md#release--2-january-2027) deployed at 41f5514. The saved registration citation now covers the redirect. The review remains unapproved.
+
+2 Jan 2027 · [Conditional results](../evidence/2027-01-02-conditional-results.md) corrected the conflict lookup and short-circuit conditions locally. Nine static observations survived the final public-revision comparison. Production remains at 41f5514.

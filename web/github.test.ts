@@ -777,3 +777,274 @@ test("overview excludes unsupported helper guarantees and sequencing from a lone
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("overview preserves a conflict lookup, truthy navigation and a short-circuit call even when AI misses them", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-branches-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand, generateQuestions } = await import("./app/projects/ai");
+    const files = [
+      {
+        path: "orders.ts",
+        text: [
+          "export async function createOrder(input) {",
+          "  try { return await orders.create(input); }",
+          "  catch (problem) {",
+          "    if (problem && problem?.code === 409) {",
+          "      const matches = await orders.list([",
+          '        Query.equal("reference", [input.reference]),',
+          "      ]);",
+          "      return matches.orders[0];",
+          "    }",
+          "  }",
+          "}",
+        ].join("\n"),
+      },
+      {
+        path: "form.tsx",
+        text: [
+          'import { createOrder } from "./orders";',
+          "async function submit(input) {",
+          "  const record = await createOrder(input);",
+          "  if (record) {",
+          '    router.push("/receipt/" + record.id);',
+          "  }",
+          "}",
+        ].join("\n"),
+      },
+      {
+        path: "dialog.tsx",
+        text: [
+          "const item = cached && readItem(cached);",
+          "if (visible)",
+          "  if (item === expected) {",
+          "    setOpen(false);",
+          '    router.push("/desk");',
+          "  }",
+        ].join("\n"),
+      },
+    ];
+    const ai = [
+      {
+        source: 2,
+        line: 3,
+        endLine: 5,
+        kind: "Observed",
+        claim: "A newly created order opens the receipt.",
+      },
+      {
+        source: 3,
+        line: 1,
+        endLine: 5,
+        kind: "Observed",
+        claim: "readItem always runs before the visible check.",
+      },
+    ];
+    model.mockResolvedValueOnce({ findings: ai, gaps: [] });
+    const report = await understand(files, "orders");
+    const findings = report!.findings;
+    expect(findings.map((f) => f.claim).join(" ")).not.toMatch(
+      /newly created|always runs/,
+    );
+    const byFile = (path: string) => findings.find((f) => f.path === path)!;
+    expect(byFile("orders.ts").claim).toMatch(
+      /createOrder.*409.*orders\.list.*reference.*matches\.orders\[0\]/,
+    );
+    expect(byFile("orders.ts").quote).toContain("catch (problem)");
+    expect(byFile("form.tsx").claim).toMatch(/createOrder.*truthy.*receipt/);
+    expect(byFile("dialog.tsx").claim).toMatch(
+      /readItem.*only if .*cached.*truthy/i,
+    );
+    expect(byFile("dialog.tsx").claim).toMatch(
+      /visible.*item === expected.*setOpen.*desk/,
+    );
+    expect(byFile("dialog.tsx").quote).toBe(
+      files[2].text.split("\n").slice(0, 5).join("\n"),
+    );
+    for (const f of findings) {
+      expect(f.kind).toBe("Code observation");
+      expect(f.quote).toBe(
+        files[f.source - 1].text
+          .split("\n")
+          .slice(f.line - 1, f.endLine)
+          .join("\n"),
+      );
+    }
+    model.mockResolvedValueOnce({ questions: [] });
+    expect(
+      await generateQuestions(files, "orders", {
+        approved: true,
+        overview: findings.map((f) => f.claim).join("\n"),
+        evidence: findings,
+      }),
+    ).toEqual({ questions: [] });
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("short-circuit observations respect opposite guards and do not attach unrelated assignments", async () => {
+  const { extract } = await import("./app/projects/map/extract");
+  const { understand } = await import("./app/projects/ai");
+  const dir = mkdtempSync(join(tmpdir(), "kt-short-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const files = [
+      {
+        path: "a.ts",
+        text: "const key = first || loadKey();\nif (other) {\n  open();\n}",
+      },
+      { path: "b.ts", text: "const choice = stored ?? getChoice();" },
+      {
+        path: "c.ts",
+        text: "const previous = await createTask(data);\nif (unrelated) {\n  router.push('/done');\n}",
+      },
+    ];
+    const graph = extract(files);
+    model.mockResolvedValueOnce({
+      findings: [
+        { source: 1, line: 1, kind: "Observed", claim: "loadKey always runs." },
+      ],
+      gaps: [],
+    });
+    const report = await understand(files, "orders", graph);
+    expect(report?.findings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: "a.ts",
+          claim: expect.stringMatching(/loadKey.*first.*falsy/),
+          quote: files[0].text.split("\n")[0],
+        }),
+        expect.objectContaining({
+          path: "b.ts",
+          claim: expect.stringMatching(/getChoice.*stored.*null or undefined/),
+        }),
+      ]),
+    );
+    expect(report?.findings.some((f) => f.path === "c.ts")).toBe(false);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a fallback object keeps its defaults and crowded code observations leave room for independent findings", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-defaults-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const files = [
+      {
+        path: "orders.ts",
+        text: [
+          "export async function dashboard() {",
+          " const totals = (await getTotals()) || {",
+          "   pending: 0,",
+          "   completed: 0,",
+          "   items: [],",
+          " };",
+          " return totals;",
+          "}",
+        ].join("\n"),
+      },
+      { path: "main.ts", text: "startWorker();" },
+      ...Array.from({ length: 14 }, (_, i) => ({
+        path: "other" + i + ".ts",
+        text: "const output = cached && read" + i + "(cached);",
+      })),
+    ];
+    model.mockResolvedValueOnce({
+      findings: [
+        {
+          kind: "Observed",
+          source: 1,
+          line: 1,
+          endLine: 2,
+          claim: "getTotals falls back to an empty object.",
+        },
+        { kind: "Observed", source: 2, line: 1, claim: "Calls startWorker()." },
+      ],
+      gaps: [],
+    });
+
+    const report = await understand(files, "fiction");
+    model.mockResolvedValueOnce({
+      findings: [
+        {
+          kind: "Observed",
+          source: 1,
+          line: 1,
+          endLine: 2,
+          claim: "getTotals falls back to an empty object.",
+        },
+      ],
+      gaps: [],
+    });
+    const single = await understand(files.slice(0, 1), "fixture");
+    const first = single!.findings[0];
+    expect(first.claim).toMatch(
+      /getTotals.*falsy.*pending: 0.*completed: 0.*items: \[\]/,
+    );
+    expect(first.quote).toBe(files[0].text.split("\n").slice(1, 6).join("\n"));
+    expect(report!.findings).toContainEqual(first);
+    expect(report!.findings.length).toBeLessThanOrEqual(12);
+    expect(
+      report!.findings.some((f) => f.claim === "Calls startWorker()."),
+    ).toBe(true);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an optional callback never hides the unconditional reset inside a truthy update branch", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "kt-update-"));
+  vi.stubEnv("KTPILOT_DRAFT_DB", join(dir, "quota.sqlite"));
+  try {
+    const { understand } = await import("./app/projects/ai");
+    const files = [
+      {
+        path: "editor.ts",
+        text: [
+          "const saved = await updateDraft(change);",
+          "if (saved) {",
+          "  onOpen && onOpen(false);",
+          "  editor.reset();",
+          "}",
+        ].join("\n"),
+      },
+    ];
+    model.mockResolvedValueOnce({
+      findings: [
+        {
+          kind: "Observed",
+          source: 1,
+          line: 1,
+          endLine: 4,
+          claim: "Updating leaves the UI state unchanged.",
+        },
+      ],
+      gaps: [],
+    });
+    const report = await understand(files, "editor");
+    expect(report?.findings[0].claim).toMatch(
+      /updateDraft.*truthy.*onOpen\(false\).*only if onOpen is truthy.*editor\.reset\(\)/,
+    );
+    expect(report?.findings[0].claim).not.toContain("unchanged");
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("overview attribution separates code-only, mixed and model findings", async () => {
+  const { overviewLabel } = await import("./app/projects/analysis");
+  const code = { kind: "Code observation" };
+  const modelClaim = { kind: "Observed" };
+  expect(overviewLabel([code])).toBe("Code observations");
+  expect(overviewLabel([code, modelClaim])).toBe(
+    "Code observations and AI findings",
+  );
+  expect(overviewLabel([modelClaim])).toBe("Saved AI analysis");
+});

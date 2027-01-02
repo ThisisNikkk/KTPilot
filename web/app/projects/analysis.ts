@@ -340,6 +340,14 @@ export async function analyze(
   return { ...report, edited: report.overview, approved: false };
 }
 
+export function overviewLabel(findings: { kind: string }[]) {
+  const count = findings.filter((f) => f.kind === "Code observation").length;
+  if (!count) return "Saved AI analysis";
+  return count === findings.length
+    ? "Code observations"
+    : "Code observations and AI findings";
+}
+
 export function aiDraft(
   current: Review,
   ai: NonNullable<Review["ai"]>,

@@ -226,3 +226,7 @@ Published Phase 1 and verified CI. Built the local read-only GitHub picker with 
 1 Jan 2027 · [Production graph check](../evidence/2027-01-01-map-graph.md#release) traced a public repository through Network and Evidence. Follow up on post-registration behavior and multi-line citations.
 
 2 Jan 2027 · [Public revision comparison](../evidence/2027-01-01-overview-accuracy.md) reproduced the missing guard offline. Checked final live findings against the same pinned code. Kept the existing model and added tests for context selection, conditional claims, citation integrity and question generation.
+
+2 Jan 2027 · [Production reanalysis](../evidence/2027-01-01-overview-accuracy.md#release--2-january-2027) verified a saved range after reload. Follow up on existing-user fallback and short-circuit conditions.
+
+2 Jan 2027 · [Conditional overview corrections](../evidence/2027-01-02-conditional-results.md) reproduced both overclaims and caught two more issues in default values and an optional callback during live local testing. Checked the final excerpts against the pinned revision.

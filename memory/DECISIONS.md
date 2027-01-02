@@ -235,3 +235,5 @@ The builder chose this wording for the product definition. Use it across product
 1 Jan 2027 · [Map and overview](../evidence/2027-01-01-map-graph.md). Count each directed file pair once and retain all supporting observations in Evidence. Use static analysis for links. Prioritize implementation lines across files within the existing Groq limits. Keep model inferences separate from static evidence and require fresh private consent for reanalysis.
 
 2 Jan 2027 · [Conditional overview evidence](../evidence/2027-01-01-overview-accuracy.md). Keep GPT-OSS 120B. Send short JS and TS branches as complete units within the existing budget. Keep at most eight consecutive lines and 300 characters per citation. Validate the exact quote again before question generation. Filters are conservative and human approval is still required.
+
+2 Jan 2027 · [Source attribution](../evidence/2027-01-02-conditional-results.md). Prefer a bounded syntax-derived observation when a model finding overlaps its exact lines. Label the source explicitly in the review and map. Preserve space for independent model findings. No automatic approval.

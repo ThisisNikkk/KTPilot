@@ -143,11 +143,48 @@ export async function understand(
   if (!release) return null;
   try {
     const answer = output.parse(await runGroq(payload));
+    // Only use complete ranges included in this run. The same citation shape
+    // is rechecked against the pinned files before generating questions.
+    const facts = sources.flatMap((file) => {
+      const node = graph.nodes.find((n) => n.path === file.path);
+      return (node?.guardedRanges ?? []).flatMap(
+        ({ start, end, observation }) => {
+          if (!observation || !statement.safeParse(observation).success)
+            return [];
+          const quote = excerpt(file.lines, start, end);
+          if (!quote) return [];
+          return [
+            {
+              source: file.source,
+              path: file.path,
+              line: start,
+              endLine: end,
+              quote,
+              kind: "Code observation",
+              claim: observation,
+            },
+          ];
+        },
+      );
+    });
+    let replaced = 0;
     const findings = answer.findings.flatMap((f) => {
       const file = sources.find((s) => s.source === f.source);
       const citedEnd = f.endLine ?? f.line;
       if (!file || citedEnd < f.line || citedEnd - f.line >= overviewLineLimit)
         return [];
+      if (!excerpt(file.lines, f.line, citedEnd)) return [];
+      if (
+        facts.some(
+          (fact) =>
+            fact.source === f.source &&
+            fact.line <= citedEnd &&
+            fact.endLine >= f.line,
+        )
+      ) {
+        replaced++;
+        return [];
+      }
       const guard = graph.nodes
         .find((n) => n.path === file.path)
         ?.guardedRanges?.find(
@@ -160,17 +197,8 @@ export async function understand(
         return [];
       const line = guard?.start ?? f.line;
       const endLine = guard?.end ?? citedEnd;
-      const span = file.lines.filter(
-        (l) => parseInt(l, 10) >= line && parseInt(l, 10) <= endLine,
-      );
-      if (span.length !== endLine - line + 1) return [];
-      const quote = span.map((l) => l.slice(l.indexOf("|") + 1)).join("\n");
-      if (
-        !quote.trim() ||
-        quote.length > 300 ||
-        overstatesExcerpt(f.claim, quote)
-      )
-        return [];
+      const quote = excerpt(file.lines, line, endLine);
+      if (!quote || overstatesExcerpt(f.claim, quote)) return [];
       return {
         ...f,
         line,
@@ -179,15 +207,29 @@ export async function understand(
         quote,
       };
     });
-    if (!findings.length) throw Error("Unknown evidence");
-    if (findings.length < answer.findings.length)
+    if (!findings.length && !replaced) throw Error("Unknown evidence");
+    if (findings.length + replaced < answer.findings.length)
       answer.gaps.push(
         "Some findings were omitted because their citations could not be verified.",
       );
-    return { findings, gaps: answer.gaps, coverage: sources.length };
+    const limit = Math.max(8, 12 - findings.length);
+    return {
+      findings: [...facts.slice(0, limit), ...findings].slice(0, 12),
+      gaps: answer.gaps,
+      coverage: sources.length,
+    };
   } finally {
     await release();
   }
+}
+
+function excerpt(lines: string[], start: number, end: number) {
+  const span = lines.filter(
+    (l) => parseInt(l, 10) >= start && parseInt(l, 10) <= end,
+  );
+  if (span.length !== end - start + 1) return;
+  const quote = span.map((l) => l.slice(l.indexOf("|") + 1)).join("\n");
+  if (quote.trim() && quote.length <= 300) return quote;
 }
 
 const request = z.object({

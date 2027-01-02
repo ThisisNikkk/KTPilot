@@ -3,6 +3,7 @@ import {
   aiDraft,
   analyze,
   connectReview,
+  overviewLabel,
   type Snapshot,
   type Review,
 } from "./analysis";
@@ -535,7 +536,7 @@ export function Inputs({
                 {!live && !pin.publicPreview
                   ? "Offline example"
                   : report.ai
-                    ? (report.ai.provider ?? "Codex") + " · Saved AI analysis"
+                    ? overviewLabel(report.ai.findings)
                     : "Local static analysis"}{" "}
                 · {report.count} files · {pin.sha.slice(0, 8)}
               </p>
@@ -647,7 +648,7 @@ export function Inputs({
               )}
               {report.ai && (
                 <details open>
-                  <summary>AI citations</summary>
+                  <summary>Overview citations</summary>
                   <div className="sources">
                     {report.ai.findings.map((f, i) => (
                       <div key={i}>

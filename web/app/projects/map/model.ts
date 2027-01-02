@@ -9,7 +9,12 @@ export type Unit = {
   symbols: string[];
   external: string[];
   operations: { line: number; text: string }[];
-  guardedRanges?: { start: number; end: number; outerGuards: string[] }[];
+  guardedRanges?: {
+    start: number;
+    end: number;
+    outerGuards: string[];
+    observation?: string;
+  }[];
 };
 export type Edge = {
   from: string;

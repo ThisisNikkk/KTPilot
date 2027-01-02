@@ -4,6 +4,7 @@ import { posix } from "node:path";
 import { createHash } from "node:crypto";
 import { sensitive, overviewLineLimit } from "../analysis";
 import { labelUnit, type Graph, type Edge, type Unit } from "./model";
+import { guardedCalls, lookupFallback, shortCircuit } from "./observations";
 
 export function extract(
   files: { path: string; text: string }[],
@@ -93,6 +94,9 @@ export function extract(
       );
       const at = (node: ts.Node) =>
         file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+      const endAt = (node: ts.Node) =>
+        file.getLineAndCharacterOfPosition(node.end).line + 1;
+      const shortCalls: typeof guardedRanges = [];
       for (const s of file.statements) {
         if (
           ts.isImportDeclaration(s) &&
@@ -126,6 +130,7 @@ export function extract(
       // a claim about the inner action cannot silently drop them.
       function guarded(n: ts.IfStatement) {
         const outerGuards: string[] = [];
+        const guards = [n.expression];
         let current = n;
         while (true) {
           const branch: ts.Statement = current.thenStatement;
@@ -137,33 +142,63 @@ export function extract(
           if (ts.isIdentifier(current.expression))
             outerGuards.push(current.expression.text);
           current = child;
+          guards.push(child.expression);
         }
         const body = current.thenStatement;
         const last = ts.isBlock(body) ? body.statements.at(-1) : body;
         if (!last) return;
-        const end = file.getLineAndCharacterOfPosition(last.end).line + 1;
+        const end = endAt(last);
         const floor = guardedRanges.at(-1)?.end ?? 0;
         let start = at(n);
         if (start <= floor || end - start >= overviewLineLimit) return;
-        if (ts.isBlock(n.parent) || ts.isSourceFile(n.parent)) {
+        let observation: string | undefined;
+        const fallback = lookupFallback(n);
+        if (
+          fallback &&
+          at(fallback.handler) > floor &&
+          end - at(fallback.handler) < overviewLineLimit
+        ) {
+          start = at(fallback.handler);
+          observation = fallback.claim;
+        } else if (ts.isBlock(n.parent) || ts.isSourceFile(n.parent)) {
           const siblings = n.parent.statements;
           const previous = siblings[siblings.indexOf(n) - 1];
           if (
             previous &&
             ts.isVariableStatement(previous) &&
-            previous.declarationList.declarations.some(
-              (d) => d.initializer && ts.isAwaitExpression(d.initializer),
-            ) &&
             at(previous) > floor &&
             end - at(previous) < overviewLineLimit
-          )
-            start = at(previous);
+          ) {
+            observation = guardedCalls(guards, body, previous);
+            if (
+              observation ||
+              previous.declarationList.declarations.some(
+                (d) => d.initializer && ts.isAwaitExpression(d.initializer),
+              )
+            )
+              start = at(previous);
+          }
         }
         const code = lines.slice(start - 1, end).join("\n");
-        if (code.length <= 300) guardedRanges.push({ start, end, outerGuards });
+        if (code.length <= 300)
+          guardedRanges.push({ start, end, outerGuards, observation });
       }
       function visit(n: ts.Node) {
         if (ts.isIfStatement(n) && guardedRanges.length < 12) guarded(n);
+        if (
+          ts.isVariableStatement(n) &&
+          shortCalls.length < 12 &&
+          n.getWidth(file) <= 300
+        ) {
+          const observation = shortCircuit(n);
+          if (observation && endAt(n) - at(n) < overviewLineLimit)
+            shortCalls.push({
+              start: at(n),
+              end: endAt(n),
+              outerGuards: [],
+              observation,
+            });
+        }
         const call = ts.isCallExpression(n),
           jsx = ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n);
         if (call || jsx) {
@@ -207,6 +242,16 @@ export function extract(
         ts.forEachChild(n, visit);
       }
       visit(file);
+      for (const call of shortCalls) {
+        if (guardedRanges.length === 12) break;
+        if (
+          !guardedRanges.some(
+            (r) => r.start <= call.end && call.start <= r.end,
+          ) &&
+          lines.slice(call.start - 1, call.end).join("\n").length <= 300
+        )
+          guardedRanges.push(call);
+      }
     } else if (/\.(java|py)$/.test(path)) {
       lines.forEach((s, i) => {
         const m = s.match(/^\s*(?:async\s+)?(?:def|(?:public )?class)\s+(\w+)/);

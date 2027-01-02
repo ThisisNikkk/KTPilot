@@ -80,6 +80,13 @@ test("connected project map traces impact, filters priorities and links evidence
             findings: [
               {
                 path: "Cart.ts",
+                kind: "Code observation",
+                line: 2,
+                claim: "getCart runs only if active is truthy.",
+                quote: "const cart = active && getCart();",
+              },
+              {
+                path: "Cart.ts",
                 kind: "Inferred",
                 line: 1,
                 claim: "Cart may render the order controls.",
@@ -153,6 +160,9 @@ test("connected project map traces impact, filters priorities and links evidence
     .getByRole("button", { name: "Evidence", exact: true });
   await evidence.click({ timeout: 3000 });
   await expect(page.getByRole("complementary")).toContainText("AI inference");
+  await expect(page.getByRole("complementary")).toContainText(
+    "Code observation",
+  );
   await expect(page.getByRole("complementary")).toContainText(
     "export function Cart({",
   );

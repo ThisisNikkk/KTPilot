@@ -1086,14 +1086,16 @@ function Board({
             )}
             {tab === "Evidence" && (
               <section className="mapEvidence">
-                <h3>AI findings</h3>
-                {claims.length === 0 && <p>No AI findings cite this file.</p>}
+                <h3>Overview findings</h3>
+                {claims.length === 0 && <p>No findings cite this file.</p>}
                 {claims.map((claim, i) => (
                   <article key={i}>
                     <strong>
-                      {claim.kind === "Inferred"
-                        ? "AI inference"
-                        : "AI observation"}
+                      {claim.kind === "Code observation"
+                        ? claim.kind
+                        : claim.kind === "Inferred"
+                          ? "AI inference"
+                          : "AI observation"}
                     </strong>
                     <p>{claim.claim}</p>
                     <a href={sourceLink(pin, path, claim.line, claim.quote)}>

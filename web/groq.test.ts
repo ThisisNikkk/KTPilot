@@ -89,6 +89,9 @@ test("overview requests bounded line ranges and preserves conditional behavior",
         .required,
     ).toContain("endLine");
     expect(body.messages[0].content).toContain("Preserve the condition");
+    expect(body.messages[0].content).toContain("short-circuit");
+    expect(body.messages[0].content).toContain("existing record");
+    expect(body.messages[0].content).toContain("incomplete literal");
   } finally {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
